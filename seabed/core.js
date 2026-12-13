@@ -23,7 +23,7 @@ import {
 const verts = [],
   index = [],
   N = 160;
-for (let j = 0; j <= 164; j++)
+for (let j = 0; j <= 195; j++)
   for (let i = 0; i < N; i++) {
     const a = (tau * i) / N,
       u = j - 36;
@@ -37,7 +37,7 @@ for (let j = 0; j <= 164; j++)
           Math.sin(x * 0.14) * 0.85 +
           Math.cos(z * 0.24) * 0.64 +
           rand() * 1.4 +
-          Math.max(0, r - 182) *
+          Math.max(0, r - 265) *
             (0.26 + 0.17 * Math.sin(a * 9) + rand() * 0.14);
     verts.push(x, y, z);
     const b = j * N + i,
@@ -58,6 +58,9 @@ for (let i = 0; i < 1900; i++) {
   rubble(
     x,
     Math.abs(z + 53) < 11 ||
+      Math.abs(x) < 12 ||
+      Math.abs(z) < 12 ||
+      (x > 70 && x < 102 && Math.abs(z) < 30) ||
       Math.abs(x - 93) < 11 ||
       Math.abs(x + 60) < 11 ||
       r < 30
@@ -81,7 +84,8 @@ for (let i = 0; i < 96; i++) {
   for (let r of [16, 22]) {
     if (
       (r === 16 && (i === 0 || i === 95)) ||
-      (r === 22 && (i <= 1 || i >= 94))
+      (r === 22 &&
+        (i <= 1 || i >= 94 || (i >= 46 && i <= 49) || (i >= 70 && i <= 73)))
     )
       continue;
     bar(p(r, 0), p(r, 1.08), 0.044, edge);
@@ -112,7 +116,7 @@ for (let j = 0; j < 14; j++) {
 // Two turns of actual metal treads inside the rock, 48 m below the deck.
 const steps = 256,
   da = tau / 128;
-for (let i = -2; i <= 260; i++) {
+for (let i = -2; i <= 284; i++) {
   const a = i * da,
     y = (-Math.max(0, Math.min(i, 256)) * 48) / steps;
   box(...polar(13.65, y - 0.1, a), 4.75, 0.2, 0.79, iron, -a);
@@ -126,6 +130,7 @@ for (let i = -2; i <= 260; i++) {
   );
   for (let r of [11.32, 15.92]) {
     if (r > 15 && i < 3) continue;
+    if (r < 12 && (i < 2 || (i >= 254 && i < 258))) continue;
     const p = (h) => polar(r, y + h, a);
     if (i % 3 === 0) bar(p(0), p(1.02), 0.045, iron);
     for (let h of [0.96, -0.28])
@@ -143,7 +148,7 @@ for (let i = -2; i <= 260; i++) {
 }
 for (let [i, y] of [
   [-2, 0],
-  [261, -48],
+  [284, -48],
 ])
   for (let h of [0.5, 1])
     bar(polar(11.3, y + h, i * da), polar(16, y + h, i * da), 0.058, paint);
@@ -224,3 +229,30 @@ for (let s of [-1, 1]) {
 }
 box(13.6, 12.25, 0, 1, 3.4, 10, dark);
 stencil(14.13, 12.25, 0, "C — 07", 8, pi / 2);
+// Outer service spine on the level landing beyond the last tread.
+for (let i = 262; i <= 282; i += 4) {
+  const a = i * da;
+  box(...polar(15.82, -46.72, a), 0.41, 2.54, 2.22, dark, -a);
+  for (let j of [-1, 1]) {
+    const b = a + j * 0.062;
+    bar(polar(15.56, -48, b), polar(15.56, -44.94, b), 0.083, oxide);
+    bar(polar(15.56, -44.94, b), polar(14.09, -44.94, b), 0.09, iron);
+  }
+  for (let j = 0; j < 6; j++)
+    box(...polar(15.54, -47.29 + j * 0.133, a), 0.13, 0.086, 1.16, edge, -a);
+  box(...polar(15.48, -46.16, a), 0.12, 0.51, 1.19, iron, -a);
+  if (i === 266)
+    stencil(...polar(15.39, -46.16, a), "C 07   /   −48", 1.12, -a - pi / 2);
+  else
+    for (let j = -2; j <= 2; j++)
+      box(
+        ...polar(15.39, -46.16, a + j * 0.013),
+        0.08,
+        0.19,
+        0.12,
+        j ? oxide : paint,
+        -a,
+      );
+  lamp(...polar(14.42, -45.06, a), 1.2, i % 8 === 2, 4);
+  beam(...polar(14.42, -45.13, a), 3, 1.51, i % 8 === 2);
+}

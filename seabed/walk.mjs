@@ -1,14 +1,29 @@
+import { roomFloor, portals } from "./layout.mjs";
+import { lift, aboard } from "./lift.mjs";
 const tau = 2 * Math.PI;
 export function floor(x, z, last) {
   const r = Math.hypot(x, z);
-  if (r < 11.66) return null;
+  if (r < 11.66) {
+    if (Math.abs(z) > 0.82 || x < 10.43) {
+      if (
+        aboard(x, z) &&
+        lift.y === lift.target &&
+        Math.abs(last - lift.y) < 0.4
+      )
+        return lift.y;
+      return null;
+    }
+    if (last > -0.4) return 0;
+    if (last < -47.6) return -48;
+    return null;
+  }
   if (r < 16.32) {
     const a = Math.atan2(z, x);
     const turn = Math.round(-last / 24 - a / tau);
     const angle = a + turn * tau;
     if (
       angle < -0.088 ||
-      angle > 2 * tau + 0.18 ||
+      angle > 2 * tau + 1.36 ||
       (r > 15.55 && Math.abs(angle) > 0.098)
     )
       return null;
@@ -24,21 +39,32 @@ export function floor(x, z, last) {
       return null;
     return 0;
   }
+  for (const [a, b, turn] of portals) {
+    const u = Math.abs(x - a),
+      v = Math.abs(z - b);
+    if ((turn ? u : v) < 0.64 && (turn ? v : u) > 0.84 && (turn ? v : u) < 3.1)
+      return null;
+  }
+  if (Math.abs(x - 76) < 0.7 && Math.abs(z - 6) < 0.85) return 0;
+  if (roomFloor(x, z)) return 0;
+  if (x <= -21 && x >= -50 && Math.abs(z) < (x > -39.5 ? 2.25 : 1.47)) return 0;
+  if (z <= -21 && z >= -43 && Math.abs(x) < (z > -32.5 ? 2.25 : 1.47)) return 0;
   if (x >= 21 && x < 60 && Math.abs(z) < 2.34) return 0;
   if (x >= 59.5 && x <= 76.6 && Math.abs(z) < 1.48) return 0;
   if (
     x >= 76.6 &&
     x < 95.45 &&
     Math.abs(z) < 9.45 &&
-    !(x < 90 && Math.abs(z) > 6.4)
+    !(x < 90 && Math.abs(z) > 7.68)
   )
     return 0;
-  if (Math.abs(x - 93) < 2.22 && z <= 0 && z >= -55.25) return 0;
+  if (Math.abs(x - 93) < 2.22 && z <= 10 && z >= -55.25) return 0;
   if (x >= -62.2 && x <= 93 && Math.abs(z + 53) < 2.23) return 0;
-  if (Math.abs(x + 60) < 2.22 && z >= -53 && z < -16.5) return 0;
+  if (Math.abs(x + 60) < 2.22 && z >= -53 && z < -10) return 0;
   return null;
 }
 export function walk(p, dx, dz) {
+  if (lift.riding) return;
   const count = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.055));
   for (let i = 0; i < count; i++)
     for (let axis of [0, 1]) {

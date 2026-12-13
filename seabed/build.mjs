@@ -10,9 +10,9 @@ const result = await build({
   },
 });
 const html =
-  '<!doctype html><html><meta charset="utf-8"><title>AMRITA / SEABED</title><link rel="icon" href="data:,"><body style="margin:0;overflow:hidden;background:#0c232c"><script>' +
+  '<!doctype html><html><meta charset="utf-8"><title>AMRITA / HABITAT</title><link rel="icon" href="data:,"><body style="margin:0;overflow:hidden;background:#0c232c"><script>' +
   result.outputFiles[0].text +
   "</script></body></html>";
 fs.mkdirSync("dist", { recursive: true });
-for (const file of ["Seabed.html", "dist/index.html"])
+for (const file of ["Habitat.html", "dist/index.html"])
   fs.writeFileSync(file, html);

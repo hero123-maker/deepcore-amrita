@@ -66,36 +66,32 @@ function tank(x, z, h, r, live = true) {
 // Large volumes straddle the habitable galleries. Clear 5 m underneath.
 block(94, -2, 36, 62, 14, 5);
 block(103, -1, 10, 60, 10);
-block(83, 20, 18, 16, 12);
+block(83, 27, 18, 7, 12);
 block(83, -20, 12, 16, 12);
 block(85, -18, 16, 23, 18, 19);
 block(100, 10, 19, 27, 10, 19);
 for (let z of [-51, -42, -33]) tank(107, z, 19, 3.7);
-block(42, -54, 28, 34, 26, 5);
-block(42, -65, 22, 12, 11);
-block(42, -43, 22, 12, 11);
-block(42, -53, 16, 17, 11, 31);
-for (let x of [38, 44, 48]) {
+block(0, -56, 32, 36, 26, 5);
+block(0, -53, 16, 17, 11, 31);
+for (let x of [-5, 0, 5]) {
   bar([x, 41, -55], [x, 54, -55], 0.23);
   lamp(x, 54, -55, 0.42, true);
 }
-block(-60, -24, 34, 38, 16, 5);
-block(-71, -24, 10, 36, 10);
-block(-49, -24, 10, 36, 10);
-for (let z of [-35, -24, -13]) block(-60, z, 29, 9, 7, 21);
-block(-99, -25, 14, 28, 14);
-for (let z of [-34, -25, -16]) bar([-99, 3, z], [-73, 3, z], 2.4);
-for (let i = 0; i < 5; i++) block(-80, 8 + i * 9, 42, 5, 7);
-for (let x of [-91, -70]) for (let z of [61, 77]) tank(x, z, 7, 5);
-block(88, 128, 41, 25, 19, -4, false);
-block(97, 111, 20, 12, 15, -4, false);
-for (let z of [87, 97]) tank(104, z, 9, 4, false);
-block(104, 76, 15, 10, 9, -4, false);
-bar([104, 2, 76], [104, 2, 122], 1.6);
-stencil(88, 9, 140.8, "GERMA", 19);
+block(-60, 0, 34, 38, 16, 5);
+for (let z of [-11, 0, 11]) block(-60, z, 29, 9, 7, 21);
+block(-99, 0, 14, 28, 14);
+for (let z of [-9, 0, 9]) bar([-99, 3, z], [-74, 3, z], 2.4);
+for (let i = 0; i < 5; i++) block(-80, 26 + i * 9, 42, 5, 7);
+for (let x of [-91, -70]) for (let z of [76, 92]) tank(x, z, 7, 5);
+block(132, 184, 41, 25, 19, -4, false);
+block(141, 167, 20, 12, 15, -4, false);
+for (let z of [143, 153]) tank(148, z, 9, 4, false);
+block(148, 132, 15, 10, 9, -4, false);
+bar([148, 2, 132], [148, 2, 178], 1.6);
+stencil(132, 9, 197.1, "GERMA", 19);
 for (let [x, y, z, label] of [
-  [42, 19, -36.3, "ALPHA"],
-  [-60, 13, -4.3, "DELTRA"],
+  [0, 19, -37.3, "ALPHA"],
+  [-60, 13, 19.7, "DELTRA"],
   [94, 12, 29.7, "BERTA"],
 ]) {
   box(x, y, z, 20, 5, 0.4, dark);
@@ -155,8 +151,11 @@ function gallery(x, z, len, turn = false, lock = false) {
 }
 gallery(60, 0, 16, false, true);
 gallery(93, -50, 40, true);
-gallery(-57, -53, 147);
-gallery(-60, -50, 34, true);
+gallery(-57, -53, 47);
+gallery(10, -53, 80);
+gallery(0, -43, 10, true, true);
+gallery(-50, 0, 10, false, true);
+gallery(-60, -50, 40, true);
 for (let [x, z] of [
   [93, -53],
   [-60, -53],
@@ -167,13 +166,7 @@ for (let [x, z] of [
   box(x, 2.2, z + (z === 0 ? 3 : -3), 6, 4.5, 0.24, iron);
   lamp(x, 4.1, z, 1.5);
 }
-box(-60, 2.2, -16, 6.5, 4.6, 0.26, iron);
-for (let [x, word] of [
-  [42, "ALPHA"],
-  [-60, "DELTRA"],
-])
-  stencil(x, 2.4, -55.98, word, 5);
-for (let x of [60, 67, 76]) {
+for (let x of [67]) {
   for (let s of [-1, 1]) {
     box(x, 2, s * 2.26, 0.78, 4, 0.84, oxide);
     box(x, 1.8, s * 1.9, 0.91, 3.55, 0.19, edge);
@@ -299,6 +292,7 @@ function crane(x, z, s) {
 crane(42, -28, -1);
 crane(-42, 23, 1);
 for (let x = -56; x < 91; x += 8) {
+  if (Math.abs(x) < 11) continue;
   box(x, 4.92, -53, 0.57, 0.24, 7, edge);
   lamp(x, 5.1, -50.1, 0.52, false, 5);
 }
@@ -323,31 +317,24 @@ for (let x of [62, 72]) {
 box(86, -0.26, 0, 20, 0.42, 20, dark);
 box(86, 5, 0, 20, 0.32, 20, dark);
 box(96, 2.5, 0, 0.35, 5, 20, iron);
-box(86, 2.5, 10, 20, 5, 0.36, iron);
+box(83, 2.5, 10, 14, 5, 0.36, iron);
 box(82.95, 2.5, -10, 13.9, 5, 0.36, iron);
 for (let i = 0; i < 10; i++)
   for (let k = 0; k < 10; k++)
     box(77 + 2 * i, -0.082, -9 + 2 * k, 1.97, 0.164, 1.97, iron);
 for (let s of [-1, 1]) {
-  box(76, 2.5, s * 6, 0.32, 5, 8, iron);
+  if (s < 0) box(76, 2.5, s * 6, 0.32, 5, 8, iron);
+  else box(76, 2.5, 2.5, 0.32, 5, 1, iron);
   box(86, 0.014, s * 1.58, 20, 0.024, 0.078, paint);
   box(83, 0.014, s * 6.3, 13, 0.026, 0.09, paint);
-  for (let x of [78, 82, 86]) {
-    box(x, 1.39, s * 8.55, 3.82, 2.78, 3.1, dark);
-    for (let j = 0; j < 7; j++)
-      box(x - 1.52 + j * 0.5, 1.35, s * 7, 0.29, 2.61, 0.12, iron);
-    for (let y of [0.17, 2.61]) box(x, y, s * 6.86, 3.88, 0.19, 0.18, oxide);
-    for (let v of [-1, 1])
-      box(x + v * 1.83, 1.45, s * 6.83, 0.14, 2.65, 0.19, edge);
-    stencil(x, 1.57, s * 6.72, "B - " + x, 2.35, s < 0 ? 0 : pi);
-  }
-  for (let y of [1, 1.7, 2.4, 3.1])
-    bar(
-      [s < 0 ? 89 : 96, y, s * 9.55],
-      [s < 0 ? 83 : 90, y, s * 9.55],
-      0.24,
-      oxide,
-    );
+  if (s < 0)
+    for (let y of [1, 1.7, 2.4, 3.1])
+      bar(
+        [s < 0 ? 89 : 96, y, s * 9.55],
+        [s < 0 ? 83 : 90, y, s * 9.55],
+        0.24,
+        oxide,
+      );
   for (let x of [77, 81, 85, 89, 93]) {
     box(x, 4.52, s * 4.86, 0.45, 0.65, 9.72, iron);
     for (let j = 0; j < 3; j++)
@@ -361,16 +348,15 @@ for (let s of [-1, 1]) {
     lamp(x, 3.78, s * 4, 0.75, x === 81 || x === 89, 6);
     beam(x, 3.73, s * 4, 4.4, 2.5, x === 81 || x === 89);
   }
-  for (let x of [78, 89]) bar([x, 0, s * 8], [x, 5, s * 8], 0.27, iron);
 }
 stencil(95.76, 2.5, 0, "BERTA  /  TRANSFER", 9, -pi / 2);
-stencil(93, 3.85, -9.84, "ALPHA    —    DELTRA", 5);
+
 for (let x of [77, 80, 83, 86]) {
   for (let s of [-1, 1])
     bar([x, 0.036, 0], [x + 0.44, 0.036, s * 0.62], 0.045, paint, true);
 }
 // Split pressure vessels for the residential wing.
-for (let z of [-35, -24, -13]) {
+for (let z of [-11, 0, 11]) {
   bar([-73, 28, z], [-47, 28, z], 3.65, iron);
   for (let x = -73; x <= -47; x += 3)
     bar([x, 28, z], [x + 0.22, 28, z], 3.84, dark);

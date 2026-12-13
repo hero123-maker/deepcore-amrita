@@ -2,7 +2,7 @@ import * as T from "three";
 import { alloy, rand } from "./surface.js";
 export const scene = new T.Scene(),
   overview = location.hash === "#overview";
-const mat = alloy(overview),
+export const mat = alloy(overview),
   batches = new Map();
 export const V = (...p) => new T.Vector3(...p),
   pi = Math.PI,
@@ -134,31 +134,73 @@ export function fade(camera) {
     s.material.opacity = overview ? 0.6 : 0.65 * Math.exp(-0.022 * d);
   }
 }
-export function stencil(x, y, z, label, width, angle = 0) {
+export function panel(x, y, z, width, height, angle, paintPanel) {
   const c = document.createElement("canvas");
   c.width = 1024;
-  c.height = 220;
+  c.height = Math.round((1024 * height) / width);
   const g = c.getContext("2d");
-  g.font = "bold 174px monospace";
-  g.fillStyle = "#c3c9b7";
-  g.textAlign = "center";
-  g.fillText(label, 512, 170, 990);
-  for (let i = 0; i < 9000; i++)
-    g.clearRect(rand() * 1024, rand() * 220, rand() * 5, rand() * 4);
+  paintPanel(g, c.width, c.height);
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
+  t.anisotropy = 4;
   const m = new T.Mesh(
-    new T.PlaneGeometry(width, width * 0.215),
-    new T.MeshBasicMaterial({
-      map: t,
-      transparent: true,
-      opacity: 0.76,
-      depthWrite: false,
-    }),
+    new T.PlaneGeometry(width, height),
+    new T.MeshBasicMaterial({ map: t }),
   );
   m.position.set(x, y, z);
   m.rotation.y = angle;
   scene.add(m);
+  return m;
+}
+export function stencil(x, y, z, label, width, angle = 0) {
+  const [id, accent] = /ALPHA|LAB/.test(label)
+    ? ["A1", "#5ce3e4"]
+    : /DELTRA|MESS|BUNK/.test(label)
+      ? ["D2", "#86c6ff"]
+      : /LIFT|CENTRAL|CORE|C —|SHAFT|48 M/.test(label)
+        ? ["C7", "#ffad46"]
+        : /GERMA/.test(label)
+          ? ["G4", "#ad9691"]
+          : ["B3", "#f6be60"];
+  const w = Math.min(width, width > 6 ? 9 : 1.95);
+  const spec = label.replace(/\s+/g, " ");
+  const h = w * 0.232;
+  const plate = panel(x, y, z, w, h, angle, (g, W, H) => {
+    const grad = g.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "#536268");
+    grad.addColorStop(0.07, "#2c383c");
+    grad.addColorStop(1, "#141e22");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+    g.strokeStyle = "#798586";
+    g.lineWidth = 3;
+    g.strokeRect(7, 7, W - 14, H - 14);
+    g.fillStyle = accent;
+    g.fillRect(65, 41, 176, 156);
+    g.textAlign = "center";
+    g.fillStyle = "#101c20";
+    g.font = "bold 104px Arial,sans-serif";
+    g.fillText(id, 153, 159);
+    g.fillStyle = "#d4dbcf";
+    g.font = "bold 108px Arial,sans-serif";
+    g.fillText(spec, 600, 158, 665);
+    for (const x of [31, 993])
+      for (const y of [31, H - 31]) {
+        g.fillStyle = "#0b0f12";
+        g.beginPath();
+        g.arc(x, y, 13, 0, tau);
+        g.fill();
+        g.fillStyle = "#849599";
+        g.fillRect(x - 8, y - 2, 16, 4);
+      }
+  });
+  const back = new T.Mesh(
+    new T.BoxGeometry(w + 0.018, h + 0.018, 0.055),
+    new T.MeshStandardMaterial({ color: 0x3a4243, metalness: 0.5 }),
+  );
+  back.position.z = -0.029;
+  plate.add(back);
+  return plate;
 }
 // Soft scattering lobes under high-output floods.
 export function beam(x, y, z, length, radius, amber = false) {

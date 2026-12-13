@@ -2,10 +2,12 @@ import * as T from "three";
 import "./core.js";
 import "./station.js";
 import { scene, overview, flush, fade, V, pi } from "./kit.js";
-import { rand } from "./surface.js";
+import { doors, moveCage } from "./habitat.js";
+import { submerge } from "./water.js";
+import { operate, updateLift } from "./lift.mjs";
 import { walk } from "./walk.mjs";
 flush();
-const camera = new T.PerspectiveCamera(overview ? 38 : 74, 1, 0.055, 670);
+const camera = new T.PerspectiveCamera(overview ? 41 : 74, 1, 0.055, 670);
 const renderer = new T.WebGLRenderer({
   antialias: true,
   preserveDrawingBuffer: true,
@@ -13,30 +15,6 @@ const renderer = new T.WebGLRenderer({
 document.body.append(renderer.domElement);
 scene.background = new T.Color(0x0c232c);
 scene.fog = new T.FogExp2(0x0c232c, overview ? 0.002 : 0.017);
-const dust = [];
-for (let i = 0; i < 14500; i++) {
-  const x = rand() * 146 - 87,
-    z = rand() * 134 - 68,
-    y = rand() * 68 - 7;
-  if (y > 0 || Math.hypot(x, z) < 16) dust.push(x, y, z);
-}
-for (let i = 0; i < 1600; i++)
-  dust.push(rand() * 26 - 13, -rand() * 60, rand() * 26 - 13);
-const particles = new T.BufferGeometry();
-particles.setAttribute("position", new T.Float32BufferAttribute(dust, 3));
-if (!overview)
-  scene.add(
-    new T.Points(
-      particles,
-      new T.PointsMaterial({
-        color: 0x94bec1,
-        size: 0.037,
-        opacity: 0.32,
-        transparent: true,
-        depthWrite: false,
-      }),
-    ),
-  );
 const p = { x: 87, y: 0, z: 0 };
 let yaw = pi / 2,
   pitch = 0;
@@ -46,22 +24,47 @@ if (location.hash === "#lock") {
   pitch = 0.316;
   yaw = 1.557;
 }
-if (location.hash === "#rim") {
-  p.x = 11.68;
-  p.z = 0.3;
+if (location.hash === "#stairs") {
+  p.x = 4.5;
+  p.z = 11.45;
+  p.y = (-Math.atan2(p.z, p.x) * 12) / Math.PI;
   pitch = -0.795;
-  yaw = 1.36;
+  yaw = 0.46;
 }
 if (overview) {
-  camera.position.set(-26, 219, 242);
-  camera.lookAt(0, 0, 29);
+  camera.position.set(7, 291, 310);
+  camera.lookAt(14, 0, 57);
 }
+const views = {
+  "#rim": [11.68, 0.3, 1.36, -0.795],
+  "#side": [89.22, 19.65, pi / 2, -0.31],
+  "#quarter": [88.97, 18.13, 2.48, -0.26],
+  "#hangar": [74.5, 6, 2.24, -0.14],
+  "#deltra": [-60, 0, pi / 2, 0],
+  "#service": [81, 1.4, 2.28, -0.09],
+  "#close": [87.45, 17.42, 3.14, -0.23],
+  "#bench": [84, 2.6, 3.14, -0.19],
+  "#lower": [12.7, 0.36, 3.0, -0.1],
+  "#suits": [85.3, 16.5, 3.73, -0.045],
+  "#lab": [-1, -50, 2.02, -0.15],
+  "#mess": [-62, 1, -0.46, -0.06],
+  "#lift": [15, 0, Math.PI / 2, -0.05],
+  "#north": [0, -23, 0, 0.06],
+  "#bunks": [-60, 15, Math.PI / 2, 0],
+};
+if (views[location.hash]) {
+  [p.x, p.z, yaw, pitch] = views[location.hash];
+}
+if (location.hash === "#lower") p.y = -48;
 const keys = new Set();
 function draw() {
   if (!overview) {
     camera.position.set(p.x, p.y + 1.68, p.z);
     camera.rotation.set(pitch, yaw, 0, "YXZ");
   }
+  doors(p);
+  moveCage();
+  submerge(p, performance.now() * 0.001);
   fade(camera);
   renderer.render(scene, camera);
 }
@@ -82,7 +85,13 @@ onmousemove = (e) => {
   pitch = T.MathUtils.clamp(pitch - e.movementY * 0.0024, -1.54, 1.54);
   dirty = true;
 };
-onkeydown = (e) => keys.add(e.code);
+onkeydown = (e) => {
+  keys.add(e.code);
+  if (e.code === "KeyE" && !e.repeat && !overview) {
+    operate(p);
+    dirty = true;
+  }
+};
 onkeyup = (e) => keys.delete(e.code);
 onblur = () => keys.clear();
 document.onpointerlockchange = () => keys.clear();
@@ -102,6 +111,9 @@ function frame(now) {
     );
     dirty = true;
   }
+  if (updateLift(p, dt)) dirty = true;
+  if (!overview && document.pointerLockElement && submerge(p, now * 0.001))
+    dirty = true;
   if (dirty) {
     draw();
     dirty = false;

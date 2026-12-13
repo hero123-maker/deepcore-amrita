@@ -58,7 +58,11 @@ function patina() {
 }
 export function alloy(overview) {
   return new T.ShaderMaterial({
-    uniforms: { grain: { value: patina() }, survey: { value: +overview } },
+    uniforms: {
+      wet: { value: 0 },
+      grain: { value: patina() },
+      survey: { value: +overview },
+    },
     vertexShader: `
  varying vec3 P,N,C;
  void main(){
@@ -75,7 +79,7 @@ export function alloy(overview) {
  }`,
     fragmentShader: `
  uniform sampler2D grain;
- uniform float survey;
+ uniform float survey,wet;
  varying vec3 P,N,C;
  float sq(vec2 v){return dot(v,v);}
  void main(){
@@ -118,21 +122,35 @@ export function alloy(overview) {
  light+=cold*max(0.,1.-abs(r-18.)/7.)*pow(max(0.,cos(P.y*.7854)),6.)*.72;
  float torch=max(0.,1.-dist/14.);
  light+=vec3(.5,.58,.67)*torch*torch*(.3+max(0.,dot(n,v)));
+ float fixtures=max(0.,1.-length(vec3(mod(P.x+3.,6.)-3.,4.-P.y,mod(P.z+3.,6.)-3.))/6.);
+ light+= (1.-wet)*(1.-survey)*(mix(vec3(.61,.93,1.),vec3(1.,.64,.34),step(8.,P.z))*fixtures*fixtures*1.53+vec3(.08,.08,.06));
+ light+=vec3(.67,.94,1.)*max(0.,1.-length(vec3(mod(P.x-80.5,3.)-1.5,2.95-P.y,P.z-20.))/3.)*step(80.,P.x)*step(P.x,96.)*2.2;
  float gloss=pow(max(dot(reflect(-key,n),v),0.),18.)*(.1+.23*m.b);
  light*=mix(1.,.56,tunnel*bridge);
  float footing=1.-smoothstep(-4.,-.15,P.y);
- float house=min(min(length((P.xz-vec2(94.,-2.))/vec2(22.,36.)),length((P.xz-vec2(-60.,-24.))/vec2(22.,27.))),min(length((P.xz-vec2(42.,-54.))/vec2(19.,22.)),length((P.xz-vec2(88.,128.))/vec2(26.,18.))));
+ float house=min(min(length((P.xz-vec2(94.,-2.))/vec2(22.,36.)),length((P.xz-vec2(-60.,0.))/vec2(22.,27.))),min(length((P.xz-vec2(0.,-56.))/vec2(19.,22.)),length((P.xz-vec2(132.,184.))/vec2(26.,18.))));
  light*=1.-.76*footing*(1.-smoothstep(.85,1.5,house));
  light*=1.-.52*footing*(1.-smoothstep(17.,27.,r));
  light*=1.-.55*footing*survey;
  vec3 color=base*light+vec3(.46,.72,.82)*gloss*(1.-rock);
+ float dry=(1.-wet)*(1.-survey);
+ color*=1.-.36*dry;
+ if(P.x>63. && P.x<97. && abs(P.z)<23. && P.y<4.9 && dry>.5){
+ float overhead=max(0.,1.-length(vec3(P.x-87.45,P.y-2.63,P.z-19.65))/3.);
+ float bench=max(0.,1.-length(vec3(mod(P.x,4.)-2.,P.y-1.96,abs(P.z)-8.4))/3.3);
+ float spot=max(0.,1.-length(vec3(P.x-76.,P.y-2.61,P.z))/3.4);
+ color*=.36+.68*overhead+.44*spot+.7*bench;
+ color+=base*(vec3(.93,.58,.31)*bench*bench*1.7+vec3(.64,.85,.91)*overhead*overhead*1.8);
+ }
  color=color/(.85+color*.83);
  color*=mix(.93,1.25,survey);
  if(C.r>1.)color=C-vec3(2.);
  vec3 water=mix(vec3(.013,.042,.058),vec3(.08,.245,.268),clamp(.46-v.y*.79,0.,1.));
  water*=1.-smoothstep(1.,43.,-P.y)*.88;
  float d=mix(dist,max(0.,dist-175.)*.106,survey);
- vec3 trans=exp(-vec3(.027,.016,.014)*d);
+ water=mix(vec3(.026,.044,.055),water,max(wet,survey));
+ vec3 attenuation=mix(vec3(.004),vec3(.027,.016,.014),wet);
+ vec3 trans=exp(-mix(attenuation,vec3(.027,.016,.014),survey)*d);
  color=color*trans+water*(1.-trans);
  color+=vec3(.017,.055,.06)*pow(max(0.,1.-abs(dot(n,v))),4.)*trans;
  gl_FragColor=vec4(color,1.);
