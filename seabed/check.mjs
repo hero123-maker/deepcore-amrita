@@ -142,3 +142,57 @@ test("Lower landing follows the curved service deck and stops at its rail", () =
   walk(p, -5, 0);
   assert.ok(Math.abs(Math.atan2(p.z, p.x) - 1.36) < 0.01);
 });
+import { gear, crew, portals } from "./layout.mjs";
+test("Each gate clears three walking lines both ways and keeps both jambs solid", () => {
+  for (const [x, z, turn] of portals) {
+    const pt = (along, across) =>
+      turn ? [x + along, z + across] : [x + across, z + along];
+    for (const offset of [-0.8, 0, 0.8]) {
+      const [a, b] = pt(-2, offset);
+      const p = { x: a, y: 0, z: b };
+      route(p, pt(2, offset), [a, b]);
+    }
+    for (const side of [-1, 1])
+      for (const d of [1.18, 1.9, 2.3])
+        assert.equal(floor(...pt(0, side * d), 0), null);
+  }
+});
+test("Workstations have physical footprints, open aisles and a route around the inspection table", () => {
+  for (const [, x, z] of gear) assert.equal(floor(x, z, 0), null);
+  for (const [x, z] of crew) assert.equal(floor(x, z, 0), null);
+  route(
+    { x: 87, y: 0, z: 0 },
+    [74.4, 0],
+    [74.4, -4.15],
+    [69.62, -4.15],
+    [69.62, 0],
+    [57, 0],
+  );
+  route(
+    { x: 93, y: 0, z: 0 },
+    [93, 15],
+    [83, 15],
+    [83, 18.4],
+    [89.5, 18.4],
+    [89.5, 13.6],
+    [93, 13.6],
+    [93, 0],
+  );
+  route(
+    { x: 0, y: 0, z: -53 },
+    [2.43, -53],
+    [2.43, -61],
+    [2.43, -46],
+    [2.43, -53],
+    [0, -53],
+  );
+  route(
+    { x: -60, y: 0, z: 0 },
+    [-60, 17.9],
+    [-63.8, 17.9],
+    [-63.8, 20.2],
+    [-63.8, 16],
+    [-60, 16],
+    [-60, 0],
+  );
+});

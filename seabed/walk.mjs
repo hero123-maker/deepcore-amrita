@@ -1,4 +1,4 @@
-import { roomFloor, portals } from "./layout.mjs";
+import { obstructed, roomFloor, portals } from "./layout.mjs";
 import { lift, aboard } from "./lift.mjs";
 const tau = 2 * Math.PI;
 export function floor(x, z, last) {
@@ -39,23 +39,25 @@ export function floor(x, z, last) {
       return null;
     return 0;
   }
+  if (obstructed(x, z)) return null;
   for (const [a, b, turn] of portals) {
     const u = Math.abs(x - a),
       v = Math.abs(z - b);
-    if ((turn ? u : v) < 0.64 && (turn ? v : u) > 0.84 && (turn ? v : u) < 3.1)
+    if ((turn ? u : v) < 0.64 && (turn ? v : u) > 0.89 && (turn ? v : u) < 2.73)
       return null;
   }
-  if (Math.abs(x - 76) < 0.7 && Math.abs(z - 6) < 0.85) return 0;
+  if (Math.abs(x - 76) < 0.7 && (Math.abs(z - 6) < 0.89 || Math.abs(z) < 0.89))
+    return 0;
   if (roomFloor(x, z)) return 0;
   if (x <= -21 && x >= -50 && Math.abs(z) < (x > -39.5 ? 2.25 : 1.47)) return 0;
   if (z <= -21 && z >= -43 && Math.abs(x) < (z > -32.5 ? 2.25 : 1.47)) return 0;
   if (x >= 21 && x < 60 && Math.abs(z) < 2.34) return 0;
-  if (x >= 59.5 && x <= 76.6 && Math.abs(z) < 1.48) return 0;
+  if (x >= 59.5 && x <= 68 && Math.abs(z) < 1.65) return 0;
   if (
     x >= 76.6 &&
     x < 95.45 &&
     Math.abs(z) < 9.45 &&
-    !(x < 90 && Math.abs(z) > 7.68)
+    !(x < 90 && Math.abs(z) > 7.98)
   )
     return 0;
   if (Math.abs(x - 93) < 2.22 && z <= 10 && z >= -55.25) return 0;

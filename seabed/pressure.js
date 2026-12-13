@@ -1,3 +1,4 @@
+import { crew } from "./layout.mjs";
 // Stationary top-entry pressure suit. Local +Z is the chest, metres.
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -123,8 +124,8 @@ part(
       [0.36, 1.41],
       [0.386, 1.62],
       [0.317, 1.794],
-      [0.267, 1.79],
-      [0.248, 1.4],
+      [0.295, 1.79],
+      [0.294, 1.4],
     ].map((p) => new T.Vector2(...p)),
     48,
   ).scale(1, 1, 0.84),
@@ -172,7 +173,7 @@ for (const [h, r, w, m] of [
   [1.818, 0.314, 0.017, rim],
   [1.842, 0.305, 0.024, black],
   [1.867, 0.302, 0.009, brass],
-  [1.86, 0.278, 0.014, rubber],
+  [1.86, 0.291, 0.011, rubber],
 ])
   ring(0, h, 0, r, w, m, 0.87);
 for (let j = 0; j < 12; j++) {
@@ -362,10 +363,19 @@ for (const s of [-1, 1]) {
   );
 }
 // Free-standing removable helmet, resting on its own matching flange
+function assemble() {
+  const part = new T.Group();
+  for (const [m, gs] of bins) part.add(new T.Mesh(mergeGeometries(gs), m));
+  bins.clear();
+  rig.add(part);
+  return part;
+}
+const body = assemble();
 const X = 1.11;
 drum(X, 0.092, 0, 0.338, 0.135, black);
 drum(X, 0.539, 0, 0.085, 0.89, rim);
 drum(X, 0.964, 0, 0.348, 0.095, shell);
+assemble();
 ring(X, 1.018, 0, 0.307, 0.019, brass, 0.87);
 ball(X, 1.23, -0.032, 0.307, 0.271, 0.266, shell);
 const glass = finish(0x10212b, 0.48, 0.14);
@@ -394,7 +404,7 @@ for (let s of [-1, 1]) {
     [X, 1.497, 0],
   );
 }
-for (const [m, gs] of bins) rig.add(new T.Mesh(mergeGeometries(gs), m));
+const helmet = assemble();
 for (const [x, y, z, color, power] of [
   [0, 2.34, 0.36, 0xd2f8ff, 2.5],
   [1.62, 1.43, 0.6, 0xffd29b, 2],
@@ -404,3 +414,19 @@ for (const [x, y, z, color, power] of [
   light.position.set(x, y, z);
   rig.add(light);
 }
+// Docked helmets lock into the collar. Only the service unit needs a helmet stand.
+crew.forEach(([x, z], i) => {
+  const cradle = body.clone(),
+    lid = helmet.clone();
+  lid.position.set(-X, 0.827, 0);
+  cradle.add(lid);
+  cradle.rotation.y = pi / 2;
+  cradle.position.set(x, 0, z);
+  const stripe = new T.Mesh(
+    new T.BoxGeometry(0.182, 0.039, 0.02),
+    finish([0xcc682a, 0x428e94, 0xc6bea9][i]),
+  );
+  stripe.position.set(0, 1.508, 0.317);
+  cradle.add(stripe);
+  scene.add(cradle);
+});

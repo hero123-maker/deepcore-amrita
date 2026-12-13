@@ -64,7 +64,7 @@ export function alloy(overview) {
       survey: { value: +overview },
     },
     vertexShader: `
- varying vec3 P,N,C;
+ varying vec3 P,N,C,margin;
  void main(){
  mat4 m=modelMatrix;
  #ifdef USE_INSTANCING
@@ -73,6 +73,7 @@ export function alloy(overview) {
  #else
  C=vec3(.23,.245,.24);
  #endif
+ margin=(vec3(.5)-abs(position))*vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz));
  P=(m*vec4(position,1.)).xyz;
  N=normalize(mat3(m)*(normal/vec3(dot(m[0].xyz,m[0].xyz),dot(m[1].xyz,m[1].xyz),dot(m[2].xyz,m[2].xyz))));
  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
@@ -80,7 +81,7 @@ export function alloy(overview) {
     fragmentShader: `
  uniform sampler2D grain;
  uniform float survey,wet;
- varying vec3 P,N,C;
+ varying vec3 P,N,C,margin;
  float sq(vec2 v){return dot(v,v);}
  void main(){
  vec3 n=normalize(N),v=cameraPosition-P;
@@ -141,6 +142,26 @@ export function alloy(overview) {
  float spot=max(0.,1.-length(vec3(P.x-76.,P.y-2.61,P.z))/3.4);
  color*=.36+.68*overhead+.44*spot+.7*bench;
  color+=base*(vec3(.93,.58,.31)*bench*bench*1.7+vec3(.64,.85,.91)*overhead*overhead*1.8);
+ }
+ if(dry>.5 && P.y<5. && (P.x>59. || P.x< -39. || P.z< -32.)){
+ vec3 e=abs(margin);
+ float lip=max(min(e.x,e.y),min(e.z,max(e.x,e.y)));
+ float wear=(1.-smoothstep(.001,.016,lip))*smoothstep(.26,.7,m.r);
+ vec3 smear=texture2D(grain,uv*vec2(1.7,.14)).rgb;
+ float grime=smoothstep(.42,.9,smear.r*.53+g.r*.47)*(1.-.75*an.y);
+ float oil=smoothstep(.44,.69,g.r*.55+m.r*.45)*an.y;
+ color*=vec3(.94,.903,.859)*(1.-.33*grime-.3*oil);
+ color+=wear*vec3(.18,.17,.15)*(.31+color);
+ vec3 local=vec3(mod(P.x+2.,4.)-2.,P.y-2.6,mod(P.z+2.,4.)-2.);
+ float work=max(0.,1.-length(local)/3.5);
+ vec3 steel=vec3(.57,.81,.87);
+ if(P.x>67. && P.x<76. && P.z<3. && P.z> -7.)color+=base*work*.73*steel;
+ if(P.z>3. && P.x>63.)color+=base*work*.53*steel;
+ vec3 refl=reflect(-v,normalize(n+vec3(m.r-.5,0.,smear.r-.5)*.16));
+ vec2 strip=mod(P.xz+refl.xz*(3.7-P.y)/max(refl.y,.12)+2.,4.)-2.;
+ float shine=exp(-dot(strip*vec2(.9,3.),strip*vec2(.9,3.)))*smoothstep(.05,.45,refl.y);
+ color+=steel*(.026+.14*oil+.1*wear)*shine*(.56+m.r);
+ color*=1.-.36*exp(-abs(P.y)*3.)*(1.-an.y);
  }
  color=color/(.85+color*.83);
  color*=mix(.93,1.25,survey);

@@ -149,7 +149,7 @@ function gallery(x, z, len, turn = false, lock = false) {
       for (let s of [-1, 1]) bar(pt(l, -5, s * 2), pt(l, -0.3, s * 2), 0.45);
   }
 }
-gallery(60, 0, 16, false, true);
+gallery(60, 0, 8, false, true);
 gallery(93, -50, 40, true);
 gallery(-57, -53, 47);
 gallery(10, -53, 80);
@@ -166,7 +166,7 @@ for (let [x, z] of [
   box(x, 2.2, z + (z === 0 ? 3 : -3), 6, 4.5, 0.24, iron);
   lamp(x, 4.1, z, 1.5);
 }
-for (let x of [67]) {
+for (let x of [64]) {
   for (let s of [-1, 1]) {
     box(x, 2, s * 2.26, 0.78, 4, 0.84, oxide);
     box(x, 1.8, s * 1.9, 0.91, 3.55, 0.19, edge);
@@ -219,11 +219,11 @@ for (let s of [-1, 1]) {
 for (let s of [-1, 1]) {
   for (let i = 0; i < 4; i++) {
     let z = s * (0.65 + i * 0.24);
-    bar([60, 4.22, z], [76, 4.22, z], 0.104, i === 1 ? oxide : dark);
-    for (let x = 61; x < 76; x += 2)
+    bar([60, 4.22, z], [68, 4.22, z], 0.104, i === 1 ? oxide : dark);
+    for (let x = 61; x < 68; x += 2)
       bar([x, 4.22, z], [x + 0.08, 4.22, z], 0.14, edge);
   }
-  for (let x = 61; x < 76; x += 2) {
+  for (let x = 61; x < 68; x += 2) {
     const z = x < 76 ? 2.28 : 3.04;
     box(x, 2.32, s * z, 1.79, 1.68, 0.16, dark);
     for (let k = 0; k < 9; k++)
@@ -238,7 +238,7 @@ for (let s of [-1, 1]) {
         );
   }
   for (let j = 0; j < 3; j++)
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 40; i++) {
       const p = (k) => [
         60 + k * 0.2,
         3.72 -
@@ -316,9 +316,10 @@ for (let x of [62, 72]) {
 // Berta transfer bay, between the north spine and the pressure lock.
 box(86, -0.26, 0, 20, 0.42, 20, dark);
 box(86, 5, 0, 20, 0.32, 20, dark);
+box(95.5, 2.5, -10, 1, 5, 0.36, iron);
 box(96, 2.5, 0, 0.35, 5, 20, iron);
 box(83, 2.5, 10, 14, 5, 0.36, iron);
-box(82.95, 2.5, -10, 13.9, 5, 0.36, iron);
+box(83.5, 2.5, -10, 15, 5, 0.36, iron);
 for (let i = 0; i < 10; i++)
   for (let k = 0; k < 10; k++)
     box(77 + 2 * i, -0.082, -9 + 2 * k, 1.97, 0.164, 1.97, iron);

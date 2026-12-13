@@ -1,3 +1,5 @@
+> [실내 장비 검토판과 최신 실행 안내](INTERIORS.md) · 아래는 이전 공간 빌드 기록이다.
+
 # DEEPCORE AMRITA · 공간 검토판
 
 [Habitat.html](Habitat.html)을 GitHub에서 **Download raw file**로 저장하고 데스크톱 Chrome 또는 Edge에서 연다. 외부 리소스가 필요 없는 단일 파일이다. 로컬 파일을 제한하는 브라우저에서는 저장한 폴더에서 `python3 -m http.server 4173`을 실행하고 `http://localhost:4173/Habitat.html`을 연다. 시작 위치는 베르타 중앙 통로다.

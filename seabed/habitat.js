@@ -1,6 +1,7 @@
 import "./pressure.js";
+import { fascia } from "./outfit.js";
 import * as T from "three";
-import { rooms, portals, fittings } from "./layout.mjs";
+import { rooms, portals, fittings, gear, crew } from "./layout.mjs";
 import { lift } from "./lift.mjs";
 import {
   box,
@@ -135,7 +136,21 @@ function moving(parent, x, y, z, w, h, d, c) {
 }
 for (const [x, z, turn, title, back] of portals) {
   const a = turn ? pi / 2 : 0;
-  box(x, 3.61, z, 5.25, 2.38, 0.65, dark, a);
+  const span = x === 93 && z === -10 ? 3.15 : 2.43;
+  box(x, 3.71, z, span * 2, 2.58, 0.65, dark, a);
+  for (const side of [-1, 1]) {
+    const q = (side * (span + 2.15)) / 2;
+    box(
+      x + (turn ? 0 : q),
+      1.29,
+      z + (turn ? q : 0),
+      span - 2.15,
+      2.58,
+      0.56,
+      dark,
+      a,
+    );
+  }
   for (let s of [-1, 1]) {
     const u = turn ? 0 : s * 1.67,
       v = turn ? s * 1.67 : 0;
@@ -191,7 +206,11 @@ export function doors(p) {
       s *
       (0.59 +
         1.18 *
-          T.MathUtils.smoothstep(5.3 - Math.hypot(p.x - x, p.z - z), 0, 2.1));
+          T.MathUtils.smoothstep(
+            (turn && z === 0 ? 3.8 : 5.3) - Math.hypot(p.x - x, p.z - z),
+            0,
+            2.1,
+          ));
     leaf.position.set(x + (turn ? 0 : offset), 0, z + (turn ? -offset : 0));
   }
 }
@@ -263,16 +282,15 @@ function bench(x, z, kind) {
     }
   }
   if (kind === "mess") {
-    for (let u of [-1, 1]) box(x + u * 1.41, 0.5, z, 1.12, 0.14, 1.9, teal);
     for (let i = 0; i < 3; i++)
       bar([x + i * 0.44, 1, z], [x + i * 0.44, 1.19, z], 0.076, ivory);
   }
-  if (kind === "scope" || kind === "lab") {
+  if (kind === "scope") {
     const s = z === -48 ? -1 : 1;
     for (let j of [-1, 1]) {
       const X = x + j * 0.94;
       box(X, 1.51, z - s * 0.48, 1.86, 1.11, 0.18, dark);
-      instrument(X, 1.52, z - s * 0.378, 1.7, s === 1 ? 0 : pi);
+
       box(X, 1, z + 0.23 * s, 1.54, 0.078, 0.55, rubber);
       for (let k = 0; k < 12; k++)
         for (let t = 0; t < 3; t++)
@@ -369,7 +387,11 @@ const shadowMat = new T.MeshBasicMaterial({
   opacity: 0.84,
   depthWrite: false,
 });
-for (const [, x, z, w, d] of fittings) {
+for (const [, x, z, w, d] of [
+  ...fittings,
+  ...gear,
+  ...crew.map(([x, z]) => ["rack", x, z, 1.18, 1.54]),
+]) {
   const shade = new T.Mesh(new T.PlaneGeometry(w * 1.76, d * 2.2), shadowMat);
   shade.position.set(x, 0.008, z);
   shade.rotation.x = -pi / 2;
@@ -473,7 +495,19 @@ function workshop(x, z, w, s) {
     );
   }
   box(...at(-0.19 * w, 1.82, 0.31), w * 0.41, w * 0.223, 0.27, iron);
-  instrument(...at(-0.19 * w, 1.82, 0.159), w * 0.37, s > 0 ? pi : 0);
+  fascia(
+    ...at(-0.19 * w, 1.82, 0.159),
+    w * 0.37,
+    -s,
+    x === 72.7
+      ? "ROV LINK"
+      : x === 82.45
+        ? "SERVO"
+        : x === 78.6
+          ? "COMMS"
+          : "DRIVE",
+    Math.floor(x) % 11,
+  );
   for (let i = 0; i < 6; i++) {
     const u = w * 0.11 + i * 0.18;
     bar(at(u, 1.51, 0.36), at(u, 2.34, 0.36), 0.035, edge);
@@ -505,14 +539,15 @@ function workshop(x, z, w, s) {
 }
 const blackCase = 0x19252b;
 for (const [kind, x, z, w] of fittings)
-  if (kind === "work") workshop(x, z, w, 1);
+  if (kind === "work" && x !== 67 && x !== 92.5) workshop(x, z, w, 1);
 for (const s of [-1, 1])
-  for (const x of [78.6, 82.6, 86.6]) workshop(x, s * 8.91, 3.89, s);
+  for (const x of [78.6, 82.6, 86.6])
+    if (s < 0 ? x === 86.6 : x === 78.6) workshop(x, s * 8.91, 3.89, s);
 for (let i = 0; i < 2; i++) {
   const x = 67 + i * 2;
   box(x, 0.32, 7.9, 0.36, 0.64, 1.81, oxide);
   box(x, 1.02, 7.9, 0.21, 1.01, 1.05, iron);
-  bar([x - 0.09, 1.12, 7.9], [x + 0.09, 1.12, 7.9], 0.83, edge);
+  bar([x - 0.09, 1.12, 7.9], [x + 0.09, 1.12, 7.9], 0.83, iron);
   bar([x - 0.31, 1.12, 7.9], [x + 0.31, 1.12, 7.9], 0.28, oxide);
 }
 for (let j = 0; j < 23; j++)
