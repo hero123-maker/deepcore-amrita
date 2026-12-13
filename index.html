@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width"
+  /><link rel="icon" href="data:," /><title>DEEPCORE / AMRITA</title>
+  <style>
+    body {
+      margin: 0;
+      background: #081821;
+      color: #edfaff;
+      font: 14px system-ui;
+      overflow: hidden;
+      user-select: none;
+      text-shadow:
+        0 2px 5px #000,
+        0 0 9px #001;
+    }
+    canvas,
+    section,
+    aside,
+    footer,
+    header,
+    article,
+    main,
+    nav {
+      position: absolute;
+      pointer-events: none;
+    }
+    body > canvas:last-child {
+      z-index: -1;
+    }
+    header {
+      top: 4%;
+      left: 3%;
+      letter-spacing: 3px;
+      font: bold 16px monospace;
+    }
+    small,
+    b {
+      color: #ffbf69;
+    }
+    small {
+      font: bold 11px monospace;
+      letter-spacing: 2px;
+    }
+    #map {
+      top: 10%;
+      left: 2%;
+      filter: drop-shadow(0 1px 4px black);
+    }
+    nav {
+      top: 4%;
+      right: 3%;
+      font: bold 13px monospace;
+      display: flex;
+      gap: 20px;
+    }
+    i {
+      display: block;
+      height: 3px;
+      background: #ffffff35;
+      margin-top: 7px;
+      width: 95px;
+    }
+    u {
+      display: block;
+      height: 100%;
+      background: #ace4de;
+    }
+    aside {
+      right: 3%;
+      top: 17%;
+      text-align: right;
+      line-height: 1.8;
+      white-space: pre-line;
+      background: linear-gradient(90deg, transparent, #06151cb0);
+      padding: 10px 14px 10px 50px;
+      border-right: 2px solid #a5d7d8;
+    }
+    footer {
+      bottom: 5%;
+      left: 3%;
+      border-left: 3px solid #ffb655;
+      padding: 4px 15px;
+      background: linear-gradient(90deg, #06131edb, transparent);
+      min-width: 310px;
+      line-height: 2;
+      font-weight: 600;
+    }
+    main,
+    article,
+    section {
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    main {
+      top: 50%;
+      width: 4px;
+      height: 4px;
+      border: 1px solid white;
+      border-radius: 50%;
+      box-shadow: 0 0 5px black;
+    }
+    article {
+      top: 66%;
+      background: #07151de6;
+      padding: 9px 17px;
+      border-bottom: 2px solid #ffbd63;
+    }
+    section {
+      top: 82%;
+      background: #07151de8;
+      padding: 14px 28px;
+      line-height: 2;
+      border-top: 1px solid #91b3c2;
+      white-space: nowrap;
+    }
+    @media (max-width: 850px) {
+      nav {
+        gap: 6px;
+      }
+      i {
+        width: 65px;
+      }
+      aside {
+        top: 34%;
+        font-size: 12px;
+      }
+      section {
+        top: 74%;
+      }
+      footer {
+        bottom: 1%;
+      }
+    }
+  </style>
+  <body>
+    <header>◢ DEEPCORE<br /><small id="zone"></small></header>
+    <canvas id="map" width="208" height="180"></canvas>
+    <nav id="stats"></nav>
+    <aside id="radio"></aside>
+    <main></main>
+    <article id="hint"></article>
+    <footer id="task"></footer>
+    <section id="help">
+      <b>클릭하여 근무 시작</b><br />WASD 이동　 Shift 달리기　 마우스 시점　 E
+      작업　 Esc 해제
+    </section>
+    <!--game-->
+  </body>
+</html>

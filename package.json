@@ -1,0 +1,29 @@
+{
+  "name": "deepcore-amrita",
+  "version": "1.0.0",
+  "description": "DEEPCORE AMRITA - 3D SF 탐사 및 굴착 게임",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "python3 test.py",
+    "build": "node build.mjs",
+    "start": "npm run build && python3 -m http.server 4173 -d dist"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hero123-maker/deepcore-amrita.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/hero123-maker/deepcore-amrita/issues"
+  },
+  "homepage": "https://github.com/hero123-maker/deepcore-amrita#readme",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.2",
+    "three": "^0.180.0"
+  }
+}
