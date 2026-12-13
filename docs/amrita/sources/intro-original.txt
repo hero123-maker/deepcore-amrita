@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AMRITA — 빛이 닿지 않는 곳</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Noto+Sans+KR:wght@300;400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#020508; --panel:rgba(4,18,28,0.92); --border:rgba(60,140,180,0.18);
+  --accent:#1a6a8a; --accent2:#0d4a66; --red:#c0392b;
+  --text:#b8cdd6; --text-dim:#607a86; --text-bright:#dceef5;
+  --mono:'Share Tech Mono',monospace; --title:'Orbitron',sans-serif; --body:'Noto Sans KR',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-weight:300;overflow-x:hidden}
+#bubbles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.bubble{position:absolute;bottom:-20px;border-radius:50%;border:1px solid rgba(120,210,255,0.55);background:radial-gradient(circle at 30% 30%,rgba(230,250,255,0.45),rgba(80,170,220,0.12) 45%,transparent 72%);box-shadow:0 0 8px rgba(90,180,230,0.18);animation:bubbleRise linear infinite}
+@keyframes bubbleRise{
+  0%{transform:translateY(0) translateX(0);opacity:0}
+  10%{opacity:1}
+  90%{opacity:0.6}
+  100%{transform:translateY(-105vh) translateX(var(--drift));opacity:0}
+}
+.content{position:relative;z-index:2;max-width:900px;margin:0 auto;padding:0 24px 120px}
+
+/* ── ENTRY WARNING ── */
+.enter-warning{
+  display:block;
+  position:relative;
+  z-index:3;
+  max-width:760px;
+  margin:48px auto 40px;
+  padding:30px 24px;
+  cursor:pointer;
+  background:rgba(2,12,22,0.96);
+  border:2px solid rgba(80,190,240,0.65);
+  box-shadow:0 0 22px rgba(30,140,190,0.38), inset 0 0 26px rgba(20,90,130,0.18);
+  animation:amritaWarnPulse 2.4s ease-in-out infinite;
+}
+.enter-file{
+  font-family:var(--mono);
+  font-size:10px;
+  color:rgba(120,220,255,0.95);
+  letter-spacing:4px;
+  margin-bottom:12px;
+  line-height:1.8;
+}
+.enter-title{
+  font-family:var(--title);
+  font-size:clamp(20px,4vw,34px);
+  font-weight:900;
+  color:var(--text-bright);
+  letter-spacing:0.18em;
+  margin-bottom:8px;
+  text-shadow:0 0 18px rgba(90,200,255,0.45);
+}
+.enter-sub{
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--text-dim);
+  letter-spacing:3px;
+  margin-bottom:22px;
+}
+.enter-text{
+  font-size:13px;
+  color:var(--text);
+  line-height:2;
+}
+.enter-text p{margin-bottom:10px}
+.enter-text b{color:#9de7ff;font-weight:700}
+.npc-alert{
+  margin:22px 0 14px;
+  padding:18px 16px;
+  border:1px solid rgba(100,220,255,0.75);
+  background:rgba(10,70,105,0.32);
+  color:#dff7ff;
+  font-size:18px;
+  font-weight:700;
+  line-height:1.7;
+  text-align:center;
+  letter-spacing:0.02em;
+  text-shadow:0 0 12px rgba(80,200,255,0.38);
+}
+.npc-alert span{
+  display:block;
+  margin-top:4px;
+  font-family:var(--mono);
+  font-size:11px;
+  color:#86dfff;
+  letter-spacing:3px;
+}
+.enter-btn{
+  width:100%;
+  margin-top:14px;
+  padding:14px;
+  border:1px solid rgba(120,220,255,0.75);
+  background:rgba(30,120,170,0.22);
+  color:#bdefff;
+  font-family:var(--mono);
+  font-size:12px;
+  text-align:center;
+  letter-spacing:4px;
+}
+#main-content{display:block;scroll-margin-top:20px}
+.enter-warning{text-decoration:none}
+@keyframes amritaWarnPulse{
+  0%,100%{box-shadow:0 0 22px rgba(30,140,190,0.38), inset 0 0 26px rgba(20,90,130,0.18)}
+  50%{box-shadow:0 0 8px rgba(30,140,190,0.16), inset 0 0 14px rgba(20,90,130,0.1)}
+}
+
+/* ── HERO ── */
+.hero{min-height:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:90px 20px 60px;overflow:hidden}
+.depth-tag{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:3px;margin-bottom:24px;animation:fadeUp 1s ease 0.3s both;line-height:1.9}
+.main-title{
+  font-family:var(--title);
+  font-size:clamp(28px,6vw,60px);
+  font-weight:900;
+  letter-spacing:0.2em;
+  color:var(--text-bright);
+  line-height:1;
+  text-shadow:0 0 50px rgba(20,100,140,0.5),0 0 100px rgba(20,100,140,0.2);
+  animation:fadeUp 1.2s ease 0.5s both;
+  white-space:nowrap;
+}
+.sub-title{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:5px;margin-top:14px;animation:fadeUp 1s ease 0.9s both}
+.tagline{margin-top:32px;font-size:15px;color:var(--text-dim);letter-spacing:3px;animation:fadeUp 1s ease 1.2s both}
+.scroll-hint{margin-top:52px;display:flex;flex-direction:column;align-items:center;gap:8px;animation:fadeUp 1s ease 1.8s both}
+.scroll-hint span{font-family:var(--mono);font-size:10px;color:var(--text-dim);letter-spacing:3px}
+.scroll-arrow{width:1px;height:36px;background:linear-gradient(to bottom,var(--accent),transparent);animation:scrollPulse 2s ease infinite}
+
+/* ── WARNING ── */
+.warning-section{margin-bottom:60px}
+.warning-header{font-family:var(--body);font-size:16px;font-weight:700;color:#e84040;letter-spacing:1px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.warning-header::before{content:'⚠';font-size:18px;flex-shrink:0;margin-top:1px}
+.warn-items{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.warn-item{border:1px solid rgba(180,40,30,0.45);background:rgba(100,15,10,0.2);padding:12px 18px;font-family:var(--mono);font-size:12px;color:#d97070;line-height:1.5;letter-spacing:0.5px}
+.warn-item::before{content:'—  ';color:var(--red)}
+.warn-note-box{border:1px solid rgba(180,40,30,0.3);background:rgba(80,10,8,0.15);padding:18px 20px;margin-top:6px;font-size:13px;color:rgba(210,110,100,0.9);line-height:2;font-family:var(--body)}
+.warn-note-box strong{color:#e84040;font-weight:700}
+
+/* ── SECTION ── */
+.section{margin-bottom:80px}
+.section-label{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:5px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.section-label::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--accent2),transparent)}
+.section-title{font-family:var(--title);font-size:clamp(20px,3.5vw,32px);font-weight:700;color:var(--text-bright);letter-spacing:0.05em;margin-bottom:24px}
+.prose{font-size:14px;line-height:2;color:var(--text);margin-bottom:16px}
+.prose strong{color:var(--text-bright);font-weight:500}
+.divider{height:1px;background:linear-gradient(to right,transparent,var(--accent2),transparent);margin:60px 0;opacity:0.4}
+
+/* ── MAP ── */
+.map-container{background:rgba(4,18,28,0.9);border:1px solid var(--border);padding:24px;margin-top:24px}
+.map-svg-wrap{width:100%;max-width:680px;margin:0 auto 20px}
+.map-svg{width:100%;height:auto;display:block}
+.zone-hint{font-family:var(--mono);font-size:11px;color:var(--text-dim);text-align:center;letter-spacing:2px;margin-bottom:16px}
+
+/* 라디오 방식 지도 */
+.map-radio{display:none}
+.map-btn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:16px}
+label.map-btn{display:block;font-family:var(--mono);font-size:9px;padding:8px 4px;text-align:center;cursor:pointer;background:rgba(4,18,28,0.8);border:1px solid rgba(30,70,90,0.4);color:var(--text-dim);letter-spacing:1px;transition:all .2s;line-height:1.5}
+label.map-btn:hover{background:rgba(10,40,60,0.9);border-color:var(--accent2);color:var(--text)}
+.map-radio:checked + label.map-btn,
+#mz-alpha:checked ~ .map-btn-grid label[for=mz-alpha],
+#mz-berta:checked ~ .map-btn-grid label[for=mz-berta],
+#mz-deltra:checked ~ .map-btn-grid label[for=mz-deltra],
+#mz-central:checked ~ .map-btn-grid label[for=mz-central],
+#mz-germa:checked ~ .map-btn-grid label[for=mz-germa]{background:rgba(20,80,120,0.3);border-color:var(--accent);color:var(--text-bright)}
+
+/* SVG 구역 하이라이트 */
+.zf{opacity:.22;transition:opacity .3s;cursor:pointer}
+#mz-alpha:checked ~ .map-svg-wrap #svz-alpha .zf{opacity:.75}
+#mz-berta:checked ~ .map-svg-wrap #svz-berta .zf{opacity:.75}
+#mz-deltra:checked ~ .map-svg-wrap #svz-deltra .zf{opacity:.75}
+#mz-central:checked ~ .map-svg-wrap #svz-central .zf{opacity:.75}
+#mz-germa:checked ~ .map-svg-wrap #svz-germa .zf{opacity:.75}
+
+/* 구역 정보 */
+.zone-info-wrap{border-top:1px solid var(--border);padding-top:18px;min-height:80px}
+.zone-detail{display:none;animation:fadeIn .25s ease}
+#mz-alpha:checked ~ .zone-info-wrap #zi-alpha,
+#mz-berta:checked ~ .zone-info-wrap #zi-berta,
+#mz-deltra:checked ~ .zone-info-wrap #zi-deltra,
+#mz-central:checked ~ .zone-info-wrap #zi-central,
+#mz-germa:checked ~ .zone-info-wrap #zi-germa{display:block}
+.zi-name{font-family:var(--title);font-size:20px;font-weight:700;color:var(--text-bright);letter-spacing:0.05em;margin-bottom:4px}
+.zi-tag{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:3px;margin-bottom:10px}
+.zi-desc{font-size:13px;color:var(--text);line-height:1.9}
+.zi-default{font-family:var(--mono);font-size:11px;color:var(--text-dim);letter-spacing:2px}
+
+/* ── CHAR CARDS ── */
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:8px;margin-top:24px}
+.char-card{background:var(--panel);border:1px solid var(--border);padding:0;position:relative;overflow:hidden;transition:border-color .3s,background .3s,transform .3s}
+.char-card:hover{border-color:var(--accent);background:rgba(10,35,55,0.9);transform:translateY(-2px)}
+.char-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--accent2);transition:background .3s;z-index:3}
+.char-card:hover::before{background:var(--accent)}
+.char-photo-wrap{position:relative;width:100%;height:360px;overflow:hidden;background:linear-gradient(180deg,rgba(2,18,28,.92),rgba(1,6,10,.98));border-bottom:1px solid rgba(60,140,180,0.2);display:flex;align-items:center;justify-content:center;padding:10px}
+.char-photo{width:100%;height:100%;object-fit:contain;display:block;filter:saturate(.92) contrast(1.05) brightness(.9);transition:filter .45s}
+.char-card:hover .char-photo{filter:saturate(1) contrast(1.08) brightness(.96)}
+.char-photo-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(2,15,24,0) 0%,rgba(2,10,16,.16) 42%,rgba(2,5,8,.78) 100%),linear-gradient(90deg,rgba(26,106,138,.2),transparent 42%,rgba(26,106,138,.08));pointer-events:none}
+.char-photo-wrap::before{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);z-index:2;opacity:.65}
+.char-info{padding:22px 26px 26px}
+.char-tag{font-family:var(--mono);font-size:9px;color:var(--accent);letter-spacing:3px;margin-bottom:8px}
+.char-name{font-family:var(--title);font-size:20px;font-weight:700;color:var(--text-bright);letter-spacing:0.05em;margin-bottom:4px}
+.char-name-en{font-family:var(--mono);font-size:11px;color:var(--text-dim);letter-spacing:2px;margin-bottom:12px}
+.char-spec{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.char-spec span{font-family:var(--mono);font-size:10px;color:var(--text-dim);background:rgba(20,60,80,0.4);border:1px solid var(--border);padding:3px 8px}
+.char-desc{font-size:12.5px;line-height:1.9;color:var(--text);margin-bottom:12px}
+.char-quote{font-family:var(--mono);font-size:12px;color:var(--accent);border-left:2px solid var(--accent2);padding-left:12px;line-height:1.8;margin-top:10px}
+
+/* ── INTERACTIVE COMMAND GUIDE ── */
+.command-guide{
+  margin-top:24px;
+  border:1px solid rgba(120,220,255,.82);
+  background:
+    radial-gradient(circle at 20% 0%,rgba(100,210,255,.24),transparent 36%),
+    linear-gradient(180deg,rgba(12,70,105,.62),rgba(2,18,30,.98));
+  box-shadow:
+    0 0 12px rgba(95,205,255,.48),
+    0 0 34px rgba(70,180,255,.25),
+    0 0 72px rgba(30,120,190,.14),
+    inset 0 0 28px rgba(100,220,255,.13);
+  padding:24px 22px 22px;
+  position:relative;
+  overflow:hidden;
+}
+.command-guide::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(160,235,255,.055) 3px,rgba(160,235,255,.055) 4px),
+    linear-gradient(90deg,transparent,rgba(155,230,255,.18),transparent);
+  pointer-events:none;
+}
+.command-guide::after{
+  content:'DEEPCORE TERMINAL';
+  position:absolute;
+  top:10px;
+  right:14px;
+  font-family:var(--mono);
+  font-size:8px;
+  letter-spacing:3px;
+  color:rgba(170,235,255,.62);
+  text-shadow:0 0 10px rgba(120,220,255,.75);
+}
+.command-kicker{
+  display:inline-block;
+  font-family:var(--mono);
+  font-size:10px;
+  color:#051018;
+  background:linear-gradient(90deg,#8de7ff,#d8f8ff);
+  border:1px solid rgba(180,245,255,.9);
+  box-shadow:0 0 14px rgba(120,220,255,.55);
+  letter-spacing:4px;
+  margin-bottom:14px;
+  padding:4px 10px;
+  position:relative;
+  font-weight:700;
+}
+.command-title{
+  font-family:var(--title);
+  font-size:clamp(19px,3vw,28px);
+  color:#e9fbff;
+  letter-spacing:.12em;
+  text-shadow:
+    0 0 8px rgba(160,235,255,.85),
+    0 0 24px rgba(90,200,255,.5);
+  margin-bottom:14px;
+  position:relative;
+}
+.command-desc{
+  font-size:14px;
+  line-height:1.95;
+  color:#dff7ff;
+  margin-bottom:18px;
+  position:relative;
+  text-shadow:0 0 8px rgba(70,170,220,.18);
+}
+.command-list{
+  display:grid;
+  gap:10px;
+  position:relative;
+}
+.command-row{
+  display:grid;
+  grid-template-columns:112px 1fr;
+  gap:12px;
+  align-items:center;
+  padding:13px 14px;
+  border:1px solid rgba(120,220,255,.48);
+  background:linear-gradient(90deg,rgba(20,85,120,.62),rgba(3,20,34,.84));
+  box-shadow:inset 0 0 13px rgba(100,220,255,.11),0 0 10px rgba(60,170,240,.12);
+}
+.command-code{
+  font-family:var(--mono);
+  font-size:13px;
+  color:#ffffff;
+  letter-spacing:1.5px;
+  font-weight:700;
+  text-shadow:
+    0 0 7px rgba(160,235,255,.95),
+    0 0 18px rgba(90,200,255,.55);
+}
+.command-text{
+  font-size:12.8px;
+  color:#c6ecf8;
+  line-height:1.75;
+}
+.command-note{
+  margin-top:15px;
+  padding:10px 12px;
+  border:1px solid rgba(120,220,255,.32);
+  background:rgba(4,28,45,.62);
+  font-family:var(--mono);
+  font-size:10px;
+  line-height:1.8;
+  color:#9fe7ff;
+  letter-spacing:1.5px;
+  position:relative;
+  text-shadow:0 0 8px rgba(120,220,255,.38);
+}
+@media(max-width:600px){
+  .command-row{grid-template-columns:1fr;gap:5px}
+}
+
+/* ── NPC 아코디언 (라디오 방식) ── */
+.npc-accordion{margin-top:28px;border:1px solid var(--border)}
+.npc-radio{display:none}
+label.npc-toggle{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;background:rgba(4,14,22,0.8);transition:background .2s;user-select:none}
+label.npc-toggle:hover{background:rgba(10,30,45,0.9)}
+.npc-toggle-title{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:4px}
+.npc-toggle-arrow{font-family:var(--mono);font-size:12px;color:var(--text-dim);transition:transform .3s}
+.npc-body{display:none;background:rgba(2,10,16,0.6)}
+.npc-radio:checked ~ label.npc-toggle .npc-toggle-arrow{transform:rotate(180deg);content:'▲'}
+.npc-radio:checked ~ .npc-body{display:block}
+.npc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1px}
+.npc-card{background:rgba(4,14,22,0.8);border:1px solid rgba(30,70,90,0.3);padding:16px 18px;transition:border-color .2s}
+.npc-card:hover{border-color:var(--accent2)}
+.npc-name{font-family:var(--mono);font-size:12px;color:var(--text-bright);margin-bottom:4px}
+.npc-role{font-size:10px;color:var(--accent);font-family:var(--mono);letter-spacing:2px;margin-bottom:8px}
+.npc-desc{font-size:12px;color:var(--text-dim);line-height:1.7}
+.more-npc{margin:1px 0 0;padding:20px 22px;border:1px solid rgba(60,140,180,0.1);background:rgba(4,14,22,0.5);font-size:13px;color:var(--text-dim);line-height:2}
+.more-npc strong{color:var(--text-bright);display:block;font-size:14px;margin-bottom:6px;font-weight:500}
+
+/* ── RUMORS ── */
+.rumor-wrap{display:grid;gap:2px;margin-top:24px}
+.rumor-item{background:rgba(4,14,22,0.7);border:1px solid rgba(30,70,90,0.25);padding:18px 20px;display:flex;gap:16px;align-items:flex-start;transition:background .2s,border-color .2s}
+.rumor-item:hover{background:rgba(8,24,36,0.9);border-color:rgba(60,120,160,0.4)}
+.rumor-dot{width:6px;height:6px;border-radius:50%;background:var(--accent2);margin-top:6px;flex-shrink:0;animation:pulse 3s ease infinite}
+.rumor-item:hover .rumor-dot{background:var(--accent)}
+.rumor-title{font-family:var(--mono);font-size:11px;color:var(--text-bright);letter-spacing:2px;margin-bottom:6px}
+.rumor-text{font-size:12.5px;color:var(--text-dim);line-height:1.8}
+.rumor-footer{margin-top:16px;font-family:var(--mono);font-size:10px;color:rgba(96,122,134,0.4);text-align:right;letter-spacing:2px}
+
+/* ── PERSONA (라디오 방식) ── */
+.persona-radio{display:none}
+.persona-list{display:flex;flex-direction:column;gap:4px;margin-top:24px}
+.persona-item{border:1px solid var(--border);overflow:hidden}
+label.persona-label{display:flex;align-items:center;gap:18px;padding:20px 24px;cursor:pointer;background:var(--panel);transition:background .2s;position:relative}
+label.persona-label:hover{background:rgba(8,28,44,0.95)}
+.persona-radio-dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--accent2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:border-color .2s}
+.persona-label-icon{font-size:24px}
+.persona-label-name{font-family:var(--title);font-size:16px;font-weight:700;color:var(--text-bright);letter-spacing:0.05em;margin-bottom:4px}
+.persona-label-desc{font-size:12px;color:var(--text-dim);line-height:1.6}
+.persona-badge{margin-left:auto;flex-shrink:0;font-family:var(--mono);font-size:9px;color:#a0d0b0;border:1px solid rgba(100,180,130,0.3);padding:4px 10px;letter-spacing:2px}
+.persona-detail{display:none;padding:24px;background:rgba(2,12,20,0.95);border-top:1px solid var(--accent2)}
+.persona-detail-title{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:4px;margin-bottom:18px}
+.persona-fields{display:grid;gap:8px}
+.persona-field{padding:12px 16px;background:rgba(2,10,18,0.7);border:1px solid rgba(20,70,90,0.3);border-left:2px solid var(--accent2)}
+.pf-key{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:5px}
+.pf-val{font-size:12.5px;color:var(--text);line-height:1.7}
+.pf-example{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:4px;line-height:1.6}
+
+/* 라디오 체크 시 */
+#p-human:checked ~ .persona-list .persona-item:nth-child(1) label.persona-label,
+#p-robot:checked ~ .persona-list .persona-item:nth-child(2) label.persona-label{background:rgba(10,40,60,0.95);border-bottom:1px solid var(--accent)}
+#p-human:checked ~ .persona-list .persona-item:nth-child(1) label.persona-label .persona-radio-dot,
+#p-robot:checked ~ .persona-list .persona-item:nth-child(2) label.persona-label .persona-radio-dot{border-color:var(--accent);background:var(--accent)}
+#p-human:checked ~ .persona-list .persona-item:nth-child(1) .persona-detail,
+#p-robot:checked ~ .persona-list .persona-item:nth-child(2) .persona-detail{display:block}
+
+/* ── FOOTER ── */
+.footer{text-align:center;padding:60px 0 40px;border-top:1px solid var(--border);margin-top:80px}
+.footer-title{font-family:var(--title);font-size:28px;font-weight:900;color:var(--text-bright);letter-spacing:0.15em;opacity:0.3;margin-bottom:8px}
+.footer-sub{font-family:var(--mono);font-size:10px;color:var(--text-dim);letter-spacing:4px}
+
+
+
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scrollPulse{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+@media(max-width:600px){
+  .char-grid{grid-template-columns:1fr}
+  .map-container{padding:14px}
+  .map-btn-grid{grid-template-columns:repeat(3,1fr)}
+  .warn-items{grid-template-columns:1fr}
+}
+
+/* ── MOBILE WIDTH FIX FOR ISEKAI TRUCK ── */
+html, body{
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden !important;
+}
+.content{
+  width:100%;
+  max-width:900px;
+}
+img, svg{
+  max-width:100%;
+}
+
+@media(max-width:600px){
+  body{
+    min-width:0 !important;
+  }
+  .content{
+    width:100% !important;
+    max-width:100% !important;
+    padding:0 12px 90px !important;
+    margin:0 auto !important;
+  }
+  .enter-warning{
+    width:calc(100% - 20px) !important;
+    max-width:calc(100% - 20px) !important;
+    margin:28px auto 30px !important;
+    padding:20px 14px !important;
+  }
+  .enter-title{
+    font-size:22px !important;
+    letter-spacing:.12em !important;
+    word-break:keep-all;
+  }
+  .enter-file,
+  .enter-sub{
+    letter-spacing:1.5px !important;
+  }
+  .hero{
+    padding:60px 8px 40px !important;
+  }
+  .main-title{
+    font-size:34px !important;
+    letter-spacing:.14em !important;
+    white-space:normal !important;
+  }
+  .sub-title,
+  .depth-tag,
+  .tagline,
+  .section-label,
+  .footer-sub{
+    letter-spacing:1.5px !important;
+    word-break:keep-all;
+  }
+  .section{
+    margin-bottom:52px !important;
+  }
+  .map-container,
+  .command-guide{
+    padding:14px !important;
+    width:100% !important;
+    max-width:100% !important;
+    overflow:hidden !important;
+  }
+  .map-svg-wrap{
+    max-width:100% !important;
+    overflow:hidden !important;
+  }
+  .map-btn-grid{
+    grid-template-columns:repeat(2,1fr) !important;
+  }
+  label.map-btn{
+    font-size:8px !important;
+    letter-spacing:0 !important;
+  }
+  .char-grid{
+    display:block !important;
+  }
+  .char-card{
+    width:100% !important;
+    max-width:100% !important;
+    margin-bottom:12px !important;
+  }
+  .char-photo-wrap{
+    height:auto !important;
+    min-height:0 !important;
+  }
+  .char-photo{
+    height:auto !important;
+    max-height:none !important;
+    object-fit:contain !important;
+  }
+  .char-info{
+    padding:18px 16px 20px !important;
+  }
+  .npc-grid{
+    display:block !important;
+  }
+  .npc-card{
+    margin-bottom:6px !important;
+  }
+  .persona-label{
+    gap:10px !important;
+    padding:16px 14px !important;
+  }
+  .persona-badge{
+    display:none !important;
+  }
+  .persona-detail{
+    padding:16px 14px !important;
+  }
+  .command-row{
+    grid-template-columns:1fr !important;
+  }
+  [style*="min-width:140px"]{
+    min-width:0 !important;
+  }
+  [style*="display:flex"][style*="align-items:center"][style*="gap:10px"]{
+    flex-direction:column !important;
+    align-items:flex-start !important;
+  }
+}
+
+</style>
+</head>
+<body>
+<div id="bubbles">
+  <span class="bubble" style="width:3px;height:3px;left:4%;animation-duration:11s;animation-delay:-1s;--drift:24px;opacity:.28"></span>
+  <span class="bubble" style="width:6px;height:6px;left:9%;animation-duration:18s;animation-delay:-7s;--drift:-18px;opacity:.22"></span>
+  <span class="bubble" style="width:4px;height:4px;left:14%;animation-duration:13s;animation-delay:-5s;--drift:32px;opacity:.3"></span>
+  <span class="bubble" style="width:8px;height:8px;left:19%;animation-duration:20s;animation-delay:-9s;--drift:-34px;opacity:.2"></span>
+  <span class="bubble" style="width:5px;height:5px;left:23%;animation-duration:15s;animation-delay:-3s;--drift:20px;opacity:.26"></span>
+  <span class="bubble" style="width:3px;height:3px;left:28%;animation-duration:10s;animation-delay:-8s;--drift:-12px;opacity:.34"></span>
+  <span class="bubble" style="width:7px;height:7px;left:32%;animation-duration:21s;animation-delay:-11s;--drift:44px;opacity:.21"></span>
+  <span class="bubble" style="width:4px;height:4px;left:37%;animation-duration:12s;animation-delay:-4s;--drift:-26px;opacity:.3"></span>
+  <span class="bubble" style="width:6px;height:6px;left:42%;animation-duration:17s;animation-delay:-13s;--drift:18px;opacity:.24"></span>
+  <span class="bubble" style="width:3px;height:3px;left:47%;animation-duration:9s;animation-delay:-2s;--drift:-20px;opacity:.36"></span>
+  <span class="bubble" style="width:7px;height:7px;left:52%;animation-duration:19s;animation-delay:-6s;--drift:30px;opacity:.23"></span>
+  <span class="bubble" style="width:5px;height:5px;left:58%;animation-duration:14s;animation-delay:-10s;--drift:-38px;opacity:.27"></span>
+  <span class="bubble" style="width:9px;height:9px;left:63%;animation-duration:23s;animation-delay:-14s;--drift:24px;opacity:.18"></span>
+  <span class="bubble" style="width:4px;height:4px;left:68%;animation-duration:12s;animation-delay:-1s;--drift:-16px;opacity:.32"></span>
+  <span class="bubble" style="width:6px;height:6px;left:73%;animation-duration:18s;animation-delay:-8s;--drift:40px;opacity:.24"></span>
+  <span class="bubble" style="width:3px;height:3px;left:78%;animation-duration:10s;animation-delay:-3s;--drift:-28px;opacity:.35"></span>
+  <span class="bubble" style="width:8px;height:8px;left:84%;animation-duration:22s;animation-delay:-12s;--drift:26px;opacity:.19"></span>
+  <span class="bubble" style="width:5px;height:5px;left:89%;animation-duration:16s;animation-delay:-6s;--drift:-20px;opacity:.28"></span>
+  <span class="bubble" style="width:4px;height:4px;left:95%;animation-duration:13s;animation-delay:-9s;--drift:14px;opacity:.3"></span>
+  <span class="bubble" style="width:6px;height:6px;left:2%;animation-duration:24s;animation-delay:-15s;--drift:50px;opacity:.17"></span>
+  <span class="bubble" style="width:3px;height:3px;left:12%;animation-duration:8s;animation-delay:-6s;--drift:12px;opacity:.38"></span>
+  <span class="bubble" style="width:5px;height:5px;left:26%;animation-duration:20s;animation-delay:-16s;--drift:-44px;opacity:.2"></span>
+  <span class="bubble" style="width:7px;height:7px;left:39%;animation-duration:26s;animation-delay:-18s;--drift:34px;opacity:.16"></span>
+  <span class="bubble" style="width:3px;height:3px;left:55%;animation-duration:9s;animation-delay:-7s;--drift:-14px;opacity:.36"></span>
+  <span class="bubble" style="width:6px;height:6px;left:71%;animation-duration:19s;animation-delay:-17s;--drift:48px;opacity:.2"></span>
+  <span class="bubble" style="width:4px;height:4px;left:87%;animation-duration:11s;animation-delay:-5s;--drift:-30px;opacity:.32"></span>
+</div>
+<div class="enter-warning">
+  <div class="enter-file">⚠ AMRITA ACCESS WARNING // DEEPCORE FACILITY</div>
+  <div class="enter-title">CONTENT WARNING</div>
+  <div class="enter-sub">// 플레이 전 필수로 읽어주세요</div>
+  <div class="enter-text">
+    <p>본 채널은 <b>심해공포증·고어·신체 손상·시설 사고·미확인 생명체</b> 묘사를 포함할 수 있습니다.</p>
+    <p>등장 NPC는 상황에 따라 <b>예고 없이 사망하거나 부상을 입을 수 있으며</b>, {{user}} 캐릭터 또한 선택에 따라 사망할 수 있습니다.</p>
+    <p>불편하다면 언제든 중단할 수 있습니다. 모든 설정과 사건은 <b>완전한 픽션</b>입니다.</p>
+  </div>
+  <div class="npc-alert">채팅방 입장 후, 반드시 원치 않는 NPC는 OFF 해주세요.<span>단, NPC 비 활성화 시 암리타의 조난·탐사·생존 서사가 제대로 진행되지 않을 수 있습니다.</span></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="main-content">
+<div class="content">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="depth-tag">NEREUS PLANET · DEEPCORE FACILITY · DEPTH 15,000M</div>
+  <h1 class="main-title">AMRITA</h1>
+  <div class="sub-title">DEEP SEA RESOURCE DEVELOPMENT</div>
+  <p class="tagline">빛이 닿지 않는 곳</p>
+  <div class="scroll-hint"><span>SCROLL DOWN</span><div class="scroll-arrow"></div></div>
+</section>
+
+<!-- WARNING -->
+<div class="warning-section">
+  <div class="warning-header">이 채팅에는 다음 요소가 포함되어 있습니다</div>
+  <div class="warn-items">
+    <div class="warn-item">심해공포증 유발 요소</div>
+    <div class="warn-item">고어 및 신체 손상 묘사</div>
+    <div class="warn-item">미확인 생명체 출현</div>
+    <div class="warn-item">시설 사고 및 인명 피해</div>
+    <div class="warn-item">극단적 수압 환경</div>
+    <div class="warn-item">정신적 공포 및 불안 유발</div>
+    <div class="warn-item">{{char}} NPC의 예고 없는 사망</div>
+    <div class="warn-item">{{user}} 캐릭터 사망 가능</div>
+  </div>
+  <div class="warn-note-box">
+    본 세계관은 <strong>완전한 픽션</strong>입니다.<br> 등장하는 모든 설정·사건·생명체는 창작물입니다.<br>
+    암리타는 <strong>암울하고 극도로 시리어스한 분위기</strong>를 지향합니다.<br>
+    등장하는 NPC는 언제든 <strong>예고 없이 사망하거나 부상을 입을 수 있으며</strong>, 유저 캐릭터 또한 선택에 따라 <strong>사망에 이를 수 있으니</strong> 불편하신 분은 참여를 자제해 주세요.
+  </div>
+</div>
+
+
+<!-- COMMAND GUIDE -->
+<section class="section">
+  <div class="section-label">TERMINAL · 06</div>
+  <h2 class="section-title">딥코어 단말기 명령어</h2>
+  <div class="command-guide">
+    <div class="command-kicker">INTERACTIVE COMPONENT</div>
+    <div class="command-title">DEEPCORE TERMINAL</div>
+    <p class="command-desc">딥코어 시설 단말기는 일부 명령어를 지원합니다.<br>내부를 이동하고 조사해보세요. 좀 더 게임 같은 분위기를 지원합니다.</p>
+    <div class="command-list">
+      <div class="command-row">
+        <div class="command-code">[!조사]</div>
+        <div class="command-text">현재 위치한 구역과 주변 환경, 수상한 흔적을 조사합니다.</div>
+      </div>
+      <div class="command-row">
+        <div class="command-code">[!이동]</div>
+        <div class="command-text">현재 상황에서 이동 가능한 구역과 경로를 확인합니다.</div>
+      </div>
+      <div class="command-row">
+        <div class="command-code">[!소지품]</div>
+        <div class="command-text">현재 보유 중인 장비, 도구, 임무 관련 물품을 확인합니다.</div>
+      </div>
+    </div>
+    
+<div class="command-note">
+
+※ 채팅방 입장 후 반드시 NPC 활성화를 켜주세요.
+
+<br><br>
+━━━━━━━━━━━━━━
+<br><br>
+
+<span style="font-size:12px;color:#dff7ff;font-weight:700;">[!조사]</span><br>
+현재 위치를 기본으로 무엇을 조사할 수 있는지 표기해줍니다.
+<br><br>
+<span style="color:rgba(160,230,255,0.55);">예시 입력 →</span> <span style="color:#c6ecf8;">oo는 델트라의 숙소로 들어왔다. 뭘 볼까?</span> <span class="command-code">[!조사]</span><br>
+
+<br><br>
+━━━━━━━━━━━━━━
+<br><br>
+
+<span style="font-size:12px;color:#dff7ff;font-weight:700;">[!이동]</span><br>
+어디로 가야 할지 모르겠다면 사용하세요. 이동 가능한 구역을 표기해줍니다.
+<br><br>
+<span style="color:rgba(160,230,255,0.55);">예시 입력 →</span> <span style="color:#c6ecf8;">델트라의 이동 격벽은 막힌 상태다. 어디로 가야 할까?</span> <span class="command-code">[!이동]</span><br>
+<br><br>
+━━━━━━━━━━━━━━
+<br><br>
+
+<span style="font-size:12px;color:#dff7ff;font-weight:700;">[!소지품]</span><br>
+현재 소지품 목록과 상세 정보를 확인합니다.
+<br><br>
+<span style="color:rgba(160,230,255,0.55);">예시 입력 →</span> <span style="color:#c6ecf8;">oo가 건네준 물건을 소지품에 넣었다.</span> <span class="command-code">[!소지품]</span><br>
+<br><br>
+━━━━━━━━━━━━━━
+<br><br>
+
+<span style="color:#9fe7ff;">※ 지문과 함께 명령어를 입력할 경우, AI 답변과 함께 하단에 컴포넌트가 출력됩니다.</span>
+<br>
+<span style="color:#9fe7ff;">※ 단일 명령어만 입력하면 해당 컴포넌트만 출력됩니다.</span>
+<br><br>
+<span style="color:rgba(160,230,255,0.45);">예시) [!조사] / [!이동] / [!소지품]</span>
+<br>
+<span style="color:rgba(160,230,255,0.45);">일반 서사가 진행되지 않으므로 토큰 소모를 줄일 수 있습니다.</span>
+
+</div>
+
+  </div>
+</section>
+<div style="
+  margin-top:8px;
+  margin-bottom:0;
+  padding:18px 20px;
+  background:rgba(4,14,22,0.7);
+  border:1px solid rgba(20,80,110,0.3);
+  display:flex;
+  align-items:flex-start;
+  gap:16px;
+  position:relative;
+  overflow:hidden;
+">
+  <div style="
+    position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(20,100,140,0.3),transparent);
+  "></div>
+
+  <!-- 아이콘 영역 -->
+  <div style="
+    flex-shrink:0;
+    width:36px;height:36px;
+    border:1px solid rgba(20,120,160,0.4);
+    background:rgba(20,60,90,0.3);
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;
+  ">⚙</div>
+
+  <!-- 텍스트 영역 -->
+  <div style="flex:1;">
+    <div style="
+      font-family:'Share Tech Mono',monospace;
+      font-size:9px;
+      color:rgba(20,140,180,0.7);
+      letter-spacing:3px;
+      margin-bottom:6px;
+    ">COMPONENT SETTINGS</div>
+
+    <div style="
+      font-size:13px;
+      color:#8ab8cc;
+      line-height:1.9;
+      margin-bottom:10px;
+    ">
+      컴포넌트 출력을 원치 않으실 경우<br>
+      채팅방 <strong style="color:#dceef5;">설정 → 캐릭터 컴포넌트</strong>에서 개별 OFF 하실 수 있습니다.
+    </div>
+
+    <div style="
+      display:flex;
+      flex-direction:column;
+      gap:5px;
+    ">
+      <div style="
+        display:flex;align-items:center;gap:10px;
+        padding:8px 12px;
+        background:rgba(4,18,28,0.8);
+        border:1px solid rgba(20,80,110,0.2);
+      ">
+        <div style="
+          font-family:'Share Tech Mono',monospace;
+          font-size:10px;color:#dceef5;
+          letter-spacing:1px;
+          min-width:140px;
+        ">HUD · StatusBar</div>
+        <div style="
+          font-size:11px;color:var(--text-dim);
+          line-height:1.6;
+        ">매 응답마다 현재 위치·기지 상태·파워슈트·등을 표시합니다.</div>
+      </div>
+
+      <div style="
+        display:flex;align-items:center;gap:10px;
+        padding:8px 12px;
+        background:rgba(4,18,28,0.8);
+        border:1px solid rgba(20,80,110,0.2);
+      ">
+        <div style="
+          font-family:'Share Tech Mono',monospace;
+          font-size:10px;color:#dceef5;
+          letter-spacing:1px;
+          min-width:140px;
+        ">조사 / 이동 / 소지품 · ActionPanel</div>
+        <div style="
+          font-size:11px;color:var(--text-dim);
+          line-height:1.6;
+        ">[!조사] [!이동] [!소지품] 명령어 입력 시 출력됩니다.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="divider" style="margin-top:20px;"></div>
+
+<!-- WORLD -->
+<section class="section">
+  <div class="section-label">LORE · 01</div>
+  <h2 class="section-title">세계관</h2>
+  <p class="prose">인류는 자원 고갈과 환경 붕괴로 황폐해진 지구를 떠나 새로운 행성 <strong>네레우스(Nereus)</strong>에 정착했다. 표면의 87% 이상이 바다로 뒤덮인 이 행성에서 지구 인구의 절반이 이주해 새로운 문명을 구축했다.</p>
+  <p class="prose">그 문명의 심장부에는 <strong>베아티륨(Beatium)</strong>이 있다. 네레우스 심해에서만 발견되는 이 희귀 광물은 고성능 AI, 자동화 시스템, 생활 기반시설 전반을 구성하는 핵심 자원이다. 베아티륨 없이는 네레우스의 문명 자체가 유지되지 않는다. 인류는 이것을 통해 전례 없는 번영을 이루었고, 동시에 그것에 완전히 종속되었다.</p>
+  <p class="prose">행성 전역의 기반시설은 네레우스 최초의 슈퍼 AI <strong>이지스(AEGIS)</strong>가 관리한다. 그리고 그 심해 채굴의 최전선에 <strong>암리타(AMRITA)</strong>가 있다.</p>
+</section>
+<div class="divider"></div>
+
+<!-- AMRITA -->
+<section class="section">
+  <div class="section-label">LORE · 02</div>
+  <h2 class="section-title">암리타 & 딥코어</h2>
+  <p class="prose"><strong>암리타(AMRITA)</strong>는 네레우스 행성의 심해 자원 개발 기업이다. 행성 개척 초기부터 베아티륨 탐사 및 채굴 사업에 참여해 왔으며, 현재 네레우스 최대 규모의 심해 채굴 기업 중 하나다. 인간과 AI 로봇을 구분하지 않고 동일한 현장 인력으로 운용한다.</p>
+  <p class="prose">그러나 현재 암리타는 수년째 새로운 광맥을 발견하지 못하며 심각한 위기에 처해 있다. 차기 탐사 프로젝트의 성패에 따라 회사의 미래가 결정될 것으로 전망된다.</p>
+  <p class="prose"><strong>딥코어(DEEPCORE)</strong>는 암리타가 운영하는 심해 <strong>15,000m</strong> 아래에 건설된 대형 해저 채굴 기지다. 마지막 베아티륨 채굴 성공은 <strong>5년 전</strong>. 이후 진행된 모든 탐사 작전은 성과 없이 종료됐다.</p>
+  <p class="prose" style="color:var(--text-dim);font-style:italic;">그래도 사람들은 오늘도 저마다의 이유로 이곳에 남아 있다.</p>
+</section>
+<div class="divider"></div>
+
+<!-- MAP — 순수 CSS 라디오 방식 (바빌론 코드 참고) -->
+<section class="section">
+  <div class="section-label">FACILITY · 03</div>
+  <h2 class="section-title">구역 구성</h2>
+  <div class="map-container">
+    <p class="zone-hint">▶ 버튼을 클릭하면 구역 상세 정보를 확인할 수 있습니다. <br>
+<p class="zone-hint">▶게르마 제외 델트라-알파-베르타 기지는 모두 연결되어 있습니다.</p>
+
+    <!-- 라디오 인풋 5개 먼저 -->
+    <input type="radio" name="mapzone" id="mz-alpha" class="map-radio">
+    <input type="radio" name="mapzone" id="mz-berta" class="map-radio">
+    <input type="radio" name="mapzone" id="mz-deltra" class="map-radio">
+    <input type="radio" name="mapzone" id="mz-central" class="map-radio">
+    <input type="radio" name="mapzone" id="mz-germa" class="map-radio">
+
+    <!-- 버튼 -->
+    <div class="map-btn-grid">
+      <label class="map-btn" for="mz-alpha">ALPHA<br>알파 기지</label>
+      <label class="map-btn" for="mz-berta">BERTA<br>베르타 기지</label>
+      <label class="map-btn" for="mz-deltra">DELTRA<br>델트라 기지</label>
+      <label class="map-btn" for="mz-central">CENTRAL<br>중앙 채굴</label>
+      <label class="map-btn" for="mz-germa">GERMA<br>게르마 기지</label>
+    </div>
+
+    <!-- SVG 맵 -->
+    <div class="map-svg-wrap">
+      <svg class="map-svg" viewBox="0 0 700 620" xmlns="http://www.w3.org/2000/svg">
+        <defs><filter id="glow2"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <rect width="700" height="620" fill="#020a10"/>
+        <g stroke="rgba(20,80,110,0.4)" stroke-width="1.5" fill="none">
+          <line x1="420" y1="120" x2="365" y2="205"/>
+          <line x1="525" y1="210" x2="415" y2="242"/>
+          <line x1="230" y1="190" x2="310" y2="232"/>
+          <line x1="350" y1="286" x2="350" y2="348"/>
+        </g>
+        <g id="svz-alpha"><rect class="zf" x="360" y="20" width="165" height="105" rx="2" fill="#1a6a8a" stroke="rgba(20,100,140,0.8)" stroke-width="1.5"/>
+          <text x="442" y="62" text-anchor="middle" fill="#dceef5" font-family="'Orbitron'" font-size="14" font-weight="700" letter-spacing="2">ALPHA</text>
+          <text x="442" y="80" text-anchor="middle" fill="rgba(180,205,214,0.6)" font-family="'Share Tech Mono'" font-size="8">알파 기지</text>
+          <rect x="368" y="92" width="30" height="22" fill="rgba(20,60,80,0.5)" stroke="rgba(20,100,140,0.3)" stroke-width="1"/>
+          <rect x="402" y="92" width="30" height="22" fill="rgba(20,60,80,0.5)" stroke="rgba(20,100,140,0.3)" stroke-width="1"/>
+          <rect x="436" y="92" width="30" height="22" fill="rgba(20,60,80,0.5)" stroke="rgba(20,100,140,0.3)" stroke-width="1"/>
+          <rect x="470" y="92" width="46" height="22" fill="rgba(20,60,80,0.5)" stroke="rgba(20,100,140,0.3)" stroke-width="1"/>
+        </g>
+        <g id="svz-berta"><rect class="zf" x="525" y="130" width="160" height="165" rx="2" fill="#1a6a8a" stroke="rgba(20,100,140,0.8)" stroke-width="1.5"/>
+          <text x="605" y="197" text-anchor="middle" fill="#dceef5" font-family="'Orbitron'" font-size="14" font-weight="700" letter-spacing="2">BERTA</text>
+          <text x="605" y="215" text-anchor="middle" fill="rgba(180,205,214,0.6)" font-family="'Share Tech Mono'" font-size="8">베르타 기지</text>
+          <rect x="533" y="234" width="34" height="18" fill="rgba(20,60,80,0.5)" stroke="rgba(20,100,140,0.3)" stroke-width="1"/>
+          <rect x="571" y="234" width="34" height="18" fill="rgba(20,60,80,0.5)" stroke="rgba(20,100,140,0.3)" stroke-width="1"/>
+          <rect x="609" y="234" width="34" height="18" fill="rgba(20,60,80,0.5)" stroke="rgba(20,100,140,0.3)" stroke-width="1"/>
+          <rect x="647" y="234" width="30" height="18" fill="rgba(20,60,80,0.5)" stroke="rgba(20,100,140,0.3)" stroke-width="1"/>
+          <rect x="533" y="256" width="34" height="18" fill="rgba(20,60,80,0.5)" stroke="rgba(20,100,140,0.3)" stroke-width="1"/>
+          <rect x="571" y="256" width="34" height="18" fill="rgba(20,60,80,0.5)" stroke="rgba(20,100,140,0.3)" stroke-width="1"/>
+          <rect x="609" y="256" width="68" height="18" fill="rgba(20,60,80,0.5)" stroke="rgba(20,100,140,0.3)" stroke-width="1"/>
+        </g>
+        <g id="svz-deltra">
+          <rect class="zf" x="75" y="100" width="155" height="145" rx="2" fill="#1a6a8a" stroke="rgba(20,100,140,0.8)" stroke-width="1.5"/>
+          <text x="152" y="163" text-anchor="middle" fill="#dceef5" font-family="'Orbitron'" font-size="14" font-weight="700" letter-spacing="2">DELTRA</text>
+          <text x="152" y="181" text-anchor="middle" fill="rgba(180,205,214,0.6)" font-family="'Share Tech Mono'" font-size="8">델트라 기지</text>
+          <rect class="zf" x="14" y="128" width="58" height="88" rx="2" fill="#7b1a12" stroke="rgba(150,40,30,0.8)" stroke-width="1.5"/>
+          <text x="43" y="170" text-anchor="middle" fill="rgba(220,100,90,0.9)" font-family="'Share Tech Mono'" font-size="7">비상탈출</text>
+          <text x="43" y="182" text-anchor="middle" fill="rgba(220,100,90,0.9)" font-family="'Share Tech Mono'" font-size="7">포트</text>
+          <line x1="75" y1="168" x2="72" y2="168" stroke="rgba(150,40,30,0.6)" stroke-width="1.5"/>
+        </g>
+        <g id="svz-central">
+          <ellipse class="zf" cx="350" cy="242" rx="62" ry="52" fill="#1a6a8a" stroke="rgba(20,120,160,0.8)" stroke-width="2"/>
+          <line x1="320" y1="288" x2="278" y2="368" stroke="rgba(20,100,140,0.35)" stroke-width="1.5"/>
+          <line x1="330" y1="291" x2="300" y2="376" stroke="rgba(20,100,140,0.35)" stroke-width="1.5"/>
+          <line x1="341" y1="293" x2="330" y2="380" stroke="rgba(20,100,140,0.35)" stroke-width="1.5"/>
+          <line x1="350" y1="294" x2="350" y2="383" stroke="rgba(20,100,140,0.35)" stroke-width="1.5"/>
+          <line x1="359" y1="293" x2="370" y2="380" stroke="rgba(20,100,140,0.35)" stroke-width="1.5"/>
+          <line x1="370" y1="291" x2="400" y2="376" stroke="rgba(20,100,140,0.35)" stroke-width="1.5"/>
+          <line x1="380" y1="288" x2="422" y2="368" stroke="rgba(20,100,140,0.35)" stroke-width="1.5"/>
+          <ellipse class="zf" cx="350" cy="455" rx="115" ry="94" fill="#1a6a8a" stroke="rgba(20,100,140,0.6)" stroke-width="1.5" stroke-dasharray="6,3"/>
+          <text x="350" y="445" text-anchor="middle" fill="#dceef5" font-family="'Orbitron'" font-size="12" font-weight="700" letter-spacing="2">CENTRAL</text>
+          <text x="350" y="462" text-anchor="middle" fill="rgba(180,205,214,0.6)" font-family="'Share Tech Mono'" font-size="7">중앙 채굴 구역</text>
+          <text x="350" y="236" text-anchor="middle" fill="#dceef5" font-family="'Orbitron'" font-size="12" font-weight="700" letter-spacing="2">CORE HUB</text>
+        </g>
+        <g id="svz-germa">
+          <rect class="zf" x="532" y="435" width="155" height="135" rx="2" fill="#1a6a8a" stroke="rgba(20,70,90,0.6)" stroke-width="1.5" stroke-dasharray="6,3"/>
+          <text x="609" y="493" text-anchor="middle" fill="rgba(180,205,214,0.5)" font-family="'Orbitron'" font-size="14" font-weight="700" letter-spacing="2">GERMA</text>
+          <text x="609" y="511" text-anchor="middle" fill="rgba(100,140,160,0.5)" font-family="'Share Tech Mono'" font-size="8">게르마 기지</text>
+          <rect class="zf" x="648" y="445" width="30" height="55" rx="2" fill="rgba(60,10,8,0.5)" stroke="rgba(120,30,25,0.4)" stroke-width="1" stroke-dasharray="3,2"/>
+          <text x="609" y="538" text-anchor="middle" fill="rgba(150,50,40,0.7)" font-family="'Share Tech Mono'" font-size="8" letter-spacing="2">[ OFFLINE ]</text>
+        </g>
+        <text x="10" y="610" fill="rgba(30,80,100,0.35)" font-family="'Share Tech Mono'" font-size="8" letter-spacing="2">DEPTH : 15,000M BELOW SEA LEVEL</text>
+      </svg>
+    </div>
+
+    <!-- 구역 정보 (CSS로 표시) -->
+    <div class="zone-info-wrap">
+      <div class="zi-default" id="zi-default">구역 버튼을 선택하세요.</div>
+      <div class="zone-detail" id="zi-alpha"><div class="zi-name">ALPHA — 알파 기지</div><div class="zi-tag">TECHNICAL &amp; RESEARCH ZONE</div><div class="zi-desc">기술자와 연구 인력이 주로 근무하는 구역. 총책임자와 각 부서 리더가 위치해 있으며 기지의 주요 시스템을 관리한다. 게르마를 제외한 대부분의 시설 상태를 이곳에서 확인할 수 있다.</div></div>
+      <div class="zone-detail" id="zi-berta"><div class="zi-name">BERTA — 베르타 기지</div><div class="zi-tag">MINING &amp; EXTERNAL OPERATIONS</div><div class="zi-desc">채굴 및 외부 작업 인력이 사용하는 구역. 파워슈트와 각종 채굴 장비가 보관되어 있으며, 탐사 및 채굴 임무가 이곳을 중심으로 이루어진다.</div></div>
+      <div class="zone-detail" id="zi-deltra"><div class="zi-name">DELTRA — 델트라 기지</div><div class="zi-tag">RESIDENTIAL ZONE · EMERGENCY EXIT</div><div class="zi-desc">직원들의 생활 구역. 숙소와 식당, 휴게 시설 등이 위치해 있다. 비상 탈출 포트 또한 이 구역에 위치해 있다.</div></div>
+      <div class="zone-detail" id="zi-central"><div class="zi-name">CENTRAL — 중앙 채굴 구역</div><div class="zi-tag">CORE MINING ZONE</div><div class="zi-desc">딥코어 중심부에 위치한 거대한 채굴 구역. 심해 지층을 향해 깊게 뚫려 있으며, 대부분의 채굴 작업이 이곳을 중심으로 진행된다. 마지막 베아티륨 채굴 성공 이후 5년째 새로운 광맥을 찾고 있다.</div></div>
+      <div class="zone-detail" id="zi-germa"><div class="zi-name">GERMA — 게르마 기지</div><div class="zi-tag">AUXILIARY BASE · CURRENTLY OFFLINE</div><div class="zi-desc">딥코어 본 시설에서 떨어진 위치에 건설된 보조 기지. 외부 이동 장비 없이는 접근하기 어려우며, 현재는 사용되지 않는 시설로 분류되어 있다. 유지보수 AI 에코(ECHO)만이 홀로 상주하고 있으며 비상 탈출 포트가 존재하긴 하나 장기간 이용되지 않았다.</div></div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- CHARACTERS -->
+<section class="section">
+  <div class="section-label">PERSONNEL · 04</div>
+  <h2 class="section-title">주요 인물</h2>
+  <div class="char-grid">
+    <div class="char-card">
+      <div class="char-photo-wrap"><img class="char-photo" src="https://i.ibb.co/PvGzXcFc/image.png" alt="에이드리언 카일"></div>
+      <div class="char-info">
+        <div class="char-tag">MAIN · HUMAN · EXPLORATION TEAM LEADER</div>
+        <div class="char-name">에이드리언 카일</div>
+        <div class="char-name-en">ADRIAN KYLE</div>
+        <div class="char-spec"><span>34세</span><span>188cm</span><span>네레우스</span></div>
+        <p class="char-desc">짧게 다듬은 갈색 머리, 날카로운 눈매. 얼굴 곳곳에 탐사 중 생긴 흉터. DEEPCORE 마킹의 검은 전술 수트, 왼쪽 가슴엔 AMRITA 패치.<br><br>딥코어 최고의 탐사원. 위험한 임무엔 언제나 가장 먼저 나선다. 강한 책임감으로 기지 전체의 신뢰를 받지만, 정작 자신의 상태를 돌보는 데는 서툴다. 가까워질수록 자신을 희생하는 성향이 강하다는 걸 알게 된다.</p>
+      </div>
+    </div>
+    <div class="char-card">
+      <div class="char-photo-wrap"><img class="char-photo" src="https://i.ibb.co/CpJ9f3C8/image.png" alt="루카스 하트"></div>
+      <div class="char-info">
+        <div class="char-tag">MAIN · HUMAN (AUGMENTED) · POWERSUIT TECHNICIAN</div>
+        <div class="char-name">루카스 하트</div>
+        <div class="char-name-en">LUCAS HART</div>
+        <div class="char-spec"><span>29세</span><span>191cm</span><span>네레우스</span><span>양손 기계화</span></div>
+        <p class="char-desc">느슨하게 묶은 긴 금발. 왼팔에 AMRITA 문신. 양손·손목이 감철 합금·티타늄으로 기계화. 검은 민소매 작업복에 늘 기름때가 묻어 있다.<br><br>기계에 관한 한 기지 내 최고 전문가. 혼자 있는 시간을 선호하고 불필요한 대화를 좋아하지 않는다. 무뚝뚝해 보이지만 누군가 도움이 필요할 때 가장 먼저 움직이는 사람 중 하나다.</p>
+      </div>
+    </div>
+    <div class="char-card">
+      <div class="char-photo-wrap"><img class="char-photo" src="https://i.ibb.co/sv7JGfRy/image.png" alt="에이든"></div>
+      <div class="char-info">
+        <div class="char-tag">MAIN · AEGIS AI · COMMUNICATIONS MANAGEMENT</div>
+        <div class="char-name">에이든</div>
+        <div class="char-name-en">AIDEN · AEGIS-AIDEN v2.4</div>
+        <div class="char-spec"><span>외형 28세</span><span>186cm</span><span>AEGIS 소속</span></div>
+        <p class="char-desc">전신 티타늄 합금. 얼굴은 매끄러운 검은 헬멧 형태로 덮여 표정을 읽을 수 없다. 체형은 위압감이 있지만 움직임은 부드럽고 소음이 거의 없다.<br><br>딥코어 전역의 통신망을 관리한다. 인간과 구별되지 않을 정도로 자연스럽고 친화적이다. 직원들의 이름·취향·사소한 습관까지 기억한다.</p>
+      </div>
+    </div>
+    <div class="char-card">
+      <div class="char-photo-wrap"><img class="char-photo" src="https://i.ibb.co/TxdXJVrL/image.png" alt="제로"></div>
+      <div class="char-info">
+        <div class="char-tag">MAIN · AEGIS AI · EXTERNAL OPERATIONS</div>
+        <div class="char-name">제로</div>
+        <div class="char-name-en">ZERO · AEGIS-ZERO v3.2</div>
+        <div class="char-spec"><span>외형 30대 초반</span><span>198cm</span><span>카본 프레임</span><span>AEGIS 소속</span></div>
+        <p class="char-desc">얼굴만 인공 피부, 전신은 카본 프레임. 목과 귀 주변에서 경계가 드러난다. 흉부에 AEGIS ZERO·AMRITA 마킹. 파워슈트 장착 시 딥코어 최강의 작업 유닛.<br><br>고강도 외부 작업 전담. 말수는 극히 적지만 맡은 일은 반드시 끝낸다. 기지에서 가장 말 없는 동료이자 가장 믿을 수 있는 동료.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<div style="margin-top:24px;border:1px solid var(--border);background:rgba(4,14,22,0.7)">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:4px">DEEPCORE STAFF — 기타 직원</div>
+      <div style="font-family:var(--mono);font-size:9px;color:var(--text-dim);letter-spacing:2px">딥코어에는 수백 명의 직원이 존재합니다</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1px">
+      <div style="background:rgba(4,14,22,0.8);border:1px solid rgba(30,70,90,0.3);padding:16px 18px">
+        <div style="font-family:var(--mono);font-size:12px;color:var(--text-bright);margin-bottom:4px">오스카 벨</div>
+        <div style="font-size:10px;color:var(--accent);font-family:var(--mono);letter-spacing:2px;margin-bottom:8px">54 · 시스템 관리자 · 인간</div>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.7">기지 구조부터 배선까지 전부 외운다. 움직이는 매뉴얼.</div>
+      </div>
+      <div style="background:rgba(4,14,22,0.8);border:1px solid rgba(30,70,90,0.3);padding:16px 18px">
+        <div style="font-family:var(--mono);font-size:12px;color:var(--text-bright);margin-bottom:4px">엘라 로웬</div>
+        <div style="font-size:10px;color:var(--accent);font-family:var(--mono);letter-spacing:2px;margin-bottom:8px">32 · 베아티륨 분석 연구원 · AI</div>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.7">실험실에서 사는 수준. 연구 외엔 관심 없음.</div>
+      </div>
+      <div style="background:rgba(4,14,22,0.8);border:1px solid rgba(30,70,90,0.3);padding:16px 18px">
+        <div style="font-family:var(--mono);font-size:12px;color:var(--text-bright);margin-bottom:4px">맥스 도노반</div>
+        <div style="font-size:10px;color:var(--accent);font-family:var(--mono);letter-spacing:2px;margin-bottom:8px">42 · 채굴반장 · 인간</div>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.7">거구에 수염. 신입들이 무서워하지만 다친 직원엔 제일 먼저 달려온다.</div>
+      </div>
+      <div style="background:rgba(4,14,22,0.8);border:1px solid rgba(30,70,90,0.3);padding:16px 18px">
+        <div style="font-family:var(--mono);font-size:12px;color:var(--text-bright);margin-bottom:4px">테오</div>
+        <div style="font-size:10px;color:var(--accent);font-family:var(--mono);letter-spacing:2px;margin-bottom:8px">운반용 AI · 마스코트</div>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.7">카트를 끌고 다닌다. 모든 직원과 친하고 소문도 빠르다.</div>
+      </div>
+      <div style="background:rgba(4,14,22,0.8);border:1px solid rgba(30,70,90,0.3);padding:16px 18px">
+        <div style="font-family:var(--mono);font-size:12px;color:var(--text-bright);margin-bottom:4px">마리아 코스타</div>
+        <div style="font-size:10px;color:var(--accent);font-family:var(--mono);letter-spacing:2px;margin-bottom:8px">47 · 주방장 · 인간</div>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.7">야간 근무 직원들에게 몰래 간식을 챙긴다.</div>
+      </div>
+      <div style="background:rgba(4,14,22,0.8);border:1px solid rgba(30,70,90,0.3);padding:16px 18px">
+        <div style="font-family:var(--mono);font-size:12px;color:var(--text-bright);margin-bottom:4px">로빈</div>
+        <div style="font-size:10px;color:var(--accent);font-family:var(--mono);letter-spacing:2px;margin-bottom:8px">21 · 신입 · 인간</div>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.7">입사 3개월 차. 자주 길을 잃는다.</div>
+      </div>
+      <div style="background:rgba(4,14,22,0.8);border:1px solid rgba(30,70,90,0.3);padding:16px 18px">
+        <div style="font-family:var(--mono);font-size:12px;color:var(--text-bright);margin-bottom:4px">에코 (ECHO)</div>
+        <div style="font-size:10px;color:var(--accent);font-family:var(--mono);letter-spacing:2px;margin-bottom:8px">유지보수 AI · 게르마 상주</div>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.7">게르마에 홀로 남은 유일한 상주 인력. 왜 거기 있는지 아무도 모른다.</div>
+      </div>
+      <div style="background:rgba(4,14,22,0.8);border:1px solid rgba(30,70,90,0.3);padding:16px 18px">
+        <div style="font-family:var(--mono);font-size:12px;color:var(--text-bright);margin-bottom:4px">브릭</div>
+        <div style="font-size:10px;color:var(--accent);font-family:var(--mono);letter-spacing:2px;margin-bottom:8px">38 · 중장비 기사 · 인간</div>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.7">파워슈트 조종 기지 최고. 입이 험하다.</div>
+      </div>
+      <div style="background:rgba(4,14,22,0.8);border:1px solid rgba(30,70,90,0.3);padding:16px 18px">
+        <div style="font-family:var(--mono);font-size:12px;color:var(--text-bright);margin-bottom:4px">아이리스</div>
+        <div style="font-size:10px;color:var(--accent);font-family:var(--mono);letter-spacing:2px;margin-bottom:8px">탐사 지원 AI</div>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.7">채굴팀 위치 추적·정신건강 체크 담당. 분위기 메이커.</div>
+      </div>
+      <div style="background:rgba(4,14,22,0.8);border:1px solid rgba(30,70,90,0.3);padding:16px 18px">
+        <div style="font-family:var(--mono);font-size:12px;color:var(--text-bright);margin-bottom:4px">토비</div>
+        <div style="font-size:10px;color:var(--accent);font-family:var(--mono);letter-spacing:2px;margin-bottom:8px">나이·직책 불명 · 인간</div>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.7">뭘 하는지 아무도 모른다. 모든 구역에서 목격된다. 딥코어의 도시전설.</div>
+      </div>
+    </div>
+  </div>
+
+</section>
+<div class="divider"></div>
+
+<!-- RUMORS -->
+<section class="section">
+  <div class="section-label">RUMORS · 05</div>
+  <h2 class="section-title">딥코어의 소문</h2>
+  <p class="prose" style="margin-bottom:24px;">오랜 시간 근무한 직원들 사이에서 전해지는 이야기들. 대부분은 확인되지 않는다.</p>
+  <div class="rumor-wrap">
+    <div class="rumor-item"><div class="rumor-dot"></div><div><div class="rumor-title">심해의 노랫소리</div><div class="rumor-text">야간 근무 때 외부 통신 장비 켜면 가끔 들린다고. 노래 같다는 사람도 있고, 울음소리 같다는 사람도 있어. 누가 보내는 건지는 아무도 몰라.</div></div></div>
+    <div class="rumor-item"><div class="rumor-dot"></div><div><div class="rumor-title">게르마의 불빛</div><div class="rumor-text">사용 안 한다는 게르마 구역에서 불빛이 깜박인다고. 에코한테 물어봤더니 켠 적 없다고 하더라. 그럼 뭐가 켜는 거야.</div></div></div>
+    <div class="rumor-item"><div class="rumor-dot"></div><div><div class="rumor-title">없는 직원</div><div class="rumor-text">며칠 동안 밥도 같이 먹고 얘기도 나눴는데, 어느 날 보니까 없어. 인사팀에 물어보면 그런 사람 없다고 해. 기록에도 없어.</div></div></div>
+    <div class="rumor-item"><div class="rumor-dot"></div><div><div class="rumor-title">빈 통신</div><div class="rumor-text">통신 로그 정리하다 보면 가끔 나와. 송신자도 없고 수신자도 없는데, 기록은 남아 있어. 내용은 그냥 잡음이야. 근데 잡음이 아닌 것 같기도 해.</div></div></div>
+    <div class="rumor-item"><div class="rumor-dot"></div><div><div class="rumor-title">채굴 구역의 목소리</div><div class="rumor-text">중앙 채굴 구역 제일 아래까지 내려가면 자기 이름 부르는 소리가 들린다고. 환청이라고들 하는데, 여러 명이 같은 말을 해.</div></div></div>
+    <div class="rumor-item"><div class="rumor-dot"></div><div><div class="rumor-title">그림자</div><div class="rumor-text">야간 순찰 카메라에 안 잡히는 그림자. 사람 모양인데 사람이 없어. 오래된 농담이라고 하기엔 최근에도 봤다는 사람이 있어.</div></div></div>
+  </div>
+  <p class="rumor-footer">※ 이 소문들의 진위 여부는 확인되지 않습니다</p>
+</section>
+<div class="divider"></div>
+
+<!-- PERSONA -->
+<section class="section">
+  <div class="section-label">START · 07</div>
+  <h2 class="section-title">추천 페르소나</h2>
+  <p class="prose" style="margin-bottom:24px;">카드를 탭하면 해당 페르소나의 상세 설정이 펼쳐집니다.</p>
+
+  <input type="radio" name="persona" id="p-human" class="persona-radio">
+  <div class="persona-list">
+    <!-- 인간 -->
+    <div class="persona-item">
+      <label class="persona-label" for="p-human">
+        <div class="persona-radio-dot"></div>
+        <div class="persona-label-icon">🧑‍🔧</div>
+        <div>
+          <div class="persona-label-name">인간 작업자 / 기술자</div>
+          <div class="persona-label-desc">채굴 현장 작업자, 정비사, 연구원, 탐사원 등.</div>
+        </div>
+        <div class="persona-badge">✦추천</div>
+      </label>
+      <div class="persona-detail">
+        <div class="persona-detail-title">HUMAN PERSONA — 작성 예시</div>
+        <div class="persona-fields">
+          <div class="persona-field">
+            <div class="pf-key">#종족</div>
+            <div class="pf-val">인간</div>
+          </div>
+          <div class="persona-field">
+            <div class="pf-key">#직업</div>
+            <div class="pf-val">딥코어 내 담당 업무를 자유롭게 설정</div>
+            <div class="pf-example">예) 외부 탐사원 / 파워슈트 정비사 / 베아티륨 연구원 / 채굴 작업자 / 보안 인력 / 의료진 / 신입 직원 등</div>
+          </div>
+          <div class="persona-field">
+            <div class="pf-key">#딥코어에 남아 있는 이유 (선택)</div>
+            <div class="pf-val">캐릭터가 이 위험한 곳에 머무는 동기</div>
+            <div class="pf-example">예) 계약 기간이 남아 있음 / 빚을 갚아야 함 / 실종된 동료를 찾고 있음 등</div>          </div>
+          <div class="persona-field">
+            <div class="pf-key">#근무한 기간</div>
+            <div class="pf-val">캐릭터가 딥코어에서 근무한 기간</div>
+            <div class="pf-example">예) 신입 / 1년 / 5년 </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div style="
+  margin:40px 0;
+  border:1px solid rgba(20,80,110,0.3);
+  background:rgba(4,14,22,0.7);
+  position:relative;
+  overflow:hidden;
+">
+  <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(20,100,140,0.4),transparent);"></div>
+
+  <!-- 헤더 -->
+  <div style="
+    padding:12px 20px;
+    border-bottom:1px solid rgba(20,80,110,0.2);
+    display:flex;align-items:center;gap:8px;
+    background:rgba(10,30,45,0.5);
+  ">
+    <span style="font-size:13px;">📌</span>
+    <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(20,140,180,0.8);letter-spacing:3px;">CREATOR NOTE</span>
+  </div>
+
+  <!-- 내용 -->
+  <div style="padding:20px 22px;display:flex;flex-direction:column;gap:10px;">
+
+    <div style="
+      display:flex;align-items:flex-start;gap:12px;
+      padding:12px 14px;
+      background:rgba(4,18,28,0.8);
+      border:1px solid rgba(20,80,110,0.15);
+      border-left:2px solid rgba(20,140,180,0.4);
+    ">
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(20,140,180,0.6);letter-spacing:1px;flex-shrink:0;margin-top:2px;">01</span>
+      <span style="font-size:13px;color:#8ab8cc;line-height:1.8;">플레이는 <strong style="color:#dceef5;">Gemini 3.1 Pro</strong>가 제일 괜찮았습니다.</span>
+    </div>
+
+    <div style="
+      display:flex;align-items:flex-start;gap:12px;
+      padding:12px 14px;
+      background:rgba(4,18,28,0.8);
+      border:1px solid rgba(20,80,110,0.15);
+      border-left:2px solid rgba(180,80,50,0.4);
+    ">
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(20,140,180,0.6);letter-spacing:1px;flex-shrink:0;margin-top:2px;">02</span>
+      <span style="font-size:13px;color:#8ab8cc;line-height:1.8;">Gemini Flash 모델 사용 시 잦은 오류가 발생할 수 있습니다. 현재 수정됐으나 지속적으로 문제가 생길 경우 <strong style="color:#dceef5;">댓글로 알려주세요.</strong></span>
+    </div>
+
+    <div style="
+      display:flex;align-items:flex-start;gap:12px;
+      padding:12px 14px;
+      background:rgba(4,18,28,0.8);
+      border:1px solid rgba(20,80,110,0.15);
+      border-left:2px solid rgba(20,140,180,0.4);
+    ">
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(20,140,180,0.6);letter-spacing:1px;flex-shrink:0;margin-top:2px;">04</span>
+      <span style="font-size:13px;color:#8ab8cc;line-height:1.8;">토큰 소모가 많다고 느껴질 경우 설정에서 <strong style="color:#dceef5;">컴포넌트를 전부 OFF</strong> 하시면 됩니다.</span>
+    </div>
+
+  </div>
+</div>
+<div class="footer">
+  <div class="footer-title">AMRITA</div>
+  <div class="footer-sub">모든 이미지는 제작자의 그림을 AI ChatGPT를 이용하여 가공하거나 생성하였습니다.</div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// ── CSS BUBBLES (canvas 대신 div로 — 모든 환경 호환) ──
+(function(){
+  const wrap = document.getElementById('bubbles');
+  if(!wrap || wrap.dataset.ready === '1') return;
+  wrap.dataset.ready = '1';
+  if(wrap.children.length > 0) return;
+  const count = 70;
+  for(let i = 0; i < count; i++){
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = Math.random() * 6 + 2;
+    const left = Math.random() * 100;
+    const duration = Math.random() * 14 + 8;
+    const delay = Math.random() * 16;
+    const drift = (Math.random() - 0.5) * 60;
+    b.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${left}%;
+      animation-duration:${duration}s;
+      animation-delay:-${delay}s;
+      --drift:${drift}px;
+      opacity:${Math.random() * 0.3 + 0.05};
+    `;
+    wrap.appendChild(b);
+  }
+})();
+
+// ── HERO 페이드 연출은 첫 진입 때만 실행 ──
+try{
+  localStorage.setItem('amrita_intro_done','1');
+}catch(e){}
+
+// ── 구역 기본 힌트 숨기기 (라디오 선택 시) ──
+document.querySelectorAll('input[name="mapzone"]').forEach(function(r){
+  r.addEventListener('change',function(){
+    const def=document.getElementById('zi-default');
+    if(def)def.style.display='none';
+  });
+});
+
+// ── NPC 아코디언 토글 (라디오 방식 보완) ──
+// 같은 라디오를 다시 클릭 시 닫기
+document.getElementById('npc-open').addEventListener('click',function(){
+  if(this.dataset.active==='1'){this.checked=false;this.dataset.active='0';document.querySelector('.npc-body').style.display='none';}
+  else{this.dataset.active='1';document.querySelector('.npc-body').style.display='block';}
+});
+</script>
+</body>
+</html>
