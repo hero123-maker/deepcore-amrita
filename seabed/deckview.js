@@ -1,0 +1,329 @@
+import * as T from "three";
+import {
+  sites,
+  levels,
+  rise,
+  code,
+  local,
+  getPlan,
+  world,
+  boundaries,
+} from "./decks.mjs";
+import {
+  scene,
+  flush,
+  box,
+  bar,
+  pi,
+  stencil,
+  iron,
+  edge,
+  paint,
+  oxide,
+  dark,
+  mat,
+  panel,
+} from "./kit.js";
+import { furnish, white, amber, led } from "./furnish.js";
+const leaves = [],
+  cores = [],
+  ink = 0x10191b;
+function segment(s, y, build) {
+  const start = scene.children.length,
+    first = leaves.length;
+  build();
+  flush();
+  const group = new T.Group();
+  group.add(...scene.children.slice(start));
+  scene.add(group);
+  group.position.set(s.x, y, s.z);
+  group.rotation.y = s.turn ? pi / 2 : 0;
+  group.userData.gates = leaves.splice(first);
+  return group;
+}
+function gate(x, z, y, turn, title, back, span = 2, badge, boundary) {
+  const angle = turn ? pi / 2 : 0,
+    P = (u, h, v = 0) => (turn ? [x + v, h + y, z + u] : [x + u, h + y, z + v]);
+  const B = (u, h, v, w, H, d, c) => box(...P(u, h, v), w, H, d, c, angle);
+  B(0, 3.64, 0, span * 2, 2.5, 0.32, dark);
+  for (const a of [-1, 1]) {
+    B((a * (span + 1.18)) / 2, 1.23, 0, span - 1.18, 2.46, 0.35, iron);
+    B(a * 1.237, 1.203, 0, 0.092, 2.406, 0.39, paint);
+    B(a * 1.38, 2.06, 0, 0.136, 0.493, 0.4, led);
+    stencil(
+      ...P(0, 2.764, 0.19 * a),
+      a === 1 ? title : back,
+      1.94,
+      angle + (a === 1 ? 0 : pi),
+      badge,
+    );
+    const leaf = new T.Group();
+    leaf.userData.boundary = boundary;
+    leaf.rotation.y = angle;
+    scene.add(leaf);
+    for (let j = 0; j < 5; j++) {
+      const g = new T.Mesh(
+        new T.BoxGeometry(
+          j === 0 ? 1.188 : j === 1 ? 0.986 : 0.71,
+          [2.4, 2, 0.19, 0.054, 0.042][j],
+          [0.116, 0.14, 0.16, 0.19, 0.19][j],
+        ),
+        new T.MeshStandardMaterial({
+          color: [0x18252c, 0x36474b, 0x0b1417, 0xc58336, 0x718289][j],
+        }),
+      );
+      g.position.y = [1.2, 1.2, 1.594, 0.706, 0.587][j];
+      leaf.add(g);
+    }
+    leaves.push({ leaf, x, y, z, a, turn });
+  }
+}
+function stairs(site) {
+  for (const k of levels) {
+    const y = k * rise;
+    gate(
+      0,
+      0,
+      y,
+      true,
+      k ? site.id + " " + code(k) + "  /  ENTRY" : "L1  TRANSFER",
+      k ? "STAIRS  /  " + code(k) : site.name + "  /  STAIRS",
+      2.69,
+      site.id + code(k),
+      boundaries(site, k)[0],
+    );
+    box(1.495, y - 0.095, 0, 3.01, 0.19, 5.4, iron);
+    for (const s of [-1, 1]) {
+      box(4.9, y + 2.34, s * 2.698, 9.8, 4.8, 0.197, dark);
+      box(1.49, y + 1.54, s * 2.55, 2.9, 2.97, 0.14, iron);
+      box(1.5, y + 2.63, s * 2.37, 1.42, 0.095, 0.27, s === 1 ? amber : white);
+      const go = k - s;
+      stencil(
+        1.52,
+        y + 1.67,
+        s * 2.465,
+        site.id +
+          " " +
+          code(k) +
+          "   /   " +
+          (levels.includes(go) ? (s < 0 ? "UP " : "DOWN ") + code(go) : "END"),
+        1.86,
+        s > 0 ? pi : 0,
+        site.id + code(k),
+      );
+    }
+    box(9.78, y + 2.34, 0, 0.21, 4.8, 5.4, iron);
+    box(9.618, y + 3.54, 0, 0.13, 0.28, 4.5, white);
+    if (k < 2) {
+      box(8.48, y + 2.295, 0, 2.59, 0.21, 5.39, iron);
+      box(5.1, y + 2.34, 0, 4.2, 4.8, 0.096, dark);
+      for (let s of [-1, 1]) {
+        const h = s < 0 ? 0 : rise;
+        for (let i = 0; i < 14; i++) {
+          const elevation = y + h - (s * (i + 1) * rise) / 28;
+          box(
+            3.15 + i * 0.3,
+            elevation - 0.095,
+            s * 1.338,
+            0.3,
+            0.19,
+            2.61,
+            iron,
+          );
+          box(
+            3.15 + i * 0.3 + s * 0.114,
+            elevation + 0.004,
+            s * 1.338,
+            0.064,
+            0.012,
+            2.51,
+            i % 4 ? edge : paint,
+          );
+        }
+        for (let z of [s * 0.13, s * 2.46]) {
+          bar([3, y + h + 1, z], [7.2, y + 3.4, z], 0.046, paint);
+          for (let i = 0; i <= 4; i++) {
+            const v = y + h - s * i * 0.6;
+            bar(
+              [3 + i * 1.05, v - 0.12, z],
+              [3 + i * 1.05, v + 1, z],
+              0.037,
+              edge,
+            );
+          }
+        }
+      }
+    } else box(4.91, y + 4.64, 0, 9.8, 0.22, 5.4, iron);
+    if (k === 2 || k === -4)
+      box(3, y + 1.48, k === 2 ? -1.35 : 1.35, 0.14, 2.96, 2.7, iron);
+  }
+}
+function roomShell(r, i, boundary) {
+  const { x, s, zone, label } = r;
+  for (let a of [-1, 1]) box(x + 3.43 * a, 2.3, s * 2, 4.14, 4.6, 0.235, iron);
+  gate(
+    x,
+    s * 2,
+    0,
+    false,
+    s < 0 ? label.toUpperCase() : zone,
+    s > 0 ? label.toUpperCase() : zone,
+    1.45,
+    zone.slice(0, 3),
+    boundary,
+  );
+  box(x - 5.5, 2.31, s * 9, 0.207, 4.69, 14, iron);
+  box(x, 2.31, s * 16, 11, 4.7, 0.23, dark);
+  for (let a of [-1, 1]) {
+    box(x + a * 1.19, 0.02, s * 9, 0.056, 0.024, 13.54, paint);
+    for (let j = 0; j < 4; j++)
+      bar(
+        [x + a * (3.6 + j * 0.319), 3.83, s * 2],
+        [x + a * (3.6 + j * 0.319), 3.83, s * 16],
+        0.097,
+        j === 1 ? oxide : dark,
+      );
+    for (let j = 0; j < 6; j++)
+      box(x + 5.32 * a, 1.92, s * (3.31 + j * 2.22), 0.19, 3.78, 1.988, dark);
+  }
+  for (let j = 0; j < 5; j++) {
+    const z = s * (3.23 + j * 2.79);
+    box(x, 4.25, z, 10.98, 0.454, 0.324, dark);
+    box(x, 3.962, z, 2.69, 0.295, 0.622, iron);
+    box(x, 3.804, z, 2.43, 0.059, 0.289, (i + j) % 4 ? white : amber);
+    for (let a of [-1, 1])
+      box(x + a * 3.51, 3.608, z, 1.354, 0.06, 0.171, j % 2 ? white : amber);
+  }
+}
+function deck(s, k) {
+  const { rooms, cuts, items } = getPlan(s, k);
+  box(-17, -0.216, 0, 34, 0.3, 32, dark);
+  box(-17, 4.626, 0, 34, 0.275, 32, dark);
+  for (let x = -33; x < 0; x += 2)
+    for (let z = -15; z < 16; z += 2)
+      box(x, -0.054, z, 1.98, 0.104, 1.984, iron);
+  for (let x of [-33.75, -0.25])
+    for (let s of [-1, 1]) box(x, 2.3, s * 2, 0.51, 4.6, 0.25, iron);
+  for (let x of [-34, 0])
+    for (let a of [-1, 1]) box(x, 2.31, a * 9, 0.243, 4.73, 14, iron);
+  box(-34, 2.3, 0, 0.26, 4.65, 4.34, iron);
+  for (let a of [-1, 1]) {
+    box(-17, 0.016, a * 1.12, 33.95, 0.025, 0.074, paint);
+    for (let j = 0; j < 3; j++)
+      bar(
+        [-34, 3.74, a * (1 + j * 0.26)],
+        [0, 3.74, a * (1 + j * 0.26)],
+        0.102,
+        j === 1 ? oxide : iron,
+      );
+  }
+  for (let j = 0; j < 11; j++) {
+    box(-1.51 - j * 3, 3.98, 0, 0.38, 0.34, 4, iron);
+    box(-1.51 - j * 3, 3.745, 0, 0.19, 0.09, 1.62, white);
+  }
+  const links = boundaries(s, k);
+  for (let g of cuts)
+    gate(
+      g.x,
+      0,
+      0,
+      true,
+      g.label,
+      "RETURN",
+      2,
+      s.id + code(k),
+      links.find((e) => e.id === g.zone + "-END"),
+    );
+  rooms.forEach((r, i) =>
+    roomShell(
+      r,
+      i,
+      links.find((e) => e.to === r.zone),
+    ),
+  );
+  items.forEach(furnish);
+}
+let main, active;
+export function initialize() {
+  main = new T.Group();
+  main.add(...scene.children.filter((o) => !o.isLight));
+  scene.add(main);
+  for (const site of sites) cores.push(segment(site, 0, () => stairs(site)));
+}
+function animate(group, u, v, h) {
+  for (const g of group.userData.gates) {
+    const delta = Math.hypot(u - g.x, v - g.z);
+    const shift =
+      g.a *
+      (0.594 +
+        (Math.abs(h - g.y) < 0.22
+          ? 1.22 * T.MathUtils.smoothstep(2.19 - delta, 0, 0.91)
+          : 0));
+    g.leaf.position.set(
+      g.x + (g.turn ? 0 : shift),
+      g.y,
+      g.z + (g.turn ? shift : 0),
+    );
+  }
+}
+function release() {
+  if (!active) return;
+  scene.remove(active.group);
+  active.group.traverse((o) => {
+    if (o.geometry && !o.isInstancedMesh) o.geometry.dispose();
+    if (o.isInstancedMesh) o.dispose();
+    else if (o.material) {
+      o.material.map?.dispose();
+      o.material.dispose();
+    }
+  });
+  active = null;
+}
+export function deckView(p, overview) {
+  const site = p.site;
+  const [u, v] = site ? local(site, p.x, p.z) : [0, 0];
+  main.visible = !site || (p.y === 0 && u < 2.22);
+  mat.uniforms.inDeck.value = +!main.visible;
+  for (let i = 0; i < 3; i++) {
+    const s = sites[i],
+      g = cores[i],
+      [x, z] = local(s, p.x, p.z);
+    g.visible =
+      !overview && (site ? s === site : Math.abs(z) < 47 && x < 0 && x > -8);
+    if (g.visible) animate(g, x, z, p.y);
+  }
+  const k = Math.round(p.y / rise);
+  if (active && (active.s !== site || active.k !== k)) release();
+  if (site && k && Math.abs(p.y - k * rise) < 1.31) {
+    if (!active)
+      active = {
+        s: site,
+        k,
+        group: segment(site, k * rise, () => deck(site, k)),
+      };
+    animate(active.group, u, v, p.y - k * rise);
+  }
+}
+export function preview(p, hash) {
+  if (hash === "#landing") {
+    const site = sites[0];
+    const [x, z] = world(site, 1.06, 0);
+    Object.assign(p, { x, z, site });
+    return -pi / 2;
+  }
+  if (hash === "#passage") {
+    const site = sites[0];
+    const [x, z] = world(site, -1.51, 0);
+    Object.assign(p, { x, z, site, y: rise });
+    return pi / 2;
+  }
+  const match = /^#([ABD])(-?[0-9])r([1-6])$/.exec(hash);
+  if (!match) return;
+  const site = sites.find((s) => s.id === match[1]),
+    k = +match[2];
+  if (!levels.includes(k) || !k) return;
+  const r = getPlan(site, k).rooms[+match[3] - 1];
+  const [x, z] = world(site, r.x + 0.53, 3.14 * r.s);
+  Object.assign(p, { x, z, y: k * rise, site });
+  return (site.turn ? pi / 2 : 0) + (r.s < 0 ? 0.19 : pi - 0.19);
+}

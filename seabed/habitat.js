@@ -136,7 +136,10 @@ function moving(parent, x, y, z, w, h, d, c) {
 }
 for (const [x, z, turn, title, back] of portals) {
   const a = turn ? pi / 2 : 0;
-  const span = x === 93 && z === -10 ? 3.15 : 2.43;
+  const span =
+    z === -53 || z === -24 || z === -20 || (x === 93 && z === -10)
+      ? 3.22
+      : 2.43;
   box(x, 3.71, z, span * 2, 2.58, 0.65, dark, a);
   for (const side of [-1, 1]) {
     const q = (side * (span + 2.15)) / 2;

@@ -60,6 +60,7 @@ export function alloy(overview) {
   return new T.ShaderMaterial({
     uniforms: {
       wet: { value: 0 },
+      inDeck: { value: 0 },
       grain: { value: patina() },
       survey: { value: +overview },
     },
@@ -80,7 +81,7 @@ export function alloy(overview) {
  }`,
     fragmentShader: `
  uniform sampler2D grain;
- uniform float survey,wet;
+ uniform float survey,wet,inDeck;
  varying vec3 P,N,C,margin;
  float sq(vec2 v){return dot(v,v);}
  void main(){
@@ -163,6 +164,7 @@ export function alloy(overview) {
  color+=steel*(.026+.14*oil+.1*wear)*shine*(.56+m.r);
  color*=1.-.36*exp(-abs(P.y)*3.)*(1.-an.y);
  }
+ if(inDeck>.5){float dy=mod(P.y+.1,4.8)-.1;vec2 f=mod(P.xz+1.5,3.)-1.5;float hotspot=1.-smoothstep(.1,4.9,length(vec3(f,3.65-dy)));color=base*(vec3(.28,.4,.47)+vec3(.76,.88,.87)*hotspot*hotspot+torch*.31)*(.84+.26*n.y)+gloss*.18;}
  color=color/(.85+color*.83);
  color*=mix(.93,1.25,survey);
  if(C.r>1.)color=C-vec3(2.);

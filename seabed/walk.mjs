@@ -1,3 +1,4 @@
+import { transit } from "./decks.mjs";
 import { obstructed, roomFloor, portals } from "./layout.mjs";
 import { lift, aboard } from "./lift.mjs";
 const tau = 2 * Math.PI;
@@ -72,6 +73,7 @@ export function walk(p, dx, dz) {
     for (let axis of [0, 1]) {
       const x = p.x + (axis ? 0 : dx / count),
         z = p.z + (axis ? dz / count : 0);
+      if (transit(p, x, z)) continue;
       const y = floor(x, z, p.y);
       if (y !== null) Object.assign(p, { x, y, z });
     }

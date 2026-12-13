@@ -1,3 +1,6 @@
+import { transferGear } from "./layout.mjs";
+import { furnish } from "./furnish.js";
+import { initialize, deckView, preview } from "./deckview.js";
 import * as T from "three";
 import "./core.js";
 import "./station.js";
@@ -6,7 +9,9 @@ import { doors, moveCage } from "./habitat.js";
 import { submerge } from "./water.js";
 import { operate, updateLift } from "./lift.mjs";
 import { walk } from "./walk.mjs";
+transferGear.forEach(furnish);
 flush();
+initialize();
 const camera = new T.PerspectiveCamera(overview ? 41 : 74, 1, 0.055, 670);
 const renderer = new T.WebGLRenderer({
   antialias: true,
@@ -36,6 +41,10 @@ if (overview) {
   camera.lookAt(14, 0, 57);
 }
 const views = {
+  "#Dgate": [-61, -28, -pi / 2, -0.09],
+  "#Bgate": [92, -44, -pi / 2, -0.09],
+  "#Agate": [32, -52, 0, -0.09],
+  "#transfer": [91, 1.55, 1.13, -0.166],
   "#prep": [74.71, 0.41, 0.49, -0.14],
   "#rack": [85.46, 17, 1.34, -0.12],
   "#rov": [73, 7, 2.39, -0.18],
@@ -64,6 +73,11 @@ if (views[location.hash]) {
   [p.x, p.z, yaw, pitch] = views[location.hash];
 }
 if (location.hash === "#lower") p.y = -48;
+const initial = preview(p, location.hash);
+if (initial !== undefined) {
+  yaw = initial;
+  pitch = -0.12;
+}
 const keys = new Set();
 function draw() {
   if (!overview) {
@@ -74,6 +88,7 @@ function draw() {
   moveCage();
   submerge(p, performance.now() * 0.001);
   fade(camera);
+  deckView(p, overview);
   renderer.render(scene, camera);
 }
 onresize = () => {

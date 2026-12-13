@@ -196,3 +196,69 @@ test("Workstations have physical footprints, open aisles and a route around the 
     [-60, 0],
   );
 });
+import { sites, world, levels, getPlan, rise } from "./decks.mjs";
+test("Enter from all three galleries, traverse all 108 rooms and return via both stair flights", () => {
+  let count = 0;
+  for (const site of sites) {
+    const [x, z] = world(site, -3.25, 0),
+      p = { x, y: 0, z };
+    const to = (u, v) => route(p, world(site, u, v));
+    to(1.56, 0);
+    assert.equal(p.site, site);
+    function climb(dir) {
+      to(1.56, -dir * 1.21);
+      to(8.3, -dir * 1.21);
+      to(8.3, dir * 1.21);
+      to(1.56, dir * 1.21);
+      to(1.56, 0);
+    }
+    for (let j = 0; j < 4; j++) climb(-1);
+    for (const k of levels) {
+      assert.ok(Math.abs(p.y - rise * k) < 1e-5);
+      if (k) {
+        const plan = getPlan(site, k);
+        for (const r of plan.rooms) {
+          to(r.x, 0);
+          to(r.x, r.s * 13.94);
+          to(r.x, 0);
+          count++;
+        }
+        to(1.56, 0);
+      }
+      if (k < 2) climb(1);
+    }
+    climb(-1);
+    climb(-1);
+    to(-3.25, 0);
+    assert.equal(p.site, undefined);
+  }
+  assert.equal(count, 108);
+});
+import { boundaries } from "./decks.mjs";
+test("Every new room has one unique boundary and one valid corridor segment", () => {
+  const seen = new Set();
+  let beds = 0,
+    seats = 0;
+  for (const site of sites)
+    for (const k of levels) {
+      const edges = boundaries(site, k);
+      for (const e of edges) {
+        assert.ok(!seen.has(e.id));
+        seen.add(e.id);
+      }
+      const { rooms, items } = getPlan(site, k);
+      for (const r of rooms) {
+        const links = edges.filter((e) => e.to === r.zone);
+        assert.equal(links.length, 1);
+        assert.ok(edges.some((e) => e.to === links[0].from));
+      }
+      for (const item of items) {
+        assert.ok(rooms.some((r) => r.zone === item.zone));
+        if (site.id === "D" && item.type === "bunk") beds += 2;
+        if (site.id === "D" && item.type === "meal") seats += 6;
+      }
+    }
+  assert.equal(seen.size, 165);
+  assert.equal(beds, 384);
+  assert.equal(seats, 144);
+});

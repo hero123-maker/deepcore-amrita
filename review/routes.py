@@ -27,8 +27,24 @@ with sync_playwright() as pw:
   print(label,[round(k,3) for k in pos],flush=True)
   assert all(abs(v-w)<.005 for v,w in zip(pos,[x,y+1.68,z]))
  stop("Deltra",-60,0)
- run("d",53);run("s",60);stop("Alpha",0,-53,draw=True)
- run("s",93);run("a",53);stop("Berta",93,0)
+ def tour(name,keys,x,z,sign,turn=False):
+  out,back,left,right=keys
+  if sign<0:left,right=right,left
+  run(out,4.75)
+  def flight(first,second):
+   run(first,1.25);run(out,6.8);run(second,2.5);run(back,6.8);run(first,1.25)
+  flight(left,right)
+  run(back,7.5);run(left,8)
+  u,v=-2.75,-8*sign
+  stop(name+" room",x+(v if turn else u),z+(-u if turn else v),sign*4.8,True)
+  run(right,8);run(out,7.5)
+  flight(right,left)
+  run(back,4.75);stop(name+" return",x,z)
+ run("d",28);tour("Deltra","swda",-60,-28,1)
+ run("d",25);run("s",60);stop("Alpha",0,-53,draw=True)
+ run("s",32);tour("Alpha","daws",32,-53,-1,True)
+ run("s",61);run("a",9);tour("Berta","swda",93,-44,-1)
+ run("a",44);stop("Berta",93,0)
  run("w",33);stop("Lock",60,0)
  run("w",42);stop("Derrick",18,0,draw=True)
  run("w",9);stop("Lift",9,0)

@@ -62,7 +62,7 @@ function cloud(gas) {
 cloud(true);
 cloud(false);
 export function submerge(p, t) {
-  const wet = !overview && !indoor(p.x, p.z);
+  const wet = !overview && !p.site && !indoor(p.x, p.z);
   mat.uniforms.wet.value = +wet;
   clouds.visible = wet;
   for (const o of clouds.children) o.material.uniforms.time.value = t;

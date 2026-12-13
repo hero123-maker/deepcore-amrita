@@ -106,17 +106,27 @@ function gallery(x, z, len, turn = false, lock = false) {
     box(...pt(l, h, t), turn ? d : w, a, turn ? w : d, c);
   }
   const width = lock ? 2.45 : 3.25;
+  const port = lock ? null : turn ? (x === 93 ? 6 : 22) : x === 10 ? 22 : null;
   slab(len / 2, -0.27, 0, len, 0.5, width * 2, dark);
   slab(len / 2, 4.65, 0, len, 0.38, width * 2 + 0.6, dark);
   for (let s of [-1, 1]) {
-    slab(len / 2, 2.15, s * width, len, 4.75, 0.27, iron);
-    for (let j of [0.38, 0.86, 3.5, 3.96])
-      bar(
-        pt(0, j, s * (width - 0.3)),
-        pt(len, j, s * (width - 0.3)),
-        j === 0.86 ? 0.18 : 0.11,
-        j === 0.86 ? oxide : dark,
-      );
+    const spans =
+      port && s === (turn ? 1 : -1)
+        ? [
+            [0, port - 1.45],
+            [port + 1.45, len],
+          ]
+        : [[0, len]];
+    for (const [from, to] of spans) {
+      slab((from + to) / 2, 2.15, s * width, to - from, 4.75, 0.27, iron);
+      for (let j of [0.38, 0.86, 3.5, 3.96])
+        bar(
+          pt(from, j, s * (width - 0.3)),
+          pt(to, j, s * (width - 0.3)),
+          j === 0.86 ? 0.18 : 0.11,
+          j === 0.86 ? oxide : dark,
+        );
+    }
     bar(pt(0, -0.9, s * 1.55), pt(len, -0.9, s * 1.55), 0.66, iron);
   }
   for (let l = 0; l < len; l += 2) {

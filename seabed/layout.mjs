@@ -31,12 +31,16 @@ export const fittings = [
   ["tools", 84, 12, 6, 1.9],
 ];
 export const portals = [
+  [-33, -53, true, "DELTRA", "ALPHA"],
+  [54, -53, true, "ALPHA", "BERTA"],
+  [-60, -20, false, "DELTRA  STAIRS", "DELTRA"],
+  [93, -24, false, "BERTA  STAIRS", "BERTA"],
   [76, 6, true, "SERVICE", "BERTA"],
   [76, 0, true, "PRE-DIVE", "BERTA"],
   [68, 0, true, "AIRLOCK", "PRE-DIVE"],
   [60, 0, true, "OUTER LOCK", "BERTA"],
   [93, 10, false, "BERTA", "SUIT BAY"],
-  [93, -10, false, "ALPHA  /  DELTRA", "BERTA"],
+  [93, -10, false, "STAIRS   ALPHA", "BERTA"],
   [0, -33, false, "ALPHA", "CENTRAL"],
   [0, -43, false, "ALPHA", "AIRLOCK"],
   [-40, 0, true, "DELTRA", "CENTRAL"],
@@ -44,8 +48,8 @@ export const portals = [
   [0, -63, false, "LAB  01", "ALPHA"],
   [-60, 10, false, "DELTRA", "BUNKS"],
   [-10, -53, true, "DELTRA", "ALPHA"],
-  [10, -53, true, "ALPHA", "BERTA"],
-  [-60, -10, false, "ALPHA", "DELTRA"],
+  [10, -53, true, "ALPHA", "A  STAIRS   BERTA"],
+  [-60, -10, false, "STAIRS   ALPHA", "DELTRA"],
 ];
 export function indoor(x, z) {
   return x >= 60 || x <= -40 || z <= -33;
@@ -103,6 +107,14 @@ export const crew = [
   [81.13, 18.65],
 ];
 export function obstructed(x, z) {
+  if (
+    transferGear.some(
+      (g) =>
+        Math.abs(g.x - x) < g.w / 2 + 0.26 &&
+        Math.abs(g.z - z) < g.d / 2 + 0.26,
+    )
+  )
+    return true;
   if (Math.abs(x - 71.9) < 0.47 && Math.abs(Math.abs(z) - 1.31) < 0.34)
     return true;
   return (
@@ -113,3 +125,33 @@ export function obstructed(x, z) {
     )
   );
 }
+// Keep the marked transfer lanes, turning circles and old service routes clear.
+export const transferGear = [
+  ["gear", 78.14, -4.64, 1.16, 2.65],
+  ["store", 81.2, -4.64, 1.27, 2.65],
+  ["shop", 85.22, -4.64, 3.17, 2.32],
+  ["desk", 89.54, -4.64, 2.8, 2.1],
+  ["cart", 84.71, 4.99, 1.98, 1.14],
+  ["chairs", 88.73, 4.83, 3.46, 1.03],
+  ["power", 95.03, 5.32, 1.08, 2.62],
+  ["gear", 95.03, -5.36, 1.08, 2.62],
+  ["cart", 91.31, 16.94, 1.98, 1.14],
+  ["store", 95.02, 15.14, 1.21, 2.62],
+  ["cart", 74.05, 8.72, 1.98, 1.14],
+  ["desk", -5.74, -56.61, 2.8, 2.1],
+  ["desk", 5.74, -56.61, 2.8, 2.1],
+  ["data", -8.94, -48.7, 1.16, 2.62],
+  ["power", 8.94, -48.7, 1.16, 2.62],
+  ["cart", -4.19, -65.21, 1.98, 1.14],
+  ["aid", 6.89, -65.65, 1.05, 2.62],
+  ["meal", -65, 0.03, 3.27, 2.37],
+  ["cart", -56.14, 16.96, 1.98, 1.14],
+].map(([type, x, z, w, d]) => ({
+  type,
+  x,
+  z,
+  w,
+  d,
+  a: x < -60 || (x < 0 && x > -20) || x === 78.14 ? -1 : 1,
+  s: z < 0 ? 1 : -1,
+}));

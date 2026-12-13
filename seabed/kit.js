@@ -152,16 +152,18 @@ export function panel(x, y, z, width, height, angle, paintPanel) {
   scene.add(m);
   return m;
 }
-export function stencil(x, y, z, label, width, angle = 0) {
-  const [id, accent] = /ALPHA|LAB/.test(label)
-    ? ["A1", "#5ce3e4"]
-    : /DELTRA|MESS|BUNK/.test(label)
-      ? ["D2", "#86c6ff"]
-      : /LIFT|CENTRAL|CORE|C —|SHAFT|48 M/.test(label)
-        ? ["C7", "#ffad46"]
-        : /GERMA/.test(label)
-          ? ["G4", "#ad9691"]
-          : ["B3", "#f6be60"];
+export function stencil(x, y, z, label, width, angle = 0, badge) {
+  const [id, accent] = badge
+    ? [badge, { A: "#5ce3e4", D: "#86c6ff", B: "#f6be60" }[badge[0]]]
+    : /ALPHA|LAB/.test(label)
+      ? ["A1", "#5ce3e4"]
+      : /DELTRA|MESS|BUNK/.test(label)
+        ? ["D2", "#86c6ff"]
+        : /LIFT|CENTRAL|CORE|C —|SHAFT|48 M/.test(label)
+          ? ["C7", "#ffad46"]
+          : /GERMA/.test(label)
+            ? ["G4", "#ad9691"]
+            : ["B3", "#f6be60"];
   const w = Math.min(width, width > 6 ? 9 : 1.95);
   const spec = label.replace(/\s+/g, " ");
   const h = w * 0.232;
