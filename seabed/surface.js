@@ -1,3 +1,4 @@
+import { lighting } from "./illumination.js";
 import * as T from "three";
 let seed = 709;
 export function rand() {
@@ -58,16 +59,18 @@ function patina() {
 }
 export function alloy(overview) {
   return new T.ShaderMaterial({
+    defaultAttributeValues: { woven: [0] },
     uniforms: {
+      ...lighting,
       wet: { value: 0 },
       inDeck: { value: 0 },
       grain: { value: patina() },
       survey: { value: +overview },
     },
-    vertexShader: `
+    vertexShader: `attribute float woven; varying float fabric;
  varying vec3 P,N,C,coord,dim,axisX,axisY;
  void main(){
- mat4 m=modelMatrix;
+ fabric=woven;mat4 m=modelMatrix;
  #ifdef USE_INSTANCING
  m=m*instanceMatrix;
  C=instanceColor;
@@ -81,7 +84,10 @@ export function alloy(overview) {
  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
  }`,
     fragmentShader: `
- uniform sampler2D grain;
+ uniform sampler2D grain,contactMap;
+ varying float fabric;
+ uniform vec3 deckCenter,axes[12];
+ uniform vec4 lamps[12];
  uniform float survey,wet,inDeck;
  varying vec3 P,N,C,coord,dim,axisX,axisY;
  float sq(vec2 v){return dot(v,v);}
@@ -151,34 +157,43 @@ export function alloy(overview) {
    n=normalize(n+rolled*edge*1.78*(1.-smoothstep(7.,14.,dist)));
  }
  float height=mod(P.y+.12,4.8)-.12;
- vec2 grid=mod(P.xz+2.,4.)-2.;
- vec3 toLamp=vec3(-grid.x,3.58-height,-grid.y);
- vec3 Ld=normalize(toLamp);
- float pool=exp(-.56*dot(grid,grid));
  vec3 steel=vec3(.68,.84,.94);
- float yellow=step(.55,sin(dot(floor((P.xz+2.)/4.),vec2(32.7,6.1))));
- vec3 bulb=mix(steel,vec3(1.,.72,.45),yellow);
- vec3 scratch=texture2D(grain,uv*vec2(.21,5.)).rgb;
+  vec3 scratch=texture2D(grain,uv*vec2(.21,5.)).rgb;
  vec3 alloyColor=pow(max(C,vec3(.001)),vec3(1.31));
  alloyColor=mix(alloyColor,vec3(.21,.105,.049),rust*.36);
  alloyColor*=.68+.32*m.r+.21*g.r+.11*scratch.r;
- float falloff=1.-smoothstep(3.55,4.52,height);
- float facing=max(0.,dot(n,Ld));
- vec3 lighting=vec3(.088,.129,.16)*(.85+.34*n.y)+bulb*(.082+pool*1.32)*(.23+.84*facing)*falloff;
- lighting+=steel*.166*torch*torch*(.24+max(0.,dot(n,v)));
- vec3 R=reflect(-v,normalize(n+vec3(m.r-.5,0.,scratch.r-.5)*.089));
- vec2 footprint=mod(P.xz+R.xz*(3.58-height)/max(.09,R.y)+2.,4.)-2.;
- float spec=exp(-sq(footprint*vec2(1.34,4.2)))*smoothstep(.06,.55,R.y);
  float rough=smoothstep(.18,.88,m.r*.64+g.r*.36);
- float fres=pow(1.-abs(dot(v,n)),3.);
- // Warm light from the reading recess on the residential decks.
- float cabinX=abs(P.x+84.75);
- if(cabinX>3. && cabinX<10. && P.z>-12. && P.z<24. && abs(P.y)>0.1){
-   vec3 bedside=vec3(cabinX-8.,height-2.48,mod(P.z+12.,6.)-.36);
-   lighting+=vec3(1.,.57,.29)*1.33*exp(-dot(bedside*vec3(.44,.72,.63),bedside*vec3(.44,.72,.63)));
+ float fres=pow(max(0.,1.-abs(dot(v,n))),3.);
+ vec3 lighting=vec3(.095,.137,.169)*(.84+.38*n.y);
+ lighting+=steel*.16*torch*torch*(.24+max(0.,dot(n,v)));
+ vec3 R=reflect(-v,normalize(n+vec3(m.r-.5,0.,scratch.r-.5)*.115));
+ vec3 highlights=vec3(0.);
+ for(int i=0;i<12;i++){
+   float fade=length(axes[i]);
+   if(fade<.001)continue;
+   vec3 axis=axes[i]/fade;
+   vec3 delta=lamps[i].xyz-P;
+   float halfSpan=abs(lamps[i].w)*.5;
+   vec3 ray=delta-axis*clamp(dot(delta,axis),-halfSpan,halfSpan);
+   float d2=dot(ray,ray);
+   if(d2>36.)continue;
+   vec3 bulb=lamps[i].w<0.?vec3(1.,.56,.255):vec3(.65,.87,1.);
+   float incidence=max(0.,dot(n,ray)*inversesqrt(.001+d2));
+   float flux=fade*clamp(halfSpan,.21,.87)*(1.-smoothstep(11.,36.,d2));
+   lighting+=bulb*flux*(.115+2.44*incidence)/(1.+.58*d2);
+   vec3 miss=delta-R*max(0.,dot(delta,R));
+   miss-=axis*clamp(dot(miss,axis),-halfSpan,halfSpan);
+   float spread=.027+d2*mix(.14,.017,rough);
+   highlights+=bulb*flux*incidence*exp(-dot(miss,miss)/spread)*(.24+rough*.95);
+ }
+ if(fabric>.5){
+   float thread=sin(uv.x*880.)*sin(uv.y*770.);
+   alloyColor=pow(C,vec3(1.23))*(.8+.44*m.r+.2*thread*(1.-smoothstep(.35,1.4,dist)));
+   lighting+=vec3(.16+.26*fres);
+   edge=0.;
  }
  color=alloyColor*lighting;
- // Folded edges and captive screws on flat enclosure faces, fading at distance.
+  // Folded edges and captive screws on flat enclosure faces, fading at distance.
  vec3 face=step(abs(abs(coord)-.5),vec3(.00005));
  if(dot(face,vec3(1.))==1. && all(lessThanEqual(abs(coord),vec3(.5001)))){
    vec3 margin=e+face*100.;
@@ -194,12 +209,11 @@ export function alloy(overview) {
      color+=steel*closeUp*(.12*(1.-smoothstep(.006,.009,head))+.045*(1.-smoothstep(.001,.004,abs(side-.022))));
    }
  }
- color+=steel*(.028+rough*.19)*spec*(.35+fres);
- color+=bulb*pow(max(0.,dot(R,Ld)),28.)*.074*rough;
- color+=edge*(.012+.081*m.r)*(.17+facing+.4*pool)*steel;
- color*=1.-.61*exp(-abs(height)*5.)*(1.-an.y);
+ color+=highlights*(.38+fres)*(1.-fabric)*smoothstep(.07,.24,max(C.r,C.b));
+ color+=edge*(.012+.081*m.r)*lighting;
+  color*=1.-.61*exp(-abs(height)*5.)*(1.-an.y);
  // Rolled floor plates with recessed corner fasteners and worn non-slip ribs.
- if(an.y>.98 && min(dim.x,dim.z)>.54 && abs(height)<.049 && C.r<1.){
+ if(an.y>.98 && min(dim.x,dim.z)>.54 && abs(height)<.019 && C.r<1.){
    vec2 p=abs(mod(P.xz,2.)-1.);
    float border=max(p.x,p.y);
    float aa=max(.001,min(.035,fwidth(border)));
@@ -218,7 +232,12 @@ export function alloy(overview) {
  color+=steel*rubbed*.137;
  color*=1.-.24*(1.-an.y)*exp(-max(0.,height)*8.)*(.55+g.r);
  color*=.58+.41*m.r+.32*g.r;
- color=pow(max(color,vec3(0.)),vec3(1.38))*1.13;
+ vec2 floorUV=(P.xz-deckCenter.xz)/32.;
+ if(abs(P.y-deckCenter.y)<.1 && n.y>.94){
+   float shade=texture2D(contactMap,floorUV+.5).r;
+   color*=1.-shade*(1.-smoothstep(.39,.5,max(abs(floorUV.x),abs(floorUV.y))))*(1.-smoothstep(.026,.1,abs(P.y-deckCenter.y)));
+ }
+ color=pow(max(color,vec3(0.)),vec3(1.31))*1.13;
  }
  color=color/(.85+color*.83);
  color*=mix(.93,1.25,survey);

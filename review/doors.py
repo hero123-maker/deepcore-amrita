@@ -6,7 +6,7 @@ import {scene,flush} from './seabed/kit.js';
 import './seabed/station.js';
 import {fitLeaf,engage} from './seabed/bulkhead.js';
 import {doors} from './seabed/habitat.js';
-import {portals,sealedSpoke} from './seabed/layout.mjs';
+import {portals,sealedSpoke,portalScale} from './seabed/layout.mjs';
 import * as T from 'three';
 flush();
 const walls=[], m=new T.Matrix4();
@@ -46,16 +46,17 @@ for(const v of [-.7,0,.7]){
  if(walls.some(b=>b.containsPoint(pit)))window.gaps.push(pit.toArray());
 }
 for(const [x,z,turn] of portals){
+ const scale=portalScale(x,z),sy=scale===1?1:1.22;
  doors({x,z,suited:true});
  scene.updateMatrixWorld(true);
  const boxes=walls.filter(b=>b.distanceToPoint(new T.Vector3(x,1,z))<5);
- for(const item of scene.children)if(item.isGroup&&item.position.distanceTo(new T.Vector3(x,0,z))<2.1)boxes.push(new T.Box3().setFromObject(item));
- for(let h of [.17,1,1.68,2.25,2.63,4.25]){
+ for(const item of scene.children)if(item.isGroup&&item.position.distanceTo(new T.Vector3(x,0,z))<2.6)boxes.push(new T.Box3().setFromObject(item));
+ for(let h of [.17,1,1.68,2.25,2.63,3.14,4.25]){
  for(let i=-47;i<=47;i++){
  const u=i*.05,p=new T.Vector3(x+(turn?0:u),h,z+(turn?u:0));
- if(h<2.42 && Math.abs(u)>1.05 && Math.abs(u)<1.18)continue;
+ if(h<2.42*sy && Math.abs(u)>1.05*scale && Math.abs(u)<1.18*scale)continue;
  const covered=boxes.some(b=>b.containsPoint(p));
- if(covered!==(sealedSpoke(x,z)||h>2.42||Math.abs(u)>1.15))window.gaps.push([x,z,h,u])
+ if(covered!==(sealedSpoke(x,z)||h>2.42*sy||Math.abs(u)>1.15*scale))window.gaps.push([x,z,h,u])
  }
  }
 }
@@ -67,5 +68,5 @@ with sync_playwright() as pw:
     page.evaluate('()=>{'+js+'}')
     gaps=page.evaluate('gaps')
     assert not gaps,(len(gaps),gaps[:8])
-    print("Both lock strokes, open clearance and six frame heights checked")
+    print("Both lock strokes, open clearance and seven frame heights checked")
     browser.close()

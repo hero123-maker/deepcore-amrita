@@ -1,3 +1,4 @@
+import { portalScale } from "./layout.mjs";
 import { fitLeaf, engage } from "./bulkhead.js";
 import { sill } from "./sill.js";
 import { gateSound } from "./sound.js";
@@ -147,11 +148,13 @@ function moving(parent, x, y, z, w, h, d, c) {
   return m;
 }
 for (const [x, z, turn, title, back] of portals) {
-  sill(x, 0, z, turn, 1, x === 64 && z === 0);
+  const scale = portalScale(x, z),
+    sy = scale === 1 ? 1 : 1.22;
+  sill(x, 0, z, turn, scale, x === 64 && z === 0, sy);
   const room = entryRooms.find((r) => r.x === x && r.z === z);
   if (room) {
     const sign = room.s;
-    const tx = x - sign * 1.67;
+    const tx = x - sign * 1.67 * scale;
     box(tx, 1.43, z - sign * 0.531, 0.547, 0.768, 0.155, dark);
     box(tx, 1.176, z - sign * 0.615, 0.323, 0.039, 0.027, edge);
     panel(
@@ -189,49 +192,50 @@ for (const [x, z, turn, title, back] of portals) {
     z === -53 || z === -24 || z === -20 || (x === 93 && z === -10)
       ? 3.22
       : 2.43;
-  box(x, 3.71, z, span * 2, 2.58, 0.65, dark, a);
+  box(x, (5 + 2.42 * sy) / 2, z, span * 2, 5 - 2.42 * sy, 0.65, dark, a);
   for (const side of [-1, 1]) {
-    const q = (side * (span + 2.15)) / 2;
+    const q = (side * (span + 1.175 * scale)) / 2;
     box(
       x + (turn ? 0 : q),
-      1.29,
+      1.29 * sy,
       z + (turn ? q : 0),
-      span - 2.15,
-      2.58,
+      span - 1.175 * scale,
+      2.58 * sy,
       0.56,
       dark,
       a,
     );
   }
   for (let s of [-1, 1]) {
-    const u = turn ? 0 : s * 1.67,
-      v = turn ? s * 1.67 : 0;
+    const u = turn ? 0 : s * 1.67 * scale,
+      v = turn ? s * 1.67 * scale : 0;
     for (const v of [-1, 1])
       box(
-        x + (turn ? v * 0.384 : s * 1.84),
-        1.205,
-        z + (turn ? s * 1.84 : v * 0.384),
-        1.28,
-        2.41,
+        x + (turn ? v * 0.384 : s * 1.84 * scale),
+        1.205 * sy,
+        z + (turn ? s * 1.84 * scale : v * 0.384),
+        1.28 * scale,
+        2.41 * sy,
         0.045,
         dark,
         a,
       );
-    box(x + u, 1.65, z + v, 1.03, 3.3, 0.72, iron, a);
+    box(x + u, 1.65, z + v, 1.03 * scale, 3.3, 0.72, iron, a);
     box(x + u, 1.66, z + v, 0.083, 3.32, 0.79, iron, a);
-    lamp(x + u, 2.51, z + v, 0.3, false, 2);
+    lamp(x + u, 2.51 * sy, z + v, 0.3, false, 2);
     stencil(
       x + (turn ? s * 0.352 : 0),
-      2.85,
+      2.85 * sy,
       z + (turn ? 0 : s * 0.352),
       s === 1 ? title : back,
-      1.73,
+      1.73 * scale,
       a + (s === 1 ? 0 : pi),
       sealedSpoke(x, z) ? (x === 0 ? "A1" : "D1") : undefined,
     );
     const leaf = new T.Group();
     scene.add(leaf);
     leaf.rotation.y = a;
+    leaf.scale.set(scale, sy, 1);
     fitLeaf(leaf, s);
     leaves.push({ leaf, x, z, s, turn, room });
   }
@@ -258,7 +262,8 @@ export function doors(p) {
     const open =
       s * (0.594 + 1.26 * engage(leaf, (Math.abs(request) - 0.59) / 1.18));
     if (s === 1 && !p.site) gateSound(leaf, (open - 0.59) / 1.18);
-    leaf.position.set(x + (turn ? 0 : open), 0, z + (turn ? -open : 0));
+    const travel = open * leaf.scale.x;
+    leaf.position.set(x + (turn ? 0 : travel), 0, z + (turn ? -travel : 0));
   }
 }
 // Instruments have physical consoles, recessed glass and distinct instrument faces.

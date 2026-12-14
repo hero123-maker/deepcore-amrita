@@ -1,3 +1,4 @@
+import { portalScale } from "./layout.mjs";
 import { doorMode, transit } from "./decks.mjs";
 import {
   entryRooms,
@@ -55,10 +56,14 @@ export function floor(x, z, last) {
       v = Math.abs(z - b);
     if (sealedSpoke(a, b) && (turn ? u : v) < 0.53 && (turn ? v : u) < 2.73)
       return null;
-    if ((turn ? u : v) < 0.64 && (turn ? v : u) > 0.89 && (turn ? v : u) < 2.73)
+    if (
+      (turn ? u : v) < 0.64 &&
+      (turn ? v : u) > 1.15 * portalScale(a, b) - 0.26 &&
+      (turn ? v : u) < 2.73
+    )
       return null;
   }
-  if (Math.abs(x - 76) < 0.7 && (Math.abs(z - 6) < 0.89 || Math.abs(z) < 0.89))
+  if (Math.abs(x - 76) < 0.7 && (Math.abs(z - 6) < 1.14 || Math.abs(z) < 1.14))
     return 0;
   if (roomFloor(x, z)) return 0;
   if (x <= -21 && x >= -50 && Math.abs(z) < (x > -39.5 ? 2.25 : 1.47)) return 0;

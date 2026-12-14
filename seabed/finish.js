@@ -24,7 +24,7 @@ export function interior(renderer) {
  float metres(vec2 p){return .055/(1.-texture2D(depth,p).r*(1.-.055/670.));}
  float horizon(vec2 d,float z,float r){
  float dz=z-metres(st+d);
- return clamp((dz-.002)/sqrt(dz*dz+r*r),-1.,1.)*(1.-smoothstep(.028,.115,abs(dz)));
+ return clamp((dz-.002)/sqrt(dz*dz+r*r),-1.,1.)*(1.-smoothstep(.044,.214,abs(dz)));
  }
  void main(){
  float z=metres(st);
@@ -34,12 +34,12 @@ export function interior(renderer) {
  vec2 dir=vec2(.974,.226);
  for(int i=0;i<12;i++){
  float t=(float(i)+.5)/12.;
- float r=max(pixel*1.35,.072*t*t);
+ float r=max(pixel*1.35,.145*t*t);
  vec2 d=dir*r/pixel/res;
  occ+=max(0.,horizon(d,z,r)+horizon(-d,z,r));
  dir=mat2(.362,.932,-.932,.362)*dir;
  }
- c*=exp(-.087*occ);
+ c*=exp(-.124*occ);
  vec2 q=st-.5;
  c*=1.-.85*dot(q,q);
  gl_FragColor=vec4(c,1.);

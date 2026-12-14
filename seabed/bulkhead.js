@@ -1,3 +1,4 @@
+import { reflectedTubes } from "./illumination.js";
 // Sliding plug leaf. Millimetre clearances are modelled in metres.
 // One local model per hand is shared by the pressure frames on every deck.
 import * as T from "three";
@@ -19,7 +20,9 @@ ink.font = "bold 56px Barlow,sans-serif";
 ink.fillText("AMRITA", 44, 147);
 ink.fillRect(44, 171, 416, 4);
 ink.font = "bold 27px monospace";
-ink.fillText("WATERTIGHT   /   06", 46, 220);
+ink.fillText("PRESSURE BARRIER", 46, 220);
+ink.font = "bold 105px Barlow,sans-serif";
+ink.fillText("WT–06", 40, 382, 425);
 ink.fillStyle = "#cd9556";
 for (let i = 0; i < 8; i++) ink.fillRect(44 + i * 54, 478, 32, 13);
 ink.font = "bold 32px monospace";
@@ -31,6 +34,7 @@ const material = new T.MeshStandardMaterial({
   roughness: 0.52,
 });
 material.onBeforeCompile = (shader) => {
+  reflectedTubes(shader);
   shader.uniforms.printMap = { value: markings };
   shader.uniforms.grain = mat.uniforms.grain;
   shader.vertexShader =
@@ -52,6 +56,10 @@ material.onBeforeCompile = (shader) => {
  vec2 textUV=vec2(localP.x*sign(localP.z)/.41,(localP.y-1.77)/.53)+.5;
  vec4 printInk=texture2D(printMap,clamp(textUV,0.,1.));
  diffuseColor.rgb=mix(diffuseColor.rgb,printInk.rgb,printInk.a*min(.8,.22+patina.r)*step(.267,abs(localP.z)));
+ // Worn high-visibility paint on the strike plates, clear of the fasteners.
+ float stripe=step(.11,abs(localP.x))*step(abs(localP.x),.379)*step(abs(localP.y-.966),.036)*step(.269,abs(localP.z));
+ float chevron=smoothstep(.47,.54,fract((abs(localP.x)+localP.y*.64)*9.));
+ diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.015),vec3(.83,.45,.09),chevron),stripe*smoothstep(.19,.55,patina.r));
  diffuseColor.rgb+=vec3(.055,.029,.014)*patina.g*patina.g;
  `,
     );
@@ -196,6 +204,29 @@ function assembly(hand, lock) {
               steel,
               6,
             );
+        }
+      }
+      // Vertical actuator barrels, exposed rods and crimped end fittings.
+      for (const side of [-1, 1]) {
+        const x = side * 0.324;
+        const shaft = (low, high, r, c) =>
+          put(
+            new T.CylinderGeometry(r, r, high - low, 12),
+            c,
+            x,
+            (low + high) / 2,
+            s * 0.307,
+          );
+        shaft(1.423, 2.108, 0.017, steel);
+        shaft(1.485, 1.854, 0.033, ironTone);
+        for (const y of [1.442, 2.076]) {
+          plate(x, y, s * 0.291, 0.121, 0.102, 0.054, 0.018, shadow);
+          stud(x, y, s * 0.324, 0.044, 0.035, alloy, 16);
+          stud(x, y, s * 0.345, 0.023, 0.014, steel, 6);
+        }
+        for (const y of [1.51, 1.813, 1.85]) {
+          shaft(y - 0.011, y + 0.011, 0.04, alloy);
+          shaft(y - 0.004, y + 0.004, 0.041, seal);
         }
       }
       // Forged transverse keeper and cam with a recessed hex drive.

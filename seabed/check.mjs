@@ -147,7 +147,7 @@ test("Berta service door, winch and the two independent suit supports", () => {
     [68, 7.9],
     [67, 12],
     [76, 4.8],
-    [76, 1],
+    [76, 1.2],
     [87.45, 19.65],
     [86.34, 19.65],
     [88, 8.9],
@@ -164,7 +164,14 @@ test("Lower landing follows the curved service deck and stops at its rail", () =
   walk(p, -5, 0);
   assert.ok(Math.abs(Math.atan2(p.z, p.x) - 1.36) < 0.01);
 });
-import { entryRooms, sealedSpoke, gear, crew, portals } from "./layout.mjs";
+import {
+  entryRooms,
+  sealedSpoke,
+  gear,
+  crew,
+  portals,
+  portalScale,
+} from "./layout.mjs";
 test("Check automatic gates and sealed non-Berta spokes both ways", () => {
   for (const [x, z, turn] of portals) {
     const pt = (along, across) =>
@@ -190,7 +197,7 @@ test("Check automatic gates and sealed non-Berta spokes both ways", () => {
       } else route(p, pt(2, offset), [a, b]);
     }
     for (const side of [-1, 1])
-      for (const d of [1.18, 1.9, 2.3])
+      for (const d of [1.18 * portalScale(x, z), 1.9, 2.3])
         assert.equal(floor(...pt(0, side * d), 0), null);
   }
 });
@@ -258,7 +265,7 @@ test("Enter from all three galleries, traverse all 108 rooms and return via both
         for (const r of plan.rooms) {
           to(r.x, 0);
           to(r.x, r.s);
-          const target = world(site, r.x, r.s * 3);
+          const target = world(site, r.x, r.s * 4);
           const push = () => walk(p, target[0] - p.x, target[1] - p.z);
           push();
           assert.ok(Math.hypot(p.x - target[0], p.z - target[1]) > 1);
@@ -268,10 +275,10 @@ test("Enter from all three galleries, traverse all 108 rooms and return via both
           assert.ok(Math.hypot(p.x - target[0], p.z - target[1]) > 1);
           interlocks.delete(r.zone);
           assert.ok(useReader(p));
-          to(r.x, r.s * 13.94);
+          to(r.x, r.s * 14.94);
           if (r.kind === "bunk") {
             for (let i = 0; i < 4; i++) {
-              const v = r.s * (3.87 + 3.14 * i);
+              const v = r.s * (4.87 + 3.14 * i);
               to(r.x, v);
               for (const side of [-1, 1]) {
                 to(r.x + side * 4.65, v);
@@ -363,7 +370,7 @@ test("Walk to each of 48 cabins, four clubs, and round AEGIS via both service ai
     for (const k of ks) {
       const [x, z] = world(site, -28, 0),
         p = { site, x, z, y: k * rise };
-      const go = (u, v) => route(p, world(site, u - 28, v + 16));
+      const go = (u, v) => route(p, world(site, u - 28, v + 17));
       go(0, -15);
       assert.ok(useReader(p));
       go(0, 1);
@@ -383,7 +390,7 @@ test("Walk to each of 48 cabins, four clubs, and round AEGIS via both service ai
         go(-7, 10);
         go(0, 10);
       }
-      go(0, -16);
+      go(0, -17);
     }
   }
 });
@@ -442,4 +449,26 @@ test("Call the empty carrier from the lower pier and recover it upstairs", () =>
   ride(p, 25);
   assert.equal(p.trip, 0);
   route(p, [62, 0]);
+});
+
+test("Expanded lanes allow side-by-side traffic but retain the jambs and reader lock", () => {
+  for (const site of sites)
+    for (const k of levels.filter(Boolean)) {
+      const y = k * rise;
+      for (const side of [-1, 1]) {
+        assert.equal(coreFloor(site, -3.8, side * 2.15, y), y);
+        assert.equal(coreFloor(site, -11.5, side * 1.33, y), y);
+        assert.equal(coreFloor(site, -11.5, side * 1.52, y), null);
+        const [x, z] = world(site, -6, side * 2.12);
+        const p = { site, x, z, y };
+        const [tx, tz] = world(site, -6, side * 4);
+        walk(p, tx - x, tz - z);
+        assert.ok(Math.hypot(p.x - tx, p.z - tz) > 1.3);
+        assert.ok(useReader(p));
+        walk(p, tx - p.x, tz - p.z);
+        assert.ok(Math.hypot(p.x - tx, p.z - tz) < 0.001);
+      }
+    }
+  assert.equal(floor(76, 1, 0), 0);
+  assert.equal(floor(76, 1.2, 0), null);
 });

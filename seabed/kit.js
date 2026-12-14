@@ -1,3 +1,4 @@
+import { record } from "./illumination.js";
 import * as T from "three";
 import { alloy, rand } from "./surface.js";
 export const scene = new T.Scene(),
@@ -82,6 +83,7 @@ export function flush() {
     const m = new T.InstancedMesh(geo, mat, items.length);
     items.forEach(([matrix, color], i) => {
       m.setMatrixAt(i, matrix);
+      record(m, matrix, color, geo === cube);
       m.setColorAt(i, color);
     });
     scene.add(m);

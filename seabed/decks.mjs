@@ -82,7 +82,7 @@ export function plan(site, k) {
       zone,
       kits: recipes.get(zone),
     });
-    doors.push({ x, z: s * 2, zone, label, turn: false });
+    doors.push({ x, z: s * 3, zone, label, turn: false });
     const put = (type, u, v, w, d, a) =>
       items.push({ type, x: x + u, z: s * (v + 2), w, d, a, zone, s });
     for (const a of [-1, 1]) {
@@ -192,12 +192,20 @@ export function landing(s, u, v, y) {
   const k = Math.round(y / rise),
     base = k * rise;
   if (k < -4 || k > 2 || Math.abs(y - base) > 0.23) return null;
-  if (Math.abs(u) < 0.48 && Math.abs(v) > 0.92) return null;
+  if (Math.abs(u) < 0.48 && Math.abs(v) > 1.16) return null;
   if (u >= 0) return base;
   if (!k) return u >= -1.2 && Math.abs(v) < 1.28 ? 0 : null;
+  // Rooms use design coordinates measured from the original 4 m aisle.
+  if (u < -33.58 && v <= 16.57) return sanitaryFloor(u, v) ? base : null;
+  if (Math.abs(v) < 2.6) {
+    const { cuts } = getPlan(s, k);
+    return Math.abs(v) > 1.39 && cuts.some((r) => Math.abs(r.x - u) < 0.56)
+      ? null
+      : base;
+  }
+  v -= Math.sign(v);
   if (v > 15.57 && ramp(s, k, 5))
     return wingFloor(s, u + 28, v - 16) ? base : null;
-  if (u < -33.58) return sanitaryFloor(u, v) ? base : null;
   if (Math.abs(v) > 15.57) return null;
   const { rooms, items, cuts } = getPlan(s, k);
   if (Math.abs(v) < 2.38) {
@@ -256,7 +264,7 @@ export function useReader(p, yaw = 0) {
             : -Math.cos(yaw)
           : z) >
         0 &&
-      r.s * z < 1.8 &&
+      r.s * z < 2.8 &&
       Math.abs(x - r.x) <= 2.95,
   );
   if (!room) return false;
@@ -292,11 +300,11 @@ export function transit(p, x, z) {
     const rooms = getPlan(s, k).rooms;
     const [px, pz] = local(s, p.x, p.z);
     const r = rooms.find(
-      (r) => Math.abs(u - r.x) < 1.8 && Math.abs(v - r.s * 2) < 0.42,
+      (r) => Math.abs(u - r.x) < 1.8 && Math.abs(v - r.s * 3) < 0.42,
     );
-    if (r && doorMode(r, p, px, pz) !== "OPEN") {
+    if (r && doorMode(r, p, px, pz - r.s) !== "OPEN") {
       // Permit egress across the whole sill and never trap someone in it.
-      if (Math.abs(pz - r.s * 2) >= 0.42) return true;
+      if (Math.abs(pz - r.s * 3) >= 0.42) return true;
     }
     if (
       p.permission &&
@@ -305,7 +313,7 @@ export function transit(p, x, z) {
           r.zone === p.permission &&
           Math.abs(u - r.x) < 3.25 &&
           r.s * v > -0.06 &&
-          r.s * v < 3.5,
+          r.s * v < 4.5,
       )
     )
       delete p.permission;

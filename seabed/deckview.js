@@ -61,9 +61,9 @@ function gate(
   span = 2,
   badge,
   boundary,
-  scale = 1,
+  scale = 1.26,
 ) {
-  const sy = scale === 1 ? 1 : 1.21;
+  const sy = scale >= 1.42 ? 1.3 : 1.21;
   sill(x, y, z, turn, scale, false, sy);
   span /= scale;
   const angle = turn ? pi / 2 : 0,
@@ -296,24 +296,90 @@ function roomShell(r, i, boundary) {
   }
 }
 // Recessed service raceway and floor drainage alongside the clear walking lane.
+function laneMarks(site, k) {
+  // Leave the gate stroke clear. Draw paint chips and trolley scuffs once per floor.
+  for (let j = 0; j < 3; j++) {
+    const x = -6 - j * 11;
+    const mark = panel(
+      x,
+      0.004,
+      0,
+      3.54,
+      9,
+      0,
+      (ctx, w, h) => {
+        let seed = site.id.charCodeAt(0) * 99 + k * 11 + j;
+        function random() {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          return seed / 4294967296;
+        }
+        ctx.fillStyle = "#bcb7a4";
+        ctx.textAlign = "center";
+        ctx.font = "bold 94px Barlow,sans-serif";
+        ctx.fillText(site.id + code(k) + "   /   0" + (j + 1), w / 2, 310);
+        ctx.lineWidth = 12;
+        ctx.strokeStyle = "#bcb7a4";
+        for (const row of [120, 173]) {
+          ctx.beginPath();
+          ctx.moveTo(w / 2 - 108, row + 40);
+          ctx.lineTo(w / 2, row);
+          ctx.lineTo(w / 2 + 108, row + 40);
+          ctx.stroke();
+        }
+        for (const side of [45, w - 45]) {
+          ctx.fillStyle = "#be924c";
+          for (let y = h - 168; y < h - 35; y += 39)
+            ctx.fillRect(side - 40, y, 80, 18);
+          for (let y = 400; y < h - 250; y += 106)
+            ctx.fillRect(side - 4, y, 8, 33);
+        }
+        ctx.globalCompositeOperation = "destination-out";
+        for (let i = 0; i < 9200; i++)
+          ctx.fillRect(
+            w * random(),
+            random() * (i < 6000 ? 340 : h),
+            1 + random() * 6,
+            1 + random() * 3,
+          );
+        ctx.globalCompositeOperation = "source-over";
+        ctx.strokeStyle = "rgba(14,21,24,.22)";
+        for (let i = 0; i < 48; i++) {
+          const y = random() * h,
+            u = w * (0.27 + 0.46 * (i % 2)) + random() * 37;
+          ctx.lineWidth = 1 + random() * 5;
+          ctx.beginPath();
+          ctx.moveTo(u, y);
+          ctx.lineTo(u + random() * 9, y + random() * 370);
+          ctx.stroke();
+        }
+      },
+      768,
+    );
+    mark.rotation.order = "YXZ";
+    mark.rotation.set(-pi / 2, pi / 2, 0);
+    mark.material.transparent = true;
+    mark.material.depthWrite = false;
+    mark.material.opacity = 0.51;
+  }
+}
 function trimPassage() {
-  conduit(-34, 0, 34, false, 2, [0, 11.5, 22.5, 34]);
+  conduit(-34, 0, 34, false, 3, [0, 11.5, 22.5, 34]);
   for (const s of [-1, 1]) {
-    box(-17, 0.007, s * 1.425, 33.94, 0.017, 0.287, 0x10191e);
+    box(-17, 0.007, s * 2.425, 33.94, 0.017, 0.287, 0x10191e);
     for (const d of [-1, 1])
-      box(-17, 0.02, s * 1.425 + d * 0.141, 33.94, 0.028, 0.019, edge);
+      box(-17, 0.02, s * 2.425 + d * 0.141, 33.94, 0.028, 0.019, edge);
     for (let i = 0; i < 423; i++)
-      box(-0.12 - i * 0.08, 0.014, s * 1.425, 0.033, 0.019, 0.26, iron);
+      box(-0.12 - i * 0.08, 0.014, s * 2.425, 0.033, 0.019, 0.26, iron);
     for (const mid of [-2.65, -9.34, -13.72, -20.3, -24.65, -31.41]) {
       for (const h of [0.18, 0.31, 2.82, 2.96]) {
-        box(mid, h, s * 1.833, 3.17, 0.095, 0.096, h < 1 ? dark : iron);
+        box(mid, h, s * 2.833, 3.17, 0.095, 0.096, h < 1 ? dark : iron);
       }
       for (const d of [-1, 1]) {
         const x = mid + 1.39 * d;
-        box(x, 1.46, s * 1.84, 0.094, 2.86, 0.094, dark);
-        box(x, 1.46, s * 1.782, 0.043, 2.86, 0.045, iron);
+        box(x, 1.46, s * 2.84, 0.094, 2.86, 0.094, dark);
+        box(x, 1.46, s * 2.782, 0.043, 2.86, 0.045, iron);
         for (const y of [0.4, 1.34, 2.33])
-          bar([x, y, s * 1.77], [x, y, s * 1.74], 0.022, edge);
+          bar([x, y, s * 2.77], [x, y, s * 2.74], 0.022, edge);
       }
     }
     for (let j = 0; j < 11; j++) {
@@ -334,17 +400,20 @@ function trimPassage() {
 }
 function deck(s, k) {
   const { rooms, cuts, items } = getPlan(s, k);
-  box(-17, -0.216, 0, 34, 0.3, 32, dark);
-  box(-17, 4.626, 0, 34, 0.275, 32, dark);
+  box(-17, -0.216, 0, 34, 0.3, 34, dark);
+  box(-17, 4.626, 0, 34, 0.275, 34, dark);
   for (let x = -33; x < 0; x += 2)
-    for (let z = -15; z < 16; z += 2)
+    for (let z = -16; z < 17; z += 2)
       box(x, -0.054, z, 1.98, 0.104, 1.984, iron);
   for (let x of [-33.75, -0.25])
-    for (let s of [-1, 1]) box(x, 2.3, s * 2, 0.51, 4.6, 0.25, iron);
+    for (let s of [-1, 1]) box(x, 2.3, s * 3, 0.51, 4.6, 0.25, iron);
   for (let x of [-34, 0])
-    for (let a of [-1, 1]) box(x, 2.31, a * 9, 0.243, 4.73, 14, iron);
+    for (let a of [-1, 1]) box(x, 2.31, a * 10, 0.243, 4.73, 14, iron);
+  for (const x of [-34, 0])
+    for (const a of [-1, 1]) box(x, 2.3, a * 2.82, 0.24, 4.6, 0.52, iron);
   sanitation();
   trimPassage();
+  laneMarks(s, k);
   gate(
     -34,
     0,
@@ -352,15 +421,15 @@ function deck(s, k) {
     true,
     "WASHROOM",
     "RETURN",
-    2.08,
+    3.08,
     s.id + code(k),
     boundaries(s, k).at(-1),
   );
   for (let a of [-1, 1]) {
-    box(-17, 0.016, a * 1.12, 33.95, 0.025, 0.074, paint);
+    box(-17, 0.016, a * 1.84, 33.95, 0.025, 0.074, paint);
   }
   for (let j = 0; j < 11; j++) {
-    box(-1.51 - j * 3, 3.98, 0, 0.38, 0.34, 4, iron);
+    box(-1.51 - j * 3, 3.98, 0, 0.38, 0.34, 6, iron);
     box(-1.51 - j * 3, 3.745, 0, 0.19, 0.09, 1.62, white);
   }
   const links = boundaries(s, k);
@@ -372,27 +441,39 @@ function deck(s, k) {
       true,
       g.label,
       "RETURN",
-      2,
+      3,
       s.id + code(k),
       links.find((e) => e.id === g.zone + "-END"),
-      1.3,
+      1.45,
     );
-  rooms.forEach((r, i) =>
-    roomShell(
-      r,
-      i,
-      links.find((e) => e.to === r.zone),
-    ),
-  );
-  if (rooms[5].annex) buildWing(s, k, gate, links);
-  items.forEach((it, i) => {
-    if (it.type === "personal") belongings(it);
-    else if (it.type === "partition") divide(it);
-    else {
+  // Keep all furniture, fixtures and moving leaves in their room's local frame.
+  flush();
+  for (const side of [-1, 1]) {
+    const start = scene.children.length,
+      first = leaves.length;
+    rooms.forEach((r, i) => {
+      if (r.s === side)
+        roomShell(
+          r,
+          i,
+          links.find((e) => e.to === r.zone),
+        );
+    });
+    if (side === 1 && rooms[5].annex) buildWing(s, k, gate, links);
+    items.forEach((it, i) => {
       const r = rooms.find((r) => r.zone === it.zone);
-      furnish(it, i, r?.kind, r?.label);
-    }
-  });
+      if ((r?.s ?? Math.sign(it.z)) !== side) return;
+      if (it.type === "personal") belongings(it);
+      else if (it.type === "partition") divide(it);
+      else furnish(it, i, r?.kind, r?.label);
+    });
+    flush();
+    const bank = new T.Group();
+    bank.position.z = side;
+    bank.add(...scene.children.slice(start));
+    scene.add(bank);
+    for (const g of leaves.slice(first)) g.bank = side;
+  }
 }
 let main, active;
 export function initialize() {
@@ -404,12 +485,12 @@ export function initialize() {
 function animate(group, u, v, h, p) {
   for (const g of group.userData.gates) {
     const dx = u - g.x,
-      dz = v - g.z;
+      dz = v - (g.bank || 0) - g.z;
     const delta = Math.hypot(
       g.turn ? dx : dz,
       Math.max(0, Math.abs(g.turn ? dz : dx) - g.leaf.scale.x * 1.14),
     );
-    if (g.reader) g.reader.mode = doorMode(g.reader.room, p, u, v);
+    if (g.reader) g.reader.mode = doorMode(g.reader.room, p, u, v - g.bank);
     const request =
       g.a *
       g.leaf.scale.x *
@@ -498,7 +579,7 @@ export function preview(p, hash) {
   if (wings[hash]) {
     const [i, k, u, v, tilt] = wings[hash],
       site = sites[i],
-      [x, z] = world(site, u - 28, v + 16);
+      [x, z] = world(site, u - 28, v + 17);
     Object.assign(p, { x, z, site, y: k * rise, tilt });
     return hash === "#suite"
       ? -pi / 2
@@ -527,7 +608,7 @@ export function preview(p, hash) {
     const [x, z, yaw, pitch, site = sites[0], k = 1] = poses[hash];
     Object.assign(p, {
       x: x + site.x,
-      z: z + site.z,
+      z: z + site.z + (x > -34 && Math.abs(z) > 2 ? Math.sign(z) : 0),
       site,
       y: rise * k,
       tilt: pitch,
@@ -540,7 +621,7 @@ export function preview(p, hash) {
     k = +match[2];
   if (!levels.includes(k) || !k) return;
   const r = getPlan(site, k).rooms[+match[3] - 1];
-  const [x, z] = world(site, r.x + 0.53, 3.14 * r.s);
+  const [x, z] = world(site, r.x + 0.53, 4.14 * r.s);
   Object.assign(p, { x, z, y: k * rise, site });
   return (site.turn ? pi / 2 : 0) + (r.s < 0 ? 0.19 : pi - 0.19);
 }

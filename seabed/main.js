@@ -1,3 +1,4 @@
+import { illuminate } from "./illumination.js";
 import { hasDisplay, beginDisplayFrame } from "./kit.js";
 import { unlock, toggle, soundFrame } from "./sound.js";
 import { yardBuild, yardView } from "./yard.js";
@@ -62,9 +63,9 @@ const views = {
   "#acoustic": [-65, 2.36, pi, -0.14],
   "#sill": [-51.13, 0, -pi / 2, -0.93],
   "#isolate": [0, -36.2, pi, -0.085],
-  "#joint":[.74,-34.28,Math.PI+.48,-.39],
-  "#pocket":[-50.7,.16,-2.59,-.48],
-  "#crack":[-52.78,0,-pi/2,-.2],
+  "#joint": [0.74, -34.28, Math.PI + 0.48, -0.39],
+  "#pocket": [-50.7, 0.16, -2.59, -0.48],
+  "#crack": [-52.78, 0, -pi / 2, -0.2],
   "#don": [66.4, 0.49, 0.15, -0.12],
   "#oblique": [67.51, 0.09, 0.74, -0.22],
   "#profile": [89.53, 19.48, 1.66, -0.24],
@@ -150,6 +151,7 @@ function draw() {
   const wet = submerge(p, performance.now() * 0.001);
   fade(camera);
   deckView(p, overview);
+  if (!overview && !wet) illuminate(scene, camera);
   if (!overview && !wet) inside.render(scene, camera);
   else renderer.render(scene, camera);
 }

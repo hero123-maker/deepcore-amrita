@@ -1,3 +1,4 @@
+import { reflectedTubes } from "./illumination.js";
 import { crew } from "./layout.mjs";
 // Stationary top-entry pressure suit. Local +Z is the chest, metres.
 import * as T from "three";
@@ -13,6 +14,7 @@ scene.add(rig);
 function finish(color, metalness = 0.42, roughness = 0.36) {
   const m = new T.MeshStandardMaterial({ color, metalness, roughness });
   m.onBeforeCompile = (shader) => {
+    reflectedTubes(shader);
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <color_fragment>",
       `
@@ -521,11 +523,12 @@ ring(X, 1.018, 0, 0.307, 0.019, brass, 0.87);
 ball(X, 1.23, -0.032, 0.307, 0.271, 0.266, shell);
 const glass = finish(0x10212b, 0.48, 0.14);
 glass.onBeforeCompile = (shader) => {
+  reflectedTubes(shader);
   shader.fragmentShader = shader.fragmentShader.replace(
     "#include <opaque_fragment>",
     `
 vec3 R=reflect(-normalize(vViewPosition),normal);
-outgoingLight+=vec3(.54,.77,.82)*(pow(1.-abs(dot(normal,normalize(vViewPosition))),3.)+.86*smoothstep(.96,.99,1.-abs(R.y-.64))*smoothstep(.1,.4,R.z));
+outgoingLight+=vec3(.54,.77,.82)*(pow(1.-abs(dot(normal,normalize(vViewPosition))),3.)+.14*max(0.,R.y));
 #include <opaque_fragment>`,
   );
 };

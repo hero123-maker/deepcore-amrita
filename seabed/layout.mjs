@@ -188,3 +188,12 @@ export const personalL1 = fittings
       d: 0.54,
     };
   });
+
+// Keep the carrier opening within the width of its moving platform.
+export function portalScale(x, z) {
+  return z === 0 && x === 64
+    ? 1
+    : z === -53 || z === -24 || z === -20 || (x === 93 && z === -10)
+      ? 1.32
+      : 1.22;
+}
