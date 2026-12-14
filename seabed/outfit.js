@@ -35,10 +35,10 @@ export function fascia(x, y, z, w, s, title, index) {
     const ink = index % 2 ? "#f7b75c" : "#76dfd1";
     g.fillStyle = ink;
     g.fillRect(26, 32, 10, 55);
-    g.font = "bold 46px monospace";
+    g.font = "46px Barlow, sans-serif";
     g.fillText(title, 62, 78);
     g.fillStyle = "#8ca9a6";
-    g.font = "26px monospace";
+    g.font = "26px Barlow, sans-serif";
     g.fillText(
       "AMRITA    /    " + String(index + 10).padStart(3, "0"),
       707,
@@ -71,7 +71,7 @@ export function fascia(x, y, z, w, s, title, index) {
           );
       g.stroke();
       g.fillStyle = ink;
-      g.font = "bold 39px monospace";
+      g.font = "39px Barlow, sans-serif";
       g.fillText(
         ["IN", "OUT", "BUS", "REF"][j] + "  " + (12 + index * 3 + j * 7) + ".0",
         670,

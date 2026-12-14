@@ -1,3 +1,4 @@
+import { interior } from "./finish.js";
 import { existing } from "./services.js";
 import { belongings } from "./belongings.js";
 import { transferGear, personalL1 } from "./layout.mjs";
@@ -21,6 +22,7 @@ const renderer = new T.WebGLRenderer({
   antialias: true,
   preserveDrawingBuffer: true,
 });
+const inside = interior(renderer);
 document.body.append(renderer.domElement);
 scene.background = new T.Color(0x0c232c);
 scene.fog = new T.FogExp2(0x0c232c, overview ? 0.002 : 0.017);
@@ -90,10 +92,11 @@ function draw() {
   }
   doors(p);
   moveCage();
-  submerge(p, performance.now() * 0.001);
+  const wet = submerge(p, performance.now() * 0.001);
   fade(camera);
   deckView(p, overview);
-  renderer.render(scene, camera);
+  if (!overview && !wet) inside.render(scene, camera);
+  else renderer.render(scene, camera);
 }
 onresize = () => {
   renderer.setSize(innerWidth, innerHeight);

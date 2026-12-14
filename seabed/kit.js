@@ -17,7 +17,7 @@ const cube = new T.BoxGeometry(),
   pipe = new T.CylinderGeometry(1, 1, 1, 12),
   stone = new T.DodecahedronGeometry(1, 0);
 export const polar = (r, y, a) => [r * Math.cos(a), y, r * Math.sin(a)];
-function add(geo, p, size, c, rot) {
+export function add(geo, p, size, c, rot) {
   const k =
     geo.id +
     "/" +
@@ -177,6 +177,40 @@ export function stencil(x, y, z, label, width, angle = 0, badge) {
   const spec = label.replace(/\s+/g, " ");
   const h = w * 0.232;
   const plate = panel(x, y, z, w, h, angle, (g, W, H) => {
+    if (width < 10 && !label.startsWith("C —") && !/^C 07/.test(label)) {
+      const metal = g.createLinearGradient(0, 0, 0, H);
+      metal.addColorStop(0, "#374348");
+      metal.addColorStop(0.08, "#202c31");
+      metal.addColorStop(1, "#0b1318");
+      g.fillStyle = metal;
+      g.fillRect(0, 0, W, H);
+      g.fillStyle = "#758482";
+      g.fillRect(0, 0, W, 4);
+      g.fillStyle =
+        { A: "#76beba", B: "#e5a759", D: "#91b2cb" }[id[0]] || accent;
+      g.fillRect(44, 37, 9, H - 74);
+      g.textAlign = "center";
+      g.font = "107px Barlow,sans-serif";
+      g.fillText(id, 155, 157, 163);
+      g.fillStyle = "#687476";
+      g.fillRect(261, 39, 3, H - 78);
+      g.fillStyle = "#eff0e4";
+      g.textAlign = "left";
+      const text = spec.toUpperCase().trim();
+      g.font = "118px Barlow,sans-serif";
+      g.letterSpacing = "3px";
+      g.fillText(text, 304, 160, 666);
+      for (const u of [18, W - 18])
+        for (const v of [19, H - 19]) {
+          g.fillStyle = "#090e11";
+          g.beginPath();
+          g.arc(u, v, 9, 0, tau);
+          g.fill();
+          g.fillStyle = "#687576";
+          g.fillRect(u - 5, v - 2, 10, 3);
+        }
+      return;
+    }
     const grad = g.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, "#536268");
     grad.addColorStop(0.07, "#2c383c");
@@ -233,4 +267,76 @@ export function beam(x, y, z, length, radius, amber = false) {
   let m = new T.Mesh(cone, shader);
   m.position.set(x, y - length / 2, z);
   scene.add(m);
+}
+
+// Baked relief for the sliding leaves, shared across gates.
+let skin;
+export function leafSkin() {
+  if (skin) return skin;
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 1024;
+  const g = canvas.getContext("2d");
+  const gradient = g.createLinearGradient(0, 0, 512, 100);
+  for (const [t, c] of [
+    [0, "#485158"],
+    [0.08, "#939c9e"],
+    [0.5, "#b2bdc0"],
+    [0.91, "#868e92"],
+    [1, "#353b43"],
+  ])
+    gradient.addColorStop(t, c);
+  g.fillStyle = gradient;
+  g.fillRect(0, 0, 512, 1024);
+  for (const [y, h] of [
+    [36, 172],
+    [385, 261],
+    [690, 294],
+  ]) {
+    g.beginPath();
+    g.moveTo(54, y + 37);
+    g.lineTo(91, y);
+    g.lineTo(421, y);
+    g.lineTo(458, y + 37);
+    g.lineTo(458, y + h - 37);
+    g.lineTo(421, y + h);
+    g.lineTo(91, y + h);
+    g.lineTo(54, y + h - 37);
+    g.closePath();
+    g.lineWidth = 16;
+    g.strokeStyle = "#525a60";
+    g.stroke();
+    g.lineWidth = 5;
+    g.strokeStyle = "#232d33";
+    g.stroke();
+    g.fillStyle = "#24282948";
+    g.fill();
+    for (const x of [32, 480])
+      for (const v of [y + 27, y + h - 27]) {
+        g.fillStyle = "#22282e";
+        g.beginPath();
+        g.arc(x, v, 13, 0, tau);
+        g.fill();
+        g.fillStyle = "#bac3c2";
+        g.fillRect(x - 6, v - 5, 12, 10);
+      }
+  }
+  for (let i = 0; i < 11; i++) {
+    g.fillStyle = "#283039";
+    g.fillRect(119, 744 + i * 17, 274, 9);
+    g.fillStyle = "#d5d6d0";
+    g.fillRect(119, 753 + i * 17, 274, 2);
+  }
+  for (let i = 0; i < 3200; i++) {
+    g.fillStyle = i % 3 ? "#131d220f" : "#fff8e611";
+    g.fillRect(
+      256 + 255 * Math.sin(i * 38.71),
+      512 + 511 * Math.sin(i * 78.135),
+      1,
+      4 + (i % 68),
+    );
+  }
+  skin = new T.CanvasTexture(canvas);
+  skin.anisotropy = 4;
+  return skin;
 }

@@ -65,7 +65,7 @@ export function alloy(overview) {
       survey: { value: +overview },
     },
     vertexShader: `
- varying vec3 P,N,C,margin;
+ varying vec3 P,N,C,coord,dim;
  void main(){
  mat4 m=modelMatrix;
  #ifdef USE_INSTANCING
@@ -74,7 +74,7 @@ export function alloy(overview) {
  #else
  C=vec3(.23,.245,.24);
  #endif
- margin=(vec3(.5)-abs(position))*vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz));
+ coord=position;dim=vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz));
  P=(m*vec4(position,1.)).xyz;
  N=normalize(mat3(m)*(normal/vec3(dot(m[0].xyz,m[0].xyz),dot(m[1].xyz,m[1].xyz),dot(m[2].xyz,m[2].xyz))));
  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
@@ -82,7 +82,7 @@ export function alloy(overview) {
     fragmentShader: `
  uniform sampler2D grain;
  uniform float survey,wet,inDeck;
- varying vec3 P,N,C,margin;
+ varying vec3 P,N,C,coord,dim;
  float sq(vec2 v){return dot(v,v);}
  void main(){
  vec3 n=normalize(N),v=cameraPosition-P;
@@ -137,37 +137,58 @@ export function alloy(overview) {
  vec3 color=base*light+vec3(.46,.72,.82)*gloss*(1.-rock);
  float dry=(1.-wet)*(1.-survey);
  color*=1.-.36*dry;
- if(P.x>63. && P.x<97. && abs(P.z)<23. && P.y<4.9 && dry>.5){
- float overhead=max(0.,1.-length(vec3(P.x-87.45,P.y-2.63,P.z-19.65))/3.);
- float bench=max(0.,1.-length(vec3(mod(P.x,4.)-2.,P.y-1.96,abs(P.z)-8.4))/3.3);
- float spot=max(0.,1.-length(vec3(P.x-76.,P.y-2.61,P.z))/3.4);
- color*=.36+.68*overhead+.44*spot+.7*bench;
- color+=base*(vec3(.93,.58,.31)*bench*bench*1.7+vec3(.64,.85,.91)*overhead*overhead*1.8);
- }
- if(dry>.5 && P.y<5. && (P.x>59. || P.x< -39. || P.z< -32.)){
- vec3 e=abs(margin);
+ if(dry>.5){
+ // True distance from a box edge, interpolating signed local coordinates first.
+ vec3 e=abs(dim*(.5-abs(coord)));
  float lip=max(min(e.x,e.y),min(e.z,max(e.x,e.y)));
- float wear=(1.-smoothstep(.001,.016,lip))*smoothstep(.26,.7,m.r);
- vec3 smear=texture2D(grain,uv*vec2(1.7,.14)).rgb;
- float grime=smoothstep(.42,.9,smear.r*.53+g.r*.47)*(1.-.75*an.y);
- float oil=smoothstep(.44,.69,g.r*.55+m.r*.45)*an.y;
- color*=vec3(.94,.903,.859)*(1.-.33*grime-.3*oil);
- color+=wear*vec3(.18,.17,.15)*(.31+color);
- vec3 local=vec3(mod(P.x+2.,4.)-2.,P.y-2.6,mod(P.z+2.,4.)-2.);
- float work=max(0.,1.-length(local)/3.5);
- vec3 steel=vec3(.57,.81,.87);
- if(P.x>67. && P.x<76. && P.z<3. && P.z> -7.)color+=base*work*.73*steel;
- if(P.z>3. && P.x>63.)color+=base*work*.53*steel;
- vec3 refl=reflect(-v,normalize(n+vec3(m.r-.5,0.,smear.r-.5)*.16));
- vec2 strip=mod(P.xz+refl.xz*(3.7-P.y)/max(refl.y,.12)+2.,4.)-2.;
- float shine=exp(-dot(strip*vec2(.9,3.),strip*vec2(.9,3.)))*smoothstep(.05,.45,refl.y);
- color+=steel*(.026+.14*oil+.1*wear)*shine*(.56+m.r);
- color*=1.-.36*exp(-abs(P.y)*3.)*(1.-an.y);
+ float edge=(1.-smoothstep(.0005,.009,lip))*step(max(max(abs(coord.x),abs(coord.y)),abs(coord.z)),.501);
+ float height=mod(P.y+.12,4.8)-.12;
+ vec2 grid=mod(P.xz+2.,4.)-2.;
+ vec3 toLamp=vec3(-grid.x,3.58-height,-grid.y);
+ vec3 Ld=normalize(toLamp);
+ float pool=exp(-.56*dot(grid,grid));
+ vec3 steel=vec3(.68,.84,.94);
+ float yellow=step(.55,sin(dot(floor((P.xz+2.)/4.),vec2(32.7,6.1))));
+ vec3 bulb=mix(steel,vec3(1.,.72,.45),yellow);
+ vec3 scratch=texture2D(grain,uv*vec2(.21,5.)).rgb;
+ vec3 alloyColor=pow(max(C,vec3(.001)),vec3(1.31));
+ alloyColor=mix(alloyColor,vec3(.21,.105,.049),rust*.36);
+ alloyColor*=.68+.32*m.r+.21*g.r+.11*scratch.r;
+ float falloff=1.-smoothstep(3.55,4.52,height);
+ float facing=max(0.,dot(n,Ld));
+ vec3 lighting=vec3(.088,.129,.16)*(.85+.34*n.y)+bulb*(.082+pool*1.32)*(.23+.84*facing)*falloff;
+ lighting+=steel*.166*torch*torch*(.24+max(0.,dot(n,v)));
+ vec3 R=reflect(-v,normalize(n+vec3(m.r-.5,0.,scratch.r-.5)*.089));
+ vec2 footprint=mod(P.xz+R.xz*(3.58-height)/max(.09,R.y)+2.,4.)-2.;
+ float spec=exp(-sq(footprint*vec2(1.34,4.2)))*smoothstep(.06,.55,R.y);
+ float rough=smoothstep(.18,.88,m.r*.64+g.r*.36);
+ float fres=pow(1.-abs(dot(v,n)),3.);
+ color=alloyColor*lighting;
+ color+=steel*(.028+rough*.19)*spec*(.35+fres);
+ color+=bulb*pow(max(0.,dot(R,Ld)),28.)*.074*rough;
+ color+=edge*(.022+.11*m.r)*(.17+facing+.4*pool)*steel;
+ color*=1.-.61*exp(-abs(height)*5.)*(1.-an.y);
+ // Rolled floor plates with recessed corner fasteners and worn non-slip ribs.
+ if(an.y>.98 && abs(height)<.049 && C.r<1.){
+   vec2 p=abs(mod(P.xz,2.)-1.);
+   float border=max(p.x,p.y);
+   float aa=max(.001,min(.035,fwidth(border)));
+   float bolt=length(p-.91);
+   float flange=smoothstep(.962-aa,.962+aa,border);
+   color*=1.-.52*flange;
+   color+=vec3(.047)*exp(-abs(border-.956)*370.)*(1.-smoothstep(.01,.038,aa));
+   color*=1.-.87*(1.-smoothstep(.022-aa,.022+aa,bolt));
+   color+=steel*.095*(1.-smoothstep(.013-aa,.013+aa,bolt));
+   vec2 tread=fract(mat2(.8,.6,-.6,.8)*P.xz*vec2(14.,31.))-.5;
+   color*=1.-.22*(1.-smoothstep(.21,.37,length(tread)))*(1.-smoothstep(.004,.019,aa));
+   color*=.68+.45*g.r;
  }
- if(inDeck>.5){float dy=mod(P.y+.1,4.8)-.1;vec2 f=mod(P.xz+1.5,3.)-1.5;float hotspot=1.-smoothstep(.1,4.9,length(vec3(f,3.65-dy)));color=base*(vec3(.28,.4,.47)+vec3(.76,.88,.87)*hotspot*hotspot+torch*.31)*(.84+.26*n.y)+gloss*.18;}
+ color*=.58+.41*m.r+.32*g.r;
+ color=pow(max(color,vec3(0.)),vec3(1.38))*1.13;
+ }
  color=color/(.85+color*.83);
  color*=mix(.93,1.25,survey);
- if(C.r>1.)color=C-vec3(2.);
+ if(C.r>1.)color=dry>.5?clamp((C-2.)*.68,.035,.89):C-vec3(2.);
  vec3 water=mix(vec3(.013,.042,.058),vec3(.08,.245,.268),clamp(.46-v.y*.79,0.,1.));
  water*=1.-smoothstep(1.,43.,-P.y)*.88;
  float d=mix(dist,max(0.,dist-175.)*.106,survey);
@@ -175,7 +196,7 @@ export function alloy(overview) {
  vec3 attenuation=mix(vec3(.004),vec3(.027,.016,.014),wet);
  vec3 trans=exp(-mix(attenuation,vec3(.027,.016,.014),survey)*d);
  color=color*trans+water*(1.-trans);
- color+=vec3(.017,.055,.06)*pow(max(0.,1.-abs(dot(n,v))),4.)*trans;
+ color+=(1.-.82*dry)*vec3(.017,.055,.06)*pow(max(0.,1.-abs(dot(n,v))),4.)*trans;
  gl_FragColor=vec4(color,1.);
  }`,
   });

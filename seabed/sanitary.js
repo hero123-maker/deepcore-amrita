@@ -2,6 +2,7 @@ import { Reflector } from "three/addons/objects/Reflector.js";
 import * as T from "three";
 import {
   scene,
+  add,
   box,
   bar,
   iron,
@@ -20,6 +21,26 @@ const china = 0xdbd7c7,
   ink = 0x12191b,
   chrome = 0x9aadb0;
 const upright = (x, y, z, h, r, m) => bar([x, y, z], [x, y + h, z], r, m);
+const bowl = new T.LatheGeometry(
+  [
+    [0.132, 0],
+    [0.169, 0.002],
+    [0.233, 0.025],
+    [0.277, 0.074],
+    [0.292, 0.113],
+    [0.293, 0.124],
+    [0.289, 0.131],
+    [0.279, 0.133],
+    [0.273, 0.13],
+    [0.268, 0.118],
+    [0.258, 0.089],
+    [0.235, 0.066],
+    [0.181, 0.039],
+    [0.085, 0.023],
+    [0.028, 0.022],
+  ].map(([r, y]) => new T.Vector2(r, y)),
+  48,
+);
 export function sanitation() {
   box(-39.25, -0.156, 0, 10.5, 0.28, 12.8, dark);
   for (let i = 0; i < 15; i++)
@@ -137,8 +158,13 @@ export function sanitation() {
   box(-44.009, 0.817, 0, 0.769, 0.103, 4.97, edge);
   for (let i = 0; i < 6; i++) {
     const z = -2.05 + 0.82 * i;
-    upright(-43.94, 0.872, z, 0.119, 0.309, china);
-    upright(-43.94, 0.993, z, 0.009, 0.255, slate);
+    add(bowl, [-43.94, 0.868, z], [0.849, 1, 1.053], china, 0);
+    upright(-43.94, 0.871, z, 0.021, 0.034, dark);
+    upright(-43.94, 0.892, z, 0.004, 0.018, chrome);
+    for (const h of [0.234, 0.673, 0.776])
+      upright(-43.941, h, z, 0.026, 0.069, iron);
+    upright(-44.227, 0.869, z, 0.038, 0.057, iron);
+    bar([-44.22, 1.204, z], [-44.15, 1.204, z], 0.014, chrome);
     upright(-44.227, 0.882, z, 0.301, 0.035, chrome);
     bar([-44.23, 1.179, z], [-43.95, 1.179, z], 0.031, chrome);
     upright(-43.954, 1.105, z, 0.083, 0.037, chrome);

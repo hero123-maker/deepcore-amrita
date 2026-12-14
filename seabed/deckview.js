@@ -19,6 +19,7 @@ import {
   bar,
   pi,
   stencil,
+  leafSkin,
   iron,
   edge,
   paint,
@@ -53,6 +54,22 @@ function gate(x, z, y, turn, title, back, span = 2, badge, boundary) {
     B((a * (span + 1.18)) / 2, 1.23, 0, span - 1.18, 2.46, 0.35, iron);
     B(a * 1.237, 1.203, 0, 0.092, 2.406, 0.39, paint);
     B(a * 1.38, 2.06, 0, 0.136, 0.493, 0.4, led);
+    for (const side of [-1, 1]) {
+      B(a * 1.175, 1.2, side * 0.192, 0.042, 2.4, 0.078, 0x0b1013);
+      B(a * 1.268, 1.208, side * 0.215, 0.154, 2.41, 0.084, dark);
+      B(a * 1.298, 1.208, side * 0.26, 0.031, 2.41, 0.028, edge);
+      for (const h of [0.21, 0.48, 1.71, 2.26]) {
+        B(a * 1.25, h, side * 0.259, 0.125, 0.101, 0.038, iron);
+        bar(
+          P(a * 1.25, h, side * 0.271),
+          P(a * 1.25, h, side * 0.297),
+          0.024,
+          edge,
+        );
+      }
+    }
+    B(0, 2.438, a * 0.223, 2.6, 0.091, 0.135, iron);
+    B(0, 2.485, a * 0.267, 1.71, 0.025, 0.054, edge);
     stencil(
       ...P(0, 2.764, 0.19 * a),
       a === 1 ? title : back,
@@ -72,6 +89,7 @@ function gate(x, z, y, turn, title, back, span = 2, badge, boundary) {
           [0.116, 0.14, 0.16, 0.19, 0.19][j],
         ),
         new T.MeshStandardMaterial({
+          map: j === 1 ? leafSkin() : null,
           color: [0x18252c, 0x36474b, 0x0b1417, 0xc58336, 0x718289][j],
         }),
       );
@@ -197,6 +215,42 @@ function roomShell(r, i, boundary) {
       box(x + a * 3.51, 3.608, z, 1.354, 0.06, 0.171, j % 2 ? white : amber);
   }
 }
+// Recessed service raceway and floor drainage alongside the clear walking lane.
+function trimPassage() {
+  for (const s of [-1, 1]) {
+    box(-17, 0.007, s * 1.425, 33.94, 0.017, 0.287, 0x10191e);
+    for (const d of [-1, 1])
+      box(-17, 0.02, s * 1.425 + d * 0.141, 33.94, 0.028, 0.019, edge);
+    for (let i = 0; i < 423; i++)
+      box(-0.12 - i * 0.08, 0.014, s * 1.425, 0.033, 0.019, 0.26, iron);
+    for (const mid of [-2.65, -9.34, -13.72, -20.3, -24.65, -31.41]) {
+      for (const h of [0.18, 0.31, 2.82, 2.96]) {
+        box(mid, h, s * 1.833, 3.17, 0.095, 0.096, h < 1 ? dark : iron);
+      }
+      for (const d of [-1, 1]) {
+        const x = mid + 1.39 * d;
+        box(x, 1.46, s * 1.84, 0.094, 2.86, 0.094, dark);
+        box(x, 1.46, s * 1.782, 0.043, 2.86, 0.045, iron);
+        for (const y of [0.4, 1.34, 2.33])
+          bar([x, y, s * 1.77], [x, y, s * 1.74], 0.022, edge);
+      }
+    }
+    for (let j = 0; j < 11; j++) {
+      const x = -1.51 - j * 3;
+      for (let i = 0; i < 3; i++) {
+        const z = s * (0.55 + i * 0.102);
+        for (let k = 0; k < 10; k++) {
+          const p = (t) => [
+            x - 0.21 - t * 2.58,
+            3.81 - (0.22 + i * 0.061) * Math.sin(t * pi),
+            z,
+          ];
+          bar(p(k / 10), p((k + 1) / 10), 0.03, i === 1 ? iron : 0x11171a);
+        }
+      }
+    }
+  }
+}
 function deck(s, k) {
   const { rooms, cuts, items } = getPlan(s, k);
   box(-17, -0.216, 0, 34, 0.3, 32, dark);
@@ -209,6 +263,7 @@ function deck(s, k) {
   for (let x of [-34, 0])
     for (let a of [-1, 1]) box(x, 2.31, a * 9, 0.243, 4.73, 14, iron);
   sanitation();
+  trimPassage();
   gate(
     -34,
     0,
@@ -291,7 +346,8 @@ function release() {
     if (o.geometry && !o.isInstancedMesh) o.geometry.dispose();
     if (o.isInstancedMesh) o.dispose();
     else if (o.material) {
-      o.material.map?.dispose();
+      if (o.material.map && o.material.map !== leafSkin())
+        o.material.map.dispose();
       o.material.dispose();
     }
   });

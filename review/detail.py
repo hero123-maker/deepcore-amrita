@@ -1,6 +1,6 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import base64,sys,shutil
+import os,base64,sys,shutil
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox','--enable-unsafe-swiftshader'])
  w=int(sys.argv[1])
@@ -12,7 +12,8 @@ with sync_playwright() as p:
  for name in sys.argv[2:]:
   t.goto('about:blank')
   t.goto('http://localhost:4180/#'+name)
+  t.wait_for_selector("canvas")
   data=t.evaluate("document.querySelector('canvas').toDataURL('image/jpeg',.96)")
-  Path('review/detail/'+name+'.jpg').write_bytes(base64.b64decode(data.split(',')[1]))
+  (Path(os.getenv('CAPTURES','review/detail'))/(name+'.jpg')).write_bytes(base64.b64decode(data.split(',')[1]))
   print(name,flush=True)
  b.close()

@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 html=Path("Habitat.html").read_text()
-html,n=re.subn(r'(\w+\.render\(\w+,(\w+)\))}onresize=',r'(window.eye=\2.position.toArray(),window.paint&&\1)}onresize=',html)
+html,n=re.subn(r'(!\w+&&!\w+\?\w+\.render\(\w+,(\w+)\):\w+\.render\(\w+,\w+\))}onresize=',r'(window.eye=\2.position.toArray(),window.paint&&(\1))}onresize=',html)
 assert n==1
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox','--enable-unsafe-swiftshader'])
@@ -15,6 +15,7 @@ with sync_playwright() as pw:
  page.route('**/*',lambda route:route.fulfill(content_type='text/html',body=html))
  page.add_init_script('window.requestAnimationFrame=f=>window.tick=f')
  page.goto('http://localhost:4180/#deltra')
+ page.wait_for_selector("canvas")
  page.evaluate('window.now=performance.now()+160;tick(now)')
  page.keyboard.down("Shift")
  def run(key,distance):

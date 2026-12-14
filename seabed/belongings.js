@@ -55,18 +55,23 @@ export function belongings({ x, z, a, s, zone, pair, seed }) {
       B(0, y + h, 0, 0.537, 0.04, 0.616, edge);
     B(0, y + 1.126, 0.312, 0.53, 0.136, 0.056, dark);
     label(-0.072, y + 1.13, 0.344, 0.332, 0.095, (g, w, h) => {
-      g.fillStyle = "#b2b5aa";
+      g.fillStyle = "#192329";
       g.fillRect(0, 0, w, h);
-      g.fillStyle = "#182629";
-      g.font = "bold 24px monospace";
-      g.fillText(zone + "." + id, 3, 27);
+      g.fillStyle = "#c59b54";
+      g.fillRect(0, 3, 3, h - 6);
+      g.fillStyle = "#a0a9a7";
+      g.font = "19px Barlow,sans-serif";
+      g.fillText(zone, 10, 25, 69);
+      g.fillStyle = "#eceee6";
+      g.font = "34px Barlow,sans-serif";
+      g.fillText(id, 87, 30);
     });
     B(0.184, y + 1.125, 0.344, 0.06, 0.021, 0.018, open ? amber : led);
     // Number repeated on the bed's end rail.
     B(-0.411 * s * a, y + 0.256, -0.324, 0.226, 0.106, 0.038, ink);
     label(-0.411 * s * a, y + 0.256, -0.302, 0.147, 0.074, (g) => {
       g.fillStyle = "#c6bfac";
-      g.font = "bold 60px monospace";
+      g.font = "60px Barlow, sans-serif";
       g.fillText(id, 23, 53);
     });
     if (!open) {

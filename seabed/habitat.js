@@ -11,6 +11,7 @@ import {
   scene,
   panel,
   stencil,
+  leafSkin,
   pi,
   tau,
   iron,
@@ -174,7 +175,16 @@ for (const [x, z, turn, title, back] of portals) {
     leaf.scale.set(0.606, 0.78, 1);
     moving(leaf, 0, 1.56, 0, 1.96, 3.12, 0.23, 0x293d44);
     for (let side of [-1, 1]) {
-      moving(leaf, 0, 1.45, 0.125 * side, 1.63, 2.49, 0.05, 0x3d5256);
+      moving(
+        leaf,
+        0,
+        1.45,
+        0.125 * side,
+        1.63,
+        2.49,
+        0.05,
+        0x536468,
+      ).material.map = leafSkin();
       moving(leaf, 0, 2.01, 0.164 * side, 1.44, 0.43, 0.04, 0x081519);
       moving(leaf, 0, 1.99, 0.19 * side, 1.16, 0.16, 0.03, 0x35616c);
       moving(leaf, -s * 0.86, 1.53, 0.158 * side, 0.065, 2.93, 0.05, 0xe6a354);
@@ -225,7 +235,7 @@ function instrument(x, y, z, w, a = 0, plot = false) {
     g.fillStyle = "#63c6c6";
     g.fillRect(0, 0, W, 68);
     g.fillStyle = "#0b2228";
-    g.font = "bold 35px monospace";
+    g.font = "35px Barlow, sans-serif";
     g.fillText(
       plot ? "AMRITA    /    BATHYMETRY" : "AMRITA    /    ACOUSTIC ARRAY",
       20,
