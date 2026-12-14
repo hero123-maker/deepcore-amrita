@@ -47,6 +47,7 @@ if (overview) {
   camera.lookAt(14, 0, 57);
 }
 const views = {
+  "#sign": [92, 1.15, -Math.PI / 2, 0.19],
   "#Dgate": [-61, -28, -pi / 2, -0.09],
   "#Bgate": [92, -44, -pi / 2, -0.09],
   "#Agate": [32, -52, 0, -0.09],
@@ -108,11 +109,14 @@ onresize();
 onclick = () => {
   if (!overview) renderer.domElement.requestPointerLock()?.catch(() => {});
 };
+import { lookInput } from "./look.mjs";
+const mouse = lookInput();
 let dirty = false;
 onmousemove = (e) => {
   if (!document.pointerLockElement && !e.buttons) return;
-  yaw -= e.movementX * 0.0024;
-  pitch = T.MathUtils.clamp(pitch - e.movementY * 0.0024, -1.54, 1.54);
+  const [dx, dy] = mouse.read(e.movementX, e.movementY, performance.now());
+  yaw -= dx;
+  pitch = T.MathUtils.clamp(pitch - dy, -1.54, 1.54);
   dirty = true;
 };
 onkeydown = (e) => {
@@ -123,8 +127,13 @@ onkeydown = (e) => {
   }
 };
 onkeyup = (e) => keys.delete(e.code);
-onblur = () => keys.clear();
-document.onpointerlockchange = () => keys.clear();
+onblur =
+  onfocus =
+  document.onpointerlockchange =
+    () => {
+      keys.clear();
+      mouse.reset(performance.now());
+    };
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.15, (now - last) / 1000);

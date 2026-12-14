@@ -51,7 +51,7 @@ function route(p, ...targets) {
     );
   }
 }
-test("Walk from the suit bay through Berta, both spokes, lab, dining and bunks", () => {
+test("Walk from the suit bay through Berta, both spokes, lab, decontamination and bunks", () => {
   const p = { x: 93, y: 0, z: 16 };
   route(p, [93, 0], [17.35, 0]);
   for (let i = 1; i <= 200; i++) {
@@ -258,7 +258,7 @@ test("Every new room has one unique boundary and one valid corridor segment", ()
         if (site.id === "D" && item.type === "meal") seats += 6;
       }
     }
-  assert.equal(seen.size, 183);
+  assert.equal(seen.size, 249);
   assert.equal(beds, 384);
   assert.equal(seats, 144);
 });
@@ -284,4 +284,45 @@ test("All washroom entrances, open stalls, closed doors and basins", () => {
       }
       to(-30, 0);
     }
+});
+import { lookInput } from "./look.mjs";
+import { cabins } from "./wing.mjs";
+test("Ignore pointer reentry and implausible reports, retain fine movements", () => {
+  const m = lookInput();
+  m.reset(100);
+  assert.deepEqual(m.read(181, -59, 132), [0, 0]);
+  assert.deepEqual(m.read(-960, 540, 300), [0, 0]);
+  assert.deepEqual(m.read(1, 2, 301), [0.0024, 0.0048]);
+  assert.ok(Math.hypot(...m.read(200, 200, 301)) < 0.205);
+});
+test("Walk to each of 48 cabins, four clubs, and round AEGIS via both service aisles", () => {
+  for (const [id, ks] of [
+    ["D", [1, 2, -1, -2]],
+    ["A", [-3]],
+  ]) {
+    const site = sites.find((s) => s.id === id);
+    for (const k of ks) {
+      const [x, z] = world(site, -28, 0),
+        p = { site, x, z, y: k * rise };
+      const go = (u, v) => route(p, world(site, u - 28, v + 16));
+      go(0, 1);
+      if (id === "D") {
+        for (const c of cabins) {
+          go(0, c.z);
+          go(6 * c.s, c.z);
+          go(0, c.z);
+        }
+        go(0, 46);
+        go(0, 0);
+      } else {
+        go(0, 10);
+        go(7, 10);
+        go(7, 33);
+        go(-7, 33);
+        go(-7, 10);
+        go(0, 10);
+      }
+      go(0, -16);
+    }
+  }
 });

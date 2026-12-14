@@ -1,3 +1,4 @@
+import { wingFloor, cabins } from "./wing.mjs";
 import { recipeBook, fitRoom, sanitaryFloor } from "./schedule.mjs";
 // Local +X leads from a pressure landing into the two-flight stair core.
 export const sites = [
@@ -18,11 +19,11 @@ const plans = {
   D: [
     "Water:pump Cold:store Reserve:store Laundry:wash Waste:pump Escape:aid",
     "Kitchen:cook Dining:meal Dining:meal Bakery:cook Dining:meal Pantry:store",
-    "Crew:bunk Crew:bunk Showers:shower Crew:bunk Crew:bunk Lockers:gear",
-    "Crew:bunk Crew:bunk Laundry:wash Crew:bunk Crew:bunk Showers:shower",
+    "Crew:bunk Crew:bunk Showers:shower Crew:bunk Crew:bunk Suites:rest",
+    "Crew:bunk Crew:bunk Laundry:wash Crew:bunk Crew:bunk Suites:rest",
     "",
-    "Crew:bunk Crew:bunk Lounge:rest Crew:bunk Crew:bunk Lockers:gear",
-    "Clinic:med Fitness:gym Cinema:rest Library:desk Recovery:med Games:rest",
+    "Crew:bunk Crew:bunk Lounge:rest Crew:bunk Crew:bunk Suites:rest",
+    "Clinic:med Fitness:gym Cinema:rest Library:desk Recovery:med Suites:rest",
   ],
   B: [
     "Drain:pump Turbines:pump Spares:store Ballast:pump Filters:pump Salvage:shop",
@@ -31,11 +32,11 @@ const plans = {
     "Suit:gear Assembly:shop Boots:gear Charging:power Seals:shop Harness:gear",
     "",
     "Dispatch:desk Briefing:brief Logistics:desk Radio:desk Kits:aid Training:brief",
-    "Standby:bunk Showers:shower Crew:rest Field:med Canteen:meal Reserve:store",
+    "Standby:bunk Showers:shower Crew:rest Field:med Dispatch:desk Reserve:store",
   ],
   A: [
     "Intake:pump Oxygen:pump Scrubbers:pump Water:pump Waste:pump Reserve:power",
-    "Grid:power Backup:power Coolant:pump Storage:power Relays:data Server:data",
+    "Grid:power Backup:power Coolant:pump Storage:power Relays:data Aegis:data",
     "Core:lab Geology:lab Archive:store Chemistry:lab Assay:lab Robotics:rov",
     "Triage:med Ward:med Isolation:med Pharmacy:aid Sterile:lab Supplies:store",
     "",
@@ -52,6 +53,13 @@ for (const st of sites)
         const id = st.id + code(h) + "-" + (i + 1);
         recipes.set(id, next(word.split(":")[1], id));
       });
+export function ramp(site, k, i) {
+  return (
+    i === 5 &&
+    ((site.id === "D" && [1, 2, -1, -2].includes(k)) ||
+      (site.id === "A" && k === -3))
+  );
+}
 export function plan(site, k) {
   const id = site.id + code(k);
   const rooms = [],
@@ -64,7 +72,15 @@ export function plan(site, k) {
     const x = -6 - 11 * Math.floor(i / 2),
       s = i % 2 ? 1 : -1;
     const zone = id + "-" + (i + 1);
-    rooms.push({ label, kind, x, s, zone, kits: recipes.get(zone) });
+    rooms.push({
+      annex: ramp(site, k, i),
+      label: ramp(site, k, i) ? (site.id === "A" ? "AEGIS" : "SUITES") : label,
+      kind,
+      x,
+      s,
+      zone,
+      kits: recipes.get(zone),
+    });
     doors.push({ x, z: s * 2, zone, label, turn: false });
     const put = (type, u, v, w, d, a) =>
       items.push({ type, x: x + u, z: s * (v + 2), w, d, a, zone, s });
@@ -73,15 +89,24 @@ export function plan(site, k) {
         for (let j = 0; j < n; j++)
           put(type, a * offset, start + j * dist, w, d, a);
       };
+      if (ramp(site, k, i)) {
+        put("desk", a * 3.47, 2.16, 2.8, 2.1, a);
+        if (site.id === "A") row("data", 4.1, 1.32, 2.62, 3.08, 3, 5.3);
+        else {
+          put("couch", a * 3.38, 6.53, 2.8, 3.76, a);
+          put("gear", a * 4.16, 10.94, 1.32, 2.62, a);
+        }
+        continue;
+      }
       switch (kind) {
         case "bunk":
           row("bunk", 3.69, 2.51, 1.14, 1.57, 8, 1.08);
           break;
         case "meal":
-          row("meal", 3.1, 3.27, 2.37, 3, 4, 1.72);
+          row("meal", 3.38, 3.27, 2.37, 3, 4, 1.72);
           break;
         case "brief":
-          row("chairs", 2.97, 3.46, 1.03, 1.56, 6, 1.37);
+          row("chairs", 3.32, 3.46, 1.03, 1.56, 6, 1.37);
           break;
         case "med":
           row("bed", 3.47, 2.86, 1.32, 2.28, 5, 1.54);
@@ -94,7 +119,7 @@ export function plan(site, k) {
           break;
         case "shop":
         case "rov":
-          row(kind, 3.22, 3.17, 2.32, 3.83, 3, 2.06);
+          row(kind, 3.45, 3.17, 2.32, 3.83, 3, 2.06);
           break;
         case "desk":
         case "lab":
@@ -105,7 +130,7 @@ export function plan(site, k) {
           row(kind, 4.35, 1.32, 2.62, 2.92, 4, 1.59);
           row(
             kind === "wash" || kind === "shower" ? "gear" : kind,
-            1.85,
+            2.34,
             1.07,
             2.62,
             2.92,
@@ -114,25 +139,26 @@ export function plan(site, k) {
           );
       }
     }
-    put(
-      {
-        bunk: "locker",
-        brief: "screen",
-        rest: "screen",
-        desk: "screen",
-        gym: "screen",
-        lab: "shelf",
-        med: "shelf",
-        meal: "shelf",
-        rov: "shelf",
-        shop: "shelf",
-      }[kind] || "locker",
-      0,
-      13.32,
-      8.9,
-      0.88,
-      1,
-    );
+    if (!ramp(site, k, i))
+      put(
+        {
+          bunk: "locker",
+          brief: "screen",
+          rest: "screen",
+          desk: "screen",
+          gym: "screen",
+          lab: "shelf",
+          med: "shelf",
+          meal: "shelf",
+          rov: "shelf",
+          shop: "shelf",
+        }[kind] || "locker",
+        0,
+        13.32,
+        8.9,
+        0.88,
+        1,
+      );
   });
   for (let i = 1; i <= 2; i++)
     cuts.push({
@@ -158,13 +184,15 @@ export function landing(s, u, v, y) {
   if (Math.abs(u) < 0.48 && Math.abs(v) > 0.92) return null;
   if (u >= 0) return base;
   if (!k) return u >= -1.2 && Math.abs(v) < 1.28 ? 0 : null;
+  if (v > 15.57 && ramp(s, k, 5))
+    return wingFloor(s, u + 28, v - 16) ? base : null;
   if (u < -33.58) return sanitaryFloor(u, v) ? base : null;
   if (Math.abs(v) > 15.57) return null;
   const { rooms, items, cuts } = getPlan(s, k);
   if (Math.abs(v) < 2.38) {
-    if (Math.abs(v) > 1.6 && !rooms.some((r) => Math.abs(r.x - u) < 0.92))
+    if (Math.abs(v) > 1.6 && !rooms.some((r) => Math.abs(r.x - u) < 1.37))
       return null;
-    if (Math.abs(v) > 0.92 && cuts.some((r) => Math.abs(r.x - u) < 0.47))
+    if (Math.abs(v) > 1.22 && cuts.some((r) => Math.abs(r.x - u) < 0.47))
       return null;
   } else if (!rooms.some((r) => Math.abs(u - r.x) < 5.08)) return null;
   if (
@@ -247,5 +275,22 @@ export function boundaries(site, k) {
     from: landing + "-C3",
     to: landing + "-WCROOM",
   });
+  if (ramp(site, k, 5)) {
+    let from = landing + "-6";
+    const connect = (id, to) =>
+      edges.push({ id: landing + "-" + id, from, to: landing + "-" + to });
+    connect("INNER", "W0");
+    if (site.id === "D") {
+      for (let i = 0; i < 3; i++) {
+        from = landing + "-W" + i;
+        for (const c of cabins.slice(i * 4, i * 4 + 4))
+          connect("SUITE" + c.i, "P" + c.i);
+        connect("CUT" + i, "W" + (i + 1));
+      }
+    } else {
+      from = landing + "-W0";
+      connect("VAULT", "AEGIS");
+    }
+  }
   return edges;
 }

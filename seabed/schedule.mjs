@@ -60,6 +60,7 @@ export function fitRoom(r, items) {
         });
       }
     });
+    if (r.annex) continue;
     const cuts = splits[r.kind] || [2.997, 5.91, 8.83];
     cuts.forEach((v, j) => {
       if (
@@ -69,10 +70,10 @@ export function fitRoom(r, items) {
         return;
       const end =
         r.kind === "brief"
-          ? 1.27
+          ? 1.65
           : r.kind === "med"
             ? 1.75
-            : 1.42 + ((j + seed + (a + 1)) % 3) * 0.32;
+            : 1.65 + ((j + seed + (a + 1)) % 3) * 0.32;
       const full = !!splits[r.kind];
       const w = full ? 5.16 - end : 1.44;
       items.push({

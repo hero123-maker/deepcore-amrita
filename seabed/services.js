@@ -121,7 +121,7 @@ export function services(r) {
     }
     // Each side of the pressure door has recessed panels.
     for (let j = 0; j < 2; j++) {
-      const u = x + a * (2.382 + 1.845 * j);
+      const u = x + a * (2.79 + 1.45 * j);
       device(kits[16 + b * 2 + j], u, 2.893, s * 2.14, [0, 0, s], 0.833);
       device(
         kits[20 + b * 2 + j],
@@ -149,6 +149,7 @@ export function services(r) {
   }
   for (let j = 0; j < 4; j++) {
     const u = x - 3.723 + j * 2.482;
+    if (r.annex && Math.abs(u - x) < 2) continue;
     device(kits[12 + j], u, 3.287, 15.846 * s, [0, 0, -s], 1.184);
     box(u, 3.91, 15.651 * s, 1.925, 0.061, 0.183, dark);
   }
@@ -198,7 +199,7 @@ export function existing() {
     [70, 12.82, -1, "rov"],
     [72, -6.81, 1, "med"],
     [-4, -72.78, 1, "lab"],
-    [-65, -9.77, 1, "cook"],
+    [-65, -9.77, 1, "gear"],
     [-60, 21.8, -1, "rest"],
     [5, -62.78, 1, "desk"],
     [-5, -62.78, 1, "desk"],

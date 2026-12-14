@@ -30,19 +30,16 @@ export function interior(renderer) {
  float z=metres(st);
  float pixel=1.507*z/res.y;
  float occ=0.;
- vec3 c=texture2D(frame,st).rgb,halo=vec3(0.);
+ vec3 c=texture2D(frame,st).rgb;
  vec2 dir=vec2(.974,.226);
  for(int i=0;i<12;i++){
  float t=(float(i)+.5)/12.;
  float r=max(pixel*1.35,.24*t*t);
  vec2 d=dir*r/pixel/res;
  occ+=max(0.,horizon(d,z,r)+horizon(-d,z,r));
- vec2 h=dir*(1.+t*t*res.y*.032)/res;
- halo+=max(vec3(0.),texture2D(frame,st+h).rgb-.54);
  dir=mat2(.362,.932,-.932,.362)*dir;
  }
  c*=exp(-.125*occ);
- c+=halo*.047;
  vec2 q=st-.5;
  c*=1.-.85*dot(q,q);
  gl_FragColor=vec4(c,1.);

@@ -283,7 +283,7 @@ function instrument(x, y, z, w, a = 0, plot = false) {
   if (plot) screen.rotation.x = -pi / 2;
 }
 function bench(x, z, kind) {
-  const table = kind === "chart" || kind === "mess";
+  const table = kind === "chart" || kind === "decon";
   box(x, 0.44, z, table ? 2.8 : 3.6, 0.88, 1.15, dark);
   box(x, 0.92, z, table ? 4 : 3.9, 0.14, 1.63, edge);
   if (kind === "chart") {
@@ -294,9 +294,36 @@ function bench(x, z, kind) {
       lamp(x + u * 1.7, 2.84, z, 0.42, false, 3);
     }
   }
-  if (kind === "mess") {
-    for (let i = 0; i < 3; i++)
-      bar([x + i * 0.44, 1, z], [x + i * 0.44, 1.19, z], 0.076, ivory);
+  if (kind === "decon") {
+    const wash = x > -60;
+    for (const side of [-1, 1]) {
+      const X = x + side * 1.73;
+      bar([X, 0.99, z], [X, 2.46, z], 0.062, iron);
+      box(X, 1.16, z, 0.23, 0.31, 0.21, paint);
+    }
+    box(x, 2.45, z, 3.72, 0.19, 0.43, dark);
+    lamp(x, 2.31, z, 1.17, false, 2);
+    if (wash) {
+      box(x, 1, z, 3.17, 0.05, 1.24, rubber);
+      for (let i = -15; i <= 15; i++)
+        box(x + i * 0.099, 1.033, z, 0.035, 0.038, 1.21, iron);
+      for (let u of [-1, 0, 1]) {
+        bar([x + u, 2.41, z], [x + u, 2.13, z], 0.058, edge);
+        bar([x + u, 2.13, z], [x + u, 2.05, z], 0.144, dark);
+        bar([x + u, 1.05, z], [x + u, 1.45, z], 0.21, iron);
+        bar([x + u, 1.45, z], [x + u, 1.52, z], 0.237, oxide);
+      }
+    } else {
+      instrument(x, 1.48, z, 1.52, z > 0 ? pi : 0);
+      box(x, 1.48, z + (z > 0 ? 0.04 : -0.04), 1.59, 0.96, 0.07, dark);
+      for (let u of [-1, 1])
+        for (let j = 0; j < 3; j++) {
+          const X = x + u * 1.27,
+            Z = z + 0.42 * (j - 1);
+          bar([X, 1, Z], [X, 1.58, Z], 0.143, teal);
+          bar([X, 1.58, Z], [X, 1.64, Z], 0.106, edge);
+        }
+    }
   }
   if (kind === "scope") {
     const s = z === -48 ? -1 : 1;

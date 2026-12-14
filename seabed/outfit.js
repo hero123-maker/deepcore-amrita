@@ -439,24 +439,6 @@ for (const [kind, x, z] of fittings) {
       }
     }
   }
-  if (kind === "mess") {
-    for (let j of [-1, 1]) {
-      box(x, 0.45, z + j * 1.18, 3.38, 0.102, 0.46, jade);
-      for (let a of [-1, 1])
-        box(x + a * 1.38, 0.22, z + j * 1.18, 0.14, 0.44, 0.4, iron);
-      for (let k = 0; k < (x < 0 && z > 0 ? 1 : 3); k++) {
-        const u = x - 1.2 + k * 1.14;
-        box(u, 1.013, z + j * 0.49, 0.69, 0.039, 0.43, iron);
-        bar([u, 1.03, z + j * 0.49], [u, 1.074, z + j * 0.49], 0.165, bone);
-        bar(
-          [u + 0.26, 1.03, z + j * 0.49],
-          [u + 0.26, 1.17, z + j * 0.49],
-          0.062,
-          k ? blue : oxide,
-        );
-      }
-    }
-  }
   if (kind === "bunk") {
     for (let j = 0; j < 2; j++) {
       box(

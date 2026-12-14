@@ -1,3 +1,4 @@
+import { buildWing } from "./wing.js";
 import { divide, services } from "./services.js";
 import { belongings } from "./belongings.js";
 import { sanitation } from "./sanitary.js";
@@ -45,11 +46,25 @@ function segment(s, y, build) {
   group.userData.gates = leaves.splice(first);
   return group;
 }
-function gate(x, z, y, turn, title, back, span = 2, badge, boundary) {
+function gate(
+  x,
+  z,
+  y,
+  turn,
+  title,
+  back,
+  span = 2,
+  badge,
+  boundary,
+  scale = 1,
+) {
+  const sy = scale === 1 ? 1 : 1.21;
+  span /= scale;
   const angle = turn ? pi / 2 : 0,
     P = (u, h, v = 0) => (turn ? [x + v, h + y, z + u] : [x + u, h + y, z + v]);
-  const B = (u, h, v, w, H, d, c) => box(...P(u, h, v), w, H, d, c, angle);
-  B(0, 3.64, 0, span * 2, 2.5, 0.32, dark);
+  const B = (u, h, v, w, H, d, c) =>
+    box(...P(u * scale, h * sy, v), w * scale, H * sy, d, c, angle);
+  B(0, (4.8 / sy + 2.39) / 2, 0, span * 2, 4.8 / sy - 2.39, 0.32, dark);
   for (const a of [-1, 1]) {
     B((a * (span + 1.18)) / 2, 1.23, 0, span - 1.18, 2.46, 0.35, iron);
     B(a * 1.237, 1.203, 0, 0.092, 2.406, 0.39, paint);
@@ -61,8 +76,8 @@ function gate(x, z, y, turn, title, back, span = 2, badge, boundary) {
       for (const h of [0.21, 0.48, 1.71, 2.26]) {
         B(a * 1.25, h, side * 0.259, 0.125, 0.101, 0.038, iron);
         bar(
-          P(a * 1.25, h, side * 0.271),
-          P(a * 1.25, h, side * 0.297),
+          P(a * 1.25 * scale, h * sy, side * 0.271),
+          P(a * 1.25 * scale, h * sy, side * 0.297),
           0.024,
           edge,
         );
@@ -71,14 +86,15 @@ function gate(x, z, y, turn, title, back, span = 2, badge, boundary) {
     B(0, 2.438, a * 0.223, 2.6, 0.091, 0.135, iron);
     B(0, 2.485, a * 0.267, 1.71, 0.025, 0.054, edge);
     stencil(
-      ...P(0, 2.764, 0.19 * a),
+      ...P(0, 2.764 * sy, 0.19 * a),
       a === 1 ? title : back,
-      1.94,
+      1.94 * scale,
       angle + (a === 1 ? 0 : pi),
       badge,
     );
     const leaf = new T.Group();
     leaf.userData.boundary = boundary;
+    leaf.scale.set(scale, sy, 1);
     leaf.rotation.y = angle;
     scene.add(leaf);
     for (let j = 0; j < 5; j++) {
@@ -182,7 +198,7 @@ function stairs(site) {
 function roomShell(r, i, boundary) {
   const { x, s, zone, label } = r;
   services(r);
-  for (let a of [-1, 1]) box(x + 3.43 * a, 2.3, s * 2, 4.14, 4.6, 0.235, iron);
+  for (let a of [-1, 1]) box(x + 3.75 * a, 2.3, s * 2, 3.5, 4.6, 0.235, iron);
   gate(
     x,
     s * 2,
@@ -190,12 +206,13 @@ function roomShell(r, i, boundary) {
     false,
     s < 0 ? label.toUpperCase() : zone,
     s > 0 ? label.toUpperCase() : zone,
-    1.45,
+    2.04,
     zone.slice(0, 3),
     boundary,
+    1.42,
   );
   box(x - 5.5, 2.31, s * 9, 0.207, 4.69, 14, iron);
-  box(x, 2.31, s * 16, 11, 4.7, 0.23, dark);
+  if (!r.annex) box(x, 2.31, s * 16, 11, 4.7, 0.23, dark);
   for (let a of [-1, 1]) {
     box(x + a * 1.19, 0.02, s * 9, 0.056, 0.024, 13.54, paint);
     for (let j = 0; j < 4; j++)
@@ -301,6 +318,7 @@ function deck(s, k) {
       2,
       s.id + code(k),
       links.find((e) => e.id === g.zone + "-END"),
+      1.3,
     );
   rooms.forEach((r, i) =>
     roomShell(
@@ -309,6 +327,7 @@ function deck(s, k) {
       links.find((e) => e.to === r.zone),
     ),
   );
+  if (rooms[5].annex) buildWing(s, k, gate, links);
   items.forEach((it, i) => {
     if (it.type === "personal") belongings(it);
     else if (it.type === "partition") divide(it);
@@ -324,9 +343,15 @@ export function initialize() {
 }
 function animate(group, u, v, h) {
   for (const g of group.userData.gates) {
-    const delta = Math.hypot(u - g.x, v - g.z);
+    const dx = u - g.x,
+      dz = v - g.z;
+    const delta = Math.hypot(
+      g.turn ? dx : dz,
+      Math.max(0, Math.abs(g.turn ? dz : dx) - g.leaf.scale.x * 1.14),
+    );
     const shift =
       g.a *
+      g.leaf.scale.x *
       (0.594 +
         (Math.abs(h - g.y) < 0.22
           ? 1.22 * T.MathUtils.smoothstep(2.19 - delta, 0, 0.91)
@@ -376,7 +401,7 @@ export function deckView(p, overview) {
         group: segment(site, k * rise, () => deck(site, k)),
       };
     for (const o of active.group.children)
-      if (o.userData.vanity) o.visible = u < -31;
+      if (o.userData.vanity) o.visible = u < -31 && Math.abs(v) < 7;
     animate(active.group, u, v, p.y - k * rise);
   }
 }
@@ -392,6 +417,24 @@ export function preview(p, hash) {
     const [x, z] = world(site, -1.51, 0);
     Object.assign(p, { x, z, site, y: rise });
     return pi / 2;
+  }
+  const wings = {
+    "#aegis": [2, -3, 0, 6, 0.24],
+    "#vault": [2, -3, 6, 16, 0.43],
+    "#suite": [0, 1, 3, 3, -0.14],
+    "#commons": [0, 1, 0, 38, -0.09],
+    "#wing": [0, 1, 0, 1, -0.08],
+  };
+  if (wings[hash]) {
+    const [i, k, u, v, tilt] = wings[hash],
+      site = sites[i],
+      [x, z] = world(site, u - 28, v + 16);
+    Object.assign(p, { x, z, site, y: k * rise, tilt });
+    return hash === "#suite"
+      ? -pi / 2
+      : hash === "#vault"
+        ? pi + 0.46
+        : pi + (site.turn ? pi / 2 : 0);
   }
   const poses = {
     "#wash": [-36.03, 1.33, 1.47, -0.097],
