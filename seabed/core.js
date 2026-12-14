@@ -39,7 +39,8 @@ for (let j = 0; j <= 195; j++)
           rand() * 1.4 +
           Math.max(0, r - 265) *
             (0.26 + 0.17 * Math.sin(a * 9) + rand() * 0.14);
-    verts.push(x, y, z);
+    const cut = u >= 0 && x > 18 && x < 71 && z < 7 && z > (x < 54 ? -33 : -8);
+    verts.push(x, cut ? Math.min(y, -13) : y, z);
     const b = j * N + i,
       c = j * N + ((i + 1) % N);
     if (j) index.push(b - N, c - N, b, c - N, c, b);
@@ -57,15 +58,17 @@ for (let i = 0; i < 1900; i++) {
   if (Math.abs(z) < 6 || Math.abs(x) < 5) continue;
   rubble(
     x,
-    Math.abs(z + 53) < 11 ||
-      Math.abs(x) < 12 ||
-      Math.abs(z) < 12 ||
-      (x > 70 && x < 102 && Math.abs(z) < 30) ||
-      Math.abs(x - 93) < 11 ||
-      Math.abs(x + 60) < 11 ||
-      r < 30
-      ? -11
-      : -3.8,
+    x > 17 && x < 55 && z < 0 && z > -35
+      ? -19
+      : Math.abs(z + 53) < 11 ||
+          Math.abs(x) < 12 ||
+          Math.abs(z) < 12 ||
+          (x > 70 && x < 102 && Math.abs(z) < 30) ||
+          Math.abs(x - 93) < 11 ||
+          Math.abs(x + 60) < 11 ||
+          r < 30
+        ? -11
+        : -3.8,
     z,
     w,
     w * (0.32 + rand() * 0.54),

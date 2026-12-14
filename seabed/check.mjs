@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { walk, floor } from "./walk.mjs";
 test("Berta to bore, two turns down and back, rim and wall collision", () => {
   const p = { x: 87, y: 0, z: 0 };
-  walk(p, -73.4, 0);
+  deploy(p);
+  route(p, [13.6, 0]);
   assert.ok(Math.abs(p.x - 13.6) < 0.01);
   for (const dir of [1, -1]) {
     for (let i = 1; i <= 800; i++) {
@@ -22,7 +23,13 @@ test("Berta to bore, two turns down and back, rim and wall collision", () => {
   walk(p, 0, 13);
   assert.ok(p.z < 2.35 && p.z > 2.28);
   walk(p, 0, -p.z);
-  walk(p, 87 - p.x, 0);
+  route(p, ...approach.slice().reverse());
+  assert.ok(dispatch(p));
+  ride(p, 25);
+  route(p, [66, 0]);
+  dispatch(p);
+  assert.equal(p.suited, false);
+  route(p, [87, 0]);
   assert.equal(p.y, 0);
 });
 test("rear gallery links Berta, Alpha and Deltra", () => {
@@ -53,7 +60,9 @@ function route(p, ...targets) {
 }
 test("Walk from the suit bay through Berta, both spokes, lab, decontamination and bunks", () => {
   const p = { x: 93, y: 0, z: 16 };
-  route(p, [93, 0], [17.35, 0]);
+  route(p, [93, 0]);
+  deploy(p);
+  route(p, [17.35, 0]);
   for (let i = 1; i <= 200; i++) {
     const a = (-i * Math.PI) / 200;
     route(p, [17.35 * Math.cos(a), 17.35 * Math.sin(a)]);
@@ -149,7 +158,7 @@ test("Each gate clears three walking lines both ways and keeps both jambs solid"
       turn ? [x + along, z + across] : [x + across, z + along];
     for (const offset of [-0.8, 0, 0.8]) {
       const [a, b] = pt(-2, offset);
-      const p = { x: a, y: 0, z: b };
+      const p = { x: a, y: 0, z: b, suited: x === 64 };
       route(p, pt(2, offset), [a, b]);
     }
     for (const side of [-1, 1])
@@ -166,7 +175,7 @@ test("Workstations have physical footprints, open aisles and a route around the 
     [74.4, -4.15],
     [69.62, -4.15],
     [69.62, 0],
-    [57, 0],
+    [66, 0],
   );
   route(
     { x: 93, y: 0, z: 0 },
@@ -325,4 +334,60 @@ test("Walk to each of 48 cabins, four clubs, and round AEGIS via both service ai
       go(0, -16);
     }
   }
+});
+
+import { dispatch, ride, fleet } from "./ferry.mjs";
+const approach = [
+  [26, 0],
+  [26, -11],
+  [40, -11],
+  [40, -8],
+  [26, -8],
+  [26, 0],
+];
+function deploy(p) {
+  route(p, [66, 0]);
+  assert.ok(dispatch(p));
+  route(p, [62, 0]);
+  assert.ok(dispatch(p));
+  ride(p, 6);
+  assert.equal(p.x, 62);
+  assert.equal(p.y, -4);
+  walk(p, 10, 10);
+  assert.equal(p.x, 62);
+  ride(p, 6);
+  assert.equal(p.y, -8);
+  assert.equal(p.x, 62);
+  ride(p, 6);
+  assert.ok(p.x < 62 && p.x > 26);
+  ride(p, 7);
+  assert.equal(p.x, 26);
+  assert.equal(p.travel, 0);
+  route(p, ...approach);
+  assert.equal(p.y, 0);
+}
+test("No bypass at Berta and all mining equipment has a footprint", () => {
+  const p = { x: 66, y: 0, z: 0 };
+  walk(p, -28, 0);
+  assert.ok(p.x >= 64.4);
+  dispatch(p);
+  walk(p, -28, 0);
+  assert.ok(p.x > 60.47);
+  for (const i of fleet) assert.equal(floor(i.x, i.z, -8), null);
+});
+test("Call the empty carrier from the lower pier and recover it upstairs", () => {
+  const p = { x: 26, y: -8, z: -3 };
+  walk(p, 0, 3);
+  assert.ok(p.z <= -1.7);
+  dispatch(p);
+  ride(p, 25);
+  assert.equal(p.trip, 25);
+  route(p, [26, 0]);
+  Object.assign(p, { x: 66, y: 0, z: 0 });
+  dispatch(p);
+  walk(p, -4, 0);
+  assert.ok(p.x >= 64.4);
+  ride(p, 25);
+  assert.equal(p.trip, 0);
+  route(p, [62, 0]);
 });

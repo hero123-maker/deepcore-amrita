@@ -19,7 +19,7 @@ for(const item of scene.children){
 }
 window.gaps=[];
 for(const [x,z,turn] of portals){
- doors({x,z});
+ doors({x,z,suited:true});
  scene.updateMatrixWorld(true);
  const boxes=walls.filter(b=>b.distanceToPoint(new T.Vector3(x,1,z))<5);
  for(const item of scene.children)if(item.isGroup&&item.position.distanceTo(new T.Vector3(x,0,z))<2.1)boxes.push(new T.Box3().setFromObject(item));

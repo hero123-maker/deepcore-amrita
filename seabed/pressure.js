@@ -414,6 +414,12 @@ for (const [x, y, z, color, power] of [
   light.position.set(x, y, z);
   rig.add(light);
 }
+export const fieldSuit = body.clone();
+const fieldLid = helmet.clone();
+fieldLid.position.set(-X, 0.827, 0);
+fieldSuit.add(fieldLid);
+fieldSuit.position.set(66, 0, -1.56);
+scene.add(fieldSuit);
 // Docked helmets lock into the collar. Only the service unit needs a helmet stand.
 crew.forEach(([x, z], i) => {
   const cradle = body.clone(),

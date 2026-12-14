@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 html=Path("Habitat.html").read_text()
-html,n=re.subn(r'(!\w+&&!\w+\?\w+\.render\(\w+,(\w+)\):\w+\.render\(\w+,\w+\))}onresize=',r'(window.eye=\2.position.toArray(),window.paint&&(\1))}onresize=',html)
+html,n=re.subn(r'(![\w$]+&&![\w$]+\?[\w$]+\.render\([\w$]+,([\w$]+)\):[\w$]+\.render\([\w$]+,[\w$]+\))}onresize=',r'(window.eye=\2.position.toArray(),window.paint&&(\1))}onresize=',html)
 assert n==1
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox','--enable-unsafe-swiftshader'])
@@ -61,8 +61,17 @@ with sync_playwright() as pw:
  run("s",32);tour("Alpha","daws",32,-53,-1,True)
  run("s",61);run("a",9);tour("Berta","swda",93,-44,-1)
  run("a",44);stop("Berta",93,0)
- run("w",33);stop("Lock",60,0)
- run("w",42);stop("Derrick",18,0,draw=True)
+ run("w",27);stop("Suit",66,0,draw=True)
+ page.keyboard.press("e")
+ run("w",4);stop("Pod",62,0,draw=True)
+ page.keyboard.press("e")
+ def wait_ticks(n):page.evaluate("n=>{for(let i=0;i<n;i++)tick(now+=100)}",n)
+ wait_ticks(60);stop("Flood",62,0,-4,True)
+ wait_ticks(70);stop("Seal",62,0,-8)
+ wait_ticks(60);stop("Transit",44,0,-8,True)
+ wait_ticks(61);stop("Arrival",26,0,-8,True)
+ run("d",11);run("s",14);run("a",3);run("w",14);run("a",8)
+ run("w",8);stop("Derrick",18,0,draw=True)
  run("w",9);stop("Lift",9,0)
  page.keyboard.press("e")
  page.evaluate("for(let i=0;i<121;i++)tick(now+=100)")

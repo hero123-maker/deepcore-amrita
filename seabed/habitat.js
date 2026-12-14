@@ -224,7 +224,11 @@ export function doors(p) {
             0,
             2.1,
           ));
-    leaf.position.set(x + (turn ? 0 : offset), 0, z + (turn ? -offset : 0));
+    const open =
+      x === 64 && z === 0 && (!p.suited || p.travel || p.trip)
+        ? s * 0.59
+        : offset;
+    leaf.position.set(x + (turn ? 0 : open), 0, z + (turn ? -open : 0));
   }
 }
 // Instruments have physical consoles, recessed glass and distinct instrument faces.

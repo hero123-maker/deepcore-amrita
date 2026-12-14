@@ -1,8 +1,11 @@
 import { transit } from "./decks.mjs";
 import { obstructed, roomFloor, portals } from "./layout.mjs";
 import { lift, aboard } from "./lift.mjs";
+import { yard } from "./ferry.mjs";
 const tau = 2 * Math.PI;
 export function floor(x, z, last) {
+  const landing = yard(x, z, last);
+  if (landing !== undefined) return landing;
   const r = Math.hypot(x, z);
   if (r < 11.66) {
     if (Math.abs(z) > 0.82 || x < 10.43) {
@@ -67,12 +70,19 @@ export function floor(x, z, last) {
   return null;
 }
 export function walk(p, dx, dz) {
-  if (lift.riding) return;
+  if (lift.riding || p.travel) return;
   const count = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.055));
   for (let i = 0; i < count; i++)
     for (let axis of [0, 1]) {
       const x = p.x + (axis ? 0 : dx / count),
         z = p.z + (axis ? dz / count : 0);
+      if (!p.site && p.y === 0 && Math.abs(z) < 3) {
+        if (x >= 59.53 && x <= 60.48) continue;
+        if (x > 60 && x < 64.42 && (!p.suited || p.trip || Math.abs(z) > 1.2))
+          continue;
+        if (x > 64.3 && x < 67.72 && Math.abs(z) > 1.0) continue;
+      }
+      if (p.y === -8 && z > -1.7 && x > 22 && p.trip !== 25) continue;
       if (transit(p, x, z)) continue;
       const y = floor(x, z, p.y);
       if (y !== null) Object.assign(p, { x, y, z });

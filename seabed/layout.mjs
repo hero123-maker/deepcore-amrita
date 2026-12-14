@@ -41,7 +41,7 @@ export const portals = [
   [76, 6, true, "SERVICE", "BERTA"],
   [76, 0, true, "PRE-DIVE", "BERTA"],
   [68, 0, true, "AIRLOCK", "PRE-DIVE"],
-  [60, 0, true, "OUTER LOCK", "BERTA"],
+  [64, 0, true, "SUIT   /   E", "RETURN"],
   [93, 10, false, "BERTA", "SUIT BAY"],
   [93, -10, false, "STAIRS   ALPHA", "BERTA"],
   [0, -33, false, "ALPHA", "CENTRAL"],

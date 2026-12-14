@@ -1,3 +1,5 @@
+import { yardBuild, yardView } from "./yard.js";
+import { dispatch, ride, pose } from "./ferry.mjs";
 import { interior } from "./finish.js";
 import { existing } from "./services.js";
 import { belongings } from "./belongings.js";
@@ -18,6 +20,7 @@ existing();
 flush();
 initialize();
 const camera = new T.PerspectiveCamera(overview ? 41 : 74, 1, 0.055, 670);
+yardBuild(camera);
 const renderer = new T.WebGLRenderer({
   antialias: true,
   preserveDrawingBuffer: true,
@@ -47,6 +50,14 @@ if (overview) {
   camera.lookAt(14, 0, 57);
 }
 const views = {
+  "#don": [66.4, 0.49, 0.15, -0.12],
+  "#pod": [62, 0, pi / 2, -0.3],
+  "#terminal": [35, -5.61, pi, -0.155],
+  "#yard": [30, -10, 0, -0.12],
+  "#crawler": [31, -17, 0, -0.13],
+  "#drone": [28, -11, 0, -0.19],
+  "#rail": [51, 0, pi / 2, -0.19],
+  "#flood": [62, 0, pi / 2, -0.23],
   "#sign": [92, 1.15, -Math.PI / 2, 0.19],
   "#Dgate": [-61, -28, -pi / 2, -0.09],
   "#Bgate": [92, -44, -pi / 2, -0.09],
@@ -80,6 +91,30 @@ if (views[location.hash]) {
   [p.x, p.z, yaw, pitch] = views[location.hash];
 }
 if (location.hash === "#lower") p.y = -48;
+if (
+  [
+    "#terminal",
+    "#yard",
+    "#crawler",
+    "#drone",
+    "#rail",
+    "#flood",
+    "#pod",
+  ].includes(location.hash)
+) {
+  p.suited = true;
+  p.trip =
+    location.hash === "#pod"
+      ? 0
+      : location.hash === "#rail"
+        ? 17
+        : location.hash === "#flood"
+          ? 5
+          : 25;
+  const q = pose(p.trip);
+  p.y = q.y;
+  if (location.hash === "#rail") p.x = q.x;
+}
 const initial = preview(p, location.hash);
 if (initial !== undefined) {
   yaw = initial;
@@ -91,6 +126,7 @@ function draw() {
     camera.position.set(p.x, p.y + 1.68, p.z);
     camera.rotation.set(pitch, yaw, 0, "YXZ");
   }
+  yardView(p, performance.now());
   doors(p);
   moveCage();
   const wet = submerge(p, performance.now() * 0.001);
@@ -122,7 +158,7 @@ onmousemove = (e) => {
 onkeydown = (e) => {
   keys.add(e.code);
   if (e.code === "KeyE" && !e.repeat && !overview) {
-    operate(p);
+    if (!dispatch(p)) operate(p);
     dirty = true;
   }
 };
@@ -150,7 +186,7 @@ function frame(now) {
     );
     dirty = true;
   }
-  if (updateLift(p, dt)) dirty = true;
+  if (ride(p, dt) || updateLift(p, dt)) dirty = true;
   if (!overview && document.pointerLockElement && submerge(p, now * 0.001))
     dirty = true;
   if (dirty) {

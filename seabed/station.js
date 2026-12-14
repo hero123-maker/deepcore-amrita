@@ -107,7 +107,7 @@ function gallery(x, z, len, turn = false, lock = false) {
   }
   const width = lock ? 2.45 : 3.25;
   const port = lock ? null : turn ? (x === 93 ? 6 : 22) : x === 10 ? 22 : null;
-  slab(len / 2, -0.27, 0, len, 0.5, width * 2, dark);
+  slab(lock ? 6 : len / 2, -0.27, 0, lock ? 4 : len, 0.5, width * 2, dark);
   slab(len / 2, 4.65, 0, len, 0.38, width * 2 + 0.6, dark);
   for (let s of [-1, 1]) {
     const spans =
@@ -127,16 +127,17 @@ function gallery(x, z, len, turn = false, lock = false) {
           j === 0.86 ? oxide : dark,
         );
     }
-    bar(pt(0, -0.9, s * 1.55), pt(len, -0.9, s * 1.55), 0.66, iron);
+    bar(pt(lock ? 4 : 0, -0.9, s * 1.55), pt(len, -0.9, s * 1.55), 0.66, iron);
   }
   for (let l = 0; l < len; l += 2) {
-    slab(l + 1, -0.075, 0, 1.976, 0.15, width * 2, iron);
-    for (let s of [-1, 1]) {
-      slab(l + 1, 0.012, s * 1.39, 1.97, 0.025, 0.073, paint);
-      slab(l + 1, 0.01, s * 1.68, 1.98, 0.023, 0.34, dark);
-      for (let k = 0; k < 10; k++)
-        slab(l + 0.2 * k, 0.034, s * 1.68, 0.064, 0.032, 0.32, edge);
-    }
+    if (!lock || l >= 4) slab(l + 1, -0.075, 0, 1.976, 0.15, width * 2, iron);
+    if (!lock || l >= 4)
+      for (let s of [-1, 1]) {
+        slab(l + 1, 0.012, s * 1.39, 1.97, 0.025, 0.073, paint);
+        slab(l + 1, 0.01, s * 1.68, 1.98, 0.023, 0.34, dark);
+        for (let k = 0; k < 10; k++)
+          slab(l + 0.2 * k, 0.034, s * 1.68, 0.064, 0.032, 0.32, edge);
+      }
     if (l % 4 === 0) {
       for (let s of [-1, 1]) {
         slab(l, 2.24, s * (width - 0.22), 0.39, 4.6, 0.76, dark);
@@ -204,7 +205,8 @@ for (let i = 22; i < 60; i++) {
     box(i + 0.5, 0.012, s * 2, 0.99, 0.025, 0.57, dark);
     for (let k = 0; k < 6; k++)
       box(i + k / 6, 0.032, s * 2, 0.07, 0.04, 0.57, edge);
-    if (i % 2 === 0) box(i, 0.54, s * 2.7, 0.088, 1.11, 0.088, iron);
+    if (i % 2 === 0 && !(i === 26 && s < 0))
+      box(i, 0.54, s * 2.7, 0.088, 1.11, 0.088, iron);
     if (i % 4 === 0) {
       bar([i, -5, s * 2.44], [i, 0.08, s * 2.44], 0.17);
       bar([i, -0.7, s * 2.5], [i, -0.7, s * 4.6], 0.14, iron, true);
@@ -221,8 +223,19 @@ for (let i = 22; i < 60; i++) {
 }
 for (let s of [-1, 1]) {
   for (let h of [0.51, 1.08])
-    bar([22, h, s * 2.7], [60, h, s * 2.7], 0.045, h > 1 ? paint : iron);
-  bar([22, 0, s * 3.65], [60, 0, s * 3.65], 0.55, oxide);
+    for (const [a, b] of s < 0
+      ? [
+          [22, 24.6],
+          [27.4, 60],
+        ]
+      : [[22, 60]])
+      bar([a, h, s * 2.7], [b, h, s * 2.7], 0.045, h > 1 ? paint : iron);
+  bar(
+    [22, s < 0 ? -0.71 : 0, s * 3.65],
+    [60, s < 0 ? -0.71 : 0, s * 3.65],
+    0.55,
+    oxide,
+  );
   bar([22, -0.47, s * 4.35], [60, -0.47, s * 4.35], 0.21, iron);
 }
 // Service manifolds, fastener strips and slack cable bundles.
