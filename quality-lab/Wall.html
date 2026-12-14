@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><link rel="icon" href="data:," /><title>
+    AMRITA · BERTA / WALL TEST
+  </title>
+  <style>
+    body {
+      margin: 0;
+      background: #0d171e;
+      color: white;
+      font: 16px sans-serif;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 16px;
+    }
+    button,
+    select {
+      font: inherit;
+      padding: 9px;
+      background: #1e343e;
+      color: white;
+      border: 1px solid #829fa8;
+    }
+    img {
+      display: block;
+      width: min(100%, 1280px);
+      margin: auto;
+    }
+    canvas {
+      display: none;
+    }
+  </style>
+  <header>
+    AMRITA　 /　 BERTA　 B1<select disabled>
+      <option value="wide">정비실</option>
+      <option value="valve">배관</option>
+      <option value="duct">덕트</option></select
+    ><button disabled>불러오는 중</button>
+  </header>
+  <img alt="정비실 비교" />
+  <script type="module" src="./wall.bundle.js"></script>
+</html>

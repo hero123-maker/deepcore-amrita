@@ -1,0 +1,27 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>암리타 · 배관 에셋 테스트</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#101820;color:#e1edf3;font:16px system-ui}header{padding:14px 20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}header span{color:#b4c8d4}button{padding:10px;background:#253c4b;border:1px solid #56768a;color:white;border-radius:5px;cursor:pointer}main{height:72dvh}canvas{display:block;touch-action:none}p{padding:0 20px}</style>
+<script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
+<header><strong>암리타 · 배관 에셋 테스트</strong><span id="state" role="status">GLB 불러오는 중</span><button id="light" disabled>차가운 작업등</button><button id="reset" disabled>시점 초기화</button></header><main id="view"></main><p>드래그해서 회전 · 휠 또는 두 손가락으로 확대</p>
+<script type="module">
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const view=document.querySelector('#view'),state=document.querySelector('#state'),light=document.querySelector('#light'),reset=document.querySelector('#reset');
+try{
+const scene=new T.Scene();scene.background=new T.Color('#303f4a');
+const camera=new T.PerspectiveCamera(40,1,.01,100);
+const render=new T.WebGLRenderer({antialias:true});render.setPixelRatio(Math.min(devicePixelRatio,2));render.toneMapping=T.ACESFilmicToneMapping;view.append(render.domElement);
+const controls=new OrbitControls(camera,render.domElement);
+const fill=new T.HemisphereLight(0xd9ecff,0x74716b,2.5);scene.add(fill);
+const key=new T.DirectionalLight(0xfff0da,3);key.position.set(-3,5,5);scene.add(key);
+const rim=new T.DirectionalLight(0x91c7ed,1.3);rim.position.set(4,3,-5);scene.add(rim);
+new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();render.setSize(w,h);}).observe(view);
+const gltf=await new GLTFLoader().loadAsync('./assets/cyber-wall-pipe-duct-kit/cyber-wall-pipe-duct-kit.glb');
+scene.add(gltf.scene);const box=new T.Box3().setFromObject(gltf.scene),center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());
+function frame(){const f=Math.max(size.x,size.y,size.z)/Math.min(1,camera.aspect||1);controls.target.copy(center);camera.position.copy(center).add(new T.Vector3(.3,.23,1.4).multiplyScalar(f));controls.update();}
+frame();reset.disabled=false;reset.onclick=frame;light.disabled=false;let cold=false;
+light.onclick=()=>{cold=!cold;key.color.set(cold?0x8dcaff:0xfff0da);fill.intensity=cold?1.5:2.5;light.textContent=cold?'중립 조명':'차가운 작업등';};
+render.setAnimationLoop(()=>render.render(scene,camera));state.textContent='모델 로드 완료';
+}catch(e){state.textContent='로드 실패: '+e.message;}
+</script></html>
