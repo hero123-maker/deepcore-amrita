@@ -1,3 +1,5 @@
+import { hasDisplay, beginDisplayFrame } from "./kit.js";
+import { unlock, toggle, soundFrame } from "./sound.js";
 import { yardBuild, yardView } from "./yard.js";
 import { dispatch, ride, pose } from "./ferry.mjs";
 import { interior } from "./finish.js";
@@ -50,6 +52,13 @@ if (overview) {
   camera.lookAt(14, 0, 57);
 }
 const views = {
+  "#seal": [-52, 0, -pi / 2, -0.21],
+  "#aseal": [0, -45, pi, -0.21],
+  "#cases": [-54.73, 7.64, pi, -0.23],
+  "#wall": [-67.6, 1, pi / 2, -0.03],
+  "#leads": [87.25, -7.95, 0, -0.49],
+  "#overhead": [49, -53, -pi / 2, 0.69],
+  "#acoustic": [-65, 2.36, pi, -0.14],
   "#don": [66.4, 0.49, 0.15, -0.12],
   "#pod": [62, 0, pi / 2, -0.3],
   "#terminal": [35, -5.61, pi, -0.155],
@@ -126,6 +135,7 @@ function draw() {
     camera.position.set(p.x, p.y + 1.68, p.z);
     camera.rotation.set(pitch, yaw, 0, "YXZ");
   }
+  beginDisplayFrame();
   yardView(p, performance.now());
   doors(p);
   moveCage();
@@ -143,6 +153,7 @@ onresize = () => {
 };
 onresize();
 onclick = () => {
+  if (!overview) unlock();
   if (!overview) renderer.domElement.requestPointerLock()?.catch(() => {});
 };
 import { lookInput } from "./look.mjs";
@@ -156,6 +167,11 @@ onmousemove = (e) => {
   dirty = true;
 };
 onkeydown = (e) => {
+  if (!overview && !e.repeat) {
+    if (e.code === "KeyM") toggle();
+    if (["KeyW", "KeyA", "KeyS", "KeyD", "KeyE", "KeyM"].includes(e.code))
+      unlock();
+  }
   keys.add(e.code);
   if (e.code === "KeyE" && !e.repeat && !overview) {
     if (!dispatch(p)) operate(p);
@@ -171,9 +187,12 @@ onblur =
       mouse.reset(performance.now());
     };
 let last = performance.now();
+let nextScreen = 0;
 function frame(now) {
   const dt = Math.min(0.15, (now - last) / 1000);
   last = now;
+  const oldX = p.x,
+    oldZ = p.z;
   const k = (s) => +keys.has(s),
     f = k("KeyW") - k("KeyS"),
     r = k("KeyD") - k("KeyA");
@@ -186,9 +205,15 @@ function frame(now) {
     );
     dirty = true;
   }
+  const distance = Math.hypot(p.x - oldX, p.z - oldZ);
   if (ride(p, dt) || updateLift(p, dt)) dirty = true;
   if (!overview && document.pointerLockElement && submerge(p, now * 0.001))
     dirty = true;
+  if (!overview && !document.hidden && hasDisplay() && now >= nextScreen) {
+    dirty = true;
+    nextScreen = now + 100;
+  }
+  soundFrame(p, distance);
   if (dirty) {
     draw();
     dirty = false;

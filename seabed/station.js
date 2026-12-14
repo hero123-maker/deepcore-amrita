@@ -1,3 +1,5 @@
+import { conduit } from "./conduit.js";
+import { portals } from "./layout.mjs";
 import {
   beam,
   box,
@@ -100,14 +102,19 @@ for (let [x, y, z, label] of [
 for (let x of [35, 45]) for (let z of [16, 26, 36]) tank(x, z, 6, 3.8);
 // Keep the central approach clear of the auxiliary tanks.
 // Pressure galleries along the rear perimeter and the Berta airlock.
-function gallery(x, z, len, turn = false, lock = false) {
+function gallery(x, z, len, turn = false, lock = false, pit = 0) {
   const pt = (l, h, t) => (turn ? [x + t, h, z + l] : [x + l, h, z + t]);
   function slab(l, h, t, w, a, d, c) {
     box(...pt(l, h, t), turn ? d : w, a, turn ? w : d, c);
   }
   const width = lock ? 2.45 : 3.25;
+  const stops = portals
+    .filter(([a, b, t]) => t !== turn && (turn ? a === x : b === z))
+    .map(([a, b]) => (turn ? b - z : a - x))
+    .filter((u) => u >= 0 && u <= len);
+  conduit(x, z, len, turn, width, stops, lock);
   const port = lock ? null : turn ? (x === 93 ? 6 : 22) : x === 10 ? 22 : null;
-  slab(lock ? 6 : len / 2, -0.27, 0, lock ? 4 : len, 0.5, width * 2, dark);
+  slab((len + pit) / 2, -0.27, 0, len - pit, 0.5, width * 2, dark);
   slab(len / 2, 4.65, 0, len, 0.38, width * 2 + 0.6, dark);
   for (let s of [-1, 1]) {
     const spans =
@@ -127,11 +134,11 @@ function gallery(x, z, len, turn = false, lock = false) {
           j === 0.86 ? oxide : dark,
         );
     }
-    bar(pt(lock ? 4 : 0, -0.9, s * 1.55), pt(len, -0.9, s * 1.55), 0.66, iron);
+    bar(pt(pit, -0.9, s * 1.55), pt(len, -0.9, s * 1.55), 0.66, iron);
   }
   for (let l = 0; l < len; l += 2) {
-    if (!lock || l >= 4) slab(l + 1, -0.075, 0, 1.976, 0.15, width * 2, iron);
-    if (!lock || l >= 4)
+    if (l >= pit) slab(l + 1, -0.075, 0, 1.976, 0.15, width * 2, iron);
+    if (l >= pit)
       for (let s of [-1, 1]) {
         slab(l + 1, 0.012, s * 1.39, 1.97, 0.025, 0.073, paint);
         slab(l + 1, 0.01, s * 1.68, 1.98, 0.023, 0.34, dark);
@@ -160,7 +167,7 @@ function gallery(x, z, len, turn = false, lock = false) {
       for (let s of [-1, 1]) bar(pt(l, -5, s * 2), pt(l, -0.3, s * 2), 0.45);
   }
 }
-gallery(60, 0, 8, false, true);
+gallery(60, 0, 8, false, true, 4);
 gallery(93, -50, 40, true);
 gallery(-57, -53, 47);
 gallery(10, -53, 80);

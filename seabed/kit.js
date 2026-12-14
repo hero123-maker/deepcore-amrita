@@ -134,6 +134,13 @@ export function fade(camera) {
     s.material.opacity = overview ? 0.6 : 0.65 * Math.exp(-0.022 * d);
   }
 }
+let activeDisplay = false;
+export function hasDisplay() {
+  return activeDisplay;
+}
+export function beginDisplayFrame() {
+  activeDisplay = false;
+}
 export function panel(
   x,
   y,
@@ -143,12 +150,24 @@ export function panel(
   angle,
   paintPanel,
   resolution = 1024,
+  live = false,
 ) {
   const c = document.createElement("canvas");
   c.width = resolution;
   c.height = Math.round((resolution * height) / width);
   const g = c.getContext("2d");
-  paintPanel(g, c.width, c.height);
+  const redraw = (time) => {
+    g.save();
+    if (live) g.scale(resolution / 1024, resolution / 1024);
+    paintPanel(
+      g,
+      live ? 1024 : c.width,
+      live ? (1024 * height) / width : c.height,
+      time,
+    );
+    g.restore();
+  };
+  redraw(0);
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 4;
@@ -156,6 +175,22 @@ export function panel(
     new T.PlaneGeometry(width, height),
     new T.MeshBasicMaterial({ map: t }),
   );
+  if (live) {
+    let last = -1;
+    const at = new T.Vector3();
+    m.onBeforeRender = (_renderer, _scene, camera) => {
+      const d = at
+        .setFromMatrixPosition(m.matrixWorld)
+        .distanceTo(camera.position);
+      if (d > Math.min(22, 14 * width)) return;
+      activeDisplay = true;
+      const now = performance.now();
+      if (now - last < (d < 5 ? 80 : 200)) return;
+      last = now;
+      redraw(now / 1000 + x * 0.41 + z * 0.27);
+      t.needsUpdate = true;
+    };
+  }
   m.position.set(x, y, z);
   m.rotation.y = angle;
   scene.add(m);

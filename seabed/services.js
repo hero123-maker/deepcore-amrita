@@ -67,6 +67,12 @@ function sling(x, z, len, y, r, c, drop, axis = false) {
     axis
       ? [x + (len * i) / 12, y - drop * Math.sin((i * pi) / 12), z]
       : [x, y - drop * Math.sin((i * pi) / 12), z + (len * i) / 12];
+  for (const end of [0, 12]) {
+    const [X, Y, Z] = p(end);
+    box(X, Y, Z, 0.116, 0.121, 0.122, iron);
+    bar([X, Y, Z], [X, axis ? 4.53 : 4.48, Z], 0.033, dark);
+    box(X, axis ? 4.53 : 4.475, Z, 0.157, 0.062, 0.154, edge);
+  }
   for (let i = 0; i < 12; i++) bar(p(i), p(i + 1), r, c);
 }
 export function services(r) {

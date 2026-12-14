@@ -1,3 +1,5 @@
+import { gateSound } from "./sound.js";
+import { conduit } from "./conduit.js";
 import { buildWing } from "./wing.js";
 import { divide, services } from "./services.js";
 import { belongings } from "./belongings.js";
@@ -234,6 +236,7 @@ function roomShell(r, i, boundary) {
 }
 // Recessed service raceway and floor drainage alongside the clear walking lane.
 function trimPassage() {
+  conduit(-34, 0, 34, false, 2, [0, 11.5, 22.5, 34]);
   for (const s of [-1, 1]) {
     box(-17, 0.007, s * 1.425, 33.94, 0.017, 0.287, 0x10191e);
     for (const d of [-1, 1])
@@ -294,13 +297,6 @@ function deck(s, k) {
   );
   for (let a of [-1, 1]) {
     box(-17, 0.016, a * 1.12, 33.95, 0.025, 0.074, paint);
-    for (let j = 0; j < 3; j++)
-      bar(
-        [-34, 3.74, a * (1 + j * 0.26)],
-        [0, 3.74, a * (1 + j * 0.26)],
-        0.102,
-        j === 1 ? oxide : iron,
-      );
   }
   for (let j = 0; j < 11; j++) {
     box(-1.51 - j * 3, 3.98, 0, 0.38, 0.34, 4, iron);
@@ -356,6 +352,8 @@ function animate(group, u, v, h) {
         (Math.abs(h - g.y) < 0.22
           ? 1.22 * T.MathUtils.smoothstep(2.19 - delta, 0, 0.91)
           : 0));
+    if (g.a === 1 && group.visible)
+      gateSound(g.leaf, (shift / g.leaf.scale.x - 0.594) / 1.22);
     g.leaf.position.set(
       g.x + (g.turn ? 0 : shift),
       g.y,

@@ -29,61 +29,83 @@ function curve(fn, n = 14, r, c) {
   );
 }
 export function fascia(x, y, z, w, s, title, index) {
-  panel(x, y, z, w, w * 0.58, s < 0 ? pi : 0, (g, W, H) => {
-    g.fillStyle = "#07171b";
-    g.fillRect(0, 0, W, H);
-    const ink = index % 2 ? "#f7b75c" : "#76dfd1";
-    g.fillStyle = ink;
-    g.fillRect(26, 32, 10, 55);
-    g.font = "46px Barlow, sans-serif";
-    g.fillText(title, 62, 78);
-    g.fillStyle = "#8ca9a6";
-    g.font = "26px Barlow, sans-serif";
-    g.fillText(
-      "AMRITA    /    " + String(index + 10).padStart(3, "0"),
-      707,
-      74,
-    );
-    g.strokeStyle = "#255055";
-    g.lineWidth = 2;
-    for (let k = 0; k < 12; k++) {
-      g.strokeRect(38 + k * 48, 132, 48, 360);
-      g.strokeRect(38, 132 + k * 30, 576, 30);
-    }
-    for (let j = 0; j < 4; j++) {
-      g.strokeStyle = j === 0 ? ink : "#468582";
-      g.lineWidth = 5;
-      g.beginPath();
-      if (title === "SONAR") {
-        g.arc(328, 314, 40 + j * 45, 0, tau);
-        g.moveTo(328, 314);
-        g.lineTo(466, 212);
-      } else
-        for (let i = 0; i < 565; i++)
-          g.lineTo(
-            42 + i,
-            181 +
-              j * 85 +
-              Math.sin(i * 0.04 + index * j) *
-                23 *
-                Math.sin(i * 0.014 + index) +
-              Math.cos(i * 0.31) * 6,
-          );
-      g.stroke();
+  return panel(
+    x,
+    y,
+    z,
+    w,
+    w * 0.58,
+    s < 0 ? pi : 0,
+    (g, W, H, time) => {
+      g.fillStyle = "#07171b";
+      g.fillRect(0, 0, W, H);
+      const ink = index % 2 ? "#f7b75c" : "#76dfd1";
       g.fillStyle = ink;
-      g.font = "39px Barlow, sans-serif";
+      g.fillRect(26, 32, 10, 55);
+      g.font = "46px Barlow, sans-serif";
+      g.fillText(title, 62, 78);
+      g.fillStyle = "#8ca9a6";
+      g.font = "26px Barlow, sans-serif";
       g.fillText(
-        ["IN", "OUT", "BUS", "REF"][j] + "  " + (12 + index * 3 + j * 7) + ".0",
-        670,
-        183 + j * 87,
+        "AMRITA    /    " + String(index + 10).padStart(3, "0"),
+        707,
+        74,
       );
-      g.fillRect(670, 201 + j * 87, 82 + ((index * 39 + j * 73) % 210), 10);
-    }
-    for (let y = 0; y < H; y += 5) {
-      g.fillStyle = "#00111755";
-      g.fillRect(0, y, W, 2);
-    }
-  });
+      g.strokeStyle = "#255055";
+      g.lineWidth = 2;
+      for (let k = 0; k < 12; k++) {
+        g.strokeRect(38 + k * 48, 132, 48, 360);
+        g.strokeRect(38, 132 + k * 30, 576, 30);
+      }
+      for (let j = 0; j < 4; j++) {
+        g.strokeStyle = j === 0 ? ink : "#468582";
+        g.lineWidth = 5;
+        g.beginPath();
+        if (title === "SONAR") {
+          g.arc(328, 314, 40 + j * 45, 0, tau);
+          g.moveTo(328, 314);
+          g.lineTo(
+            328 + 175 * Math.cos(time * 1.4),
+            314 + 175 * Math.sin(time * 1.4),
+          );
+        } else
+          for (let i = 0; i < 565; i++)
+            g.lineTo(
+              42 + i,
+              181 +
+                j * 85 +
+                Math.sin(i * 0.04 + index * j - time * 3) *
+                  23 *
+                  Math.sin(i * 0.014 + index - time) +
+                Math.cos(i * 0.31 - time * 4) * 6,
+            );
+        g.stroke();
+        g.fillStyle = ink;
+        g.font = "39px Barlow, sans-serif";
+        g.fillText(
+          ["IN", "OUT", "BUS", "REF"][j] +
+            "  " +
+            (12 + index * 3 + j * 7 + 1.4 * Math.sin(time * 1.6 + j)).toFixed(
+              1,
+            ),
+          670,
+          183 + j * 87,
+        );
+        g.fillRect(
+          670,
+          201 + j * 87,
+          82 + ((index * 39 + j * 73) % 210) + 26 * Math.sin(time * 1.6 + j),
+          10,
+        );
+      }
+      for (let y = 0; y < H; y += 5) {
+        g.fillStyle = "#00111755";
+        g.fillRect(0, y, W, 2);
+      }
+    },
+    w < 1 ? 384 : 768,
+    true,
+  );
 }
 for (const [i, [kind, x, z, w, d]] of gear.entries()) {
   if (kind === "probe") continue;
@@ -228,36 +250,63 @@ for (const [i, [kind, x, z, w, d]] of gear.entries()) {
             : kind === "charge"
               ? paint
               : [blue, iron, jade, oxide, dark][(i + j + k) % 5];
-        B(u, h + 0.215, 0.05, 0.62, 0.43, 0.8, m);
-        for (let a of [-1, 1])
-          B(u + a * 0.228, h + 0.215, 0.46, 0.046, 0.44, 0.041, rubber);
-        B(u, h + 0.293, 0.463, 0.273, 0.058, 0.033, rubber);
-        B(u, h + 0.142, 0.466, 0.183, 0.073, 0.022, bone);
-        if (kind === "aid") {
-          B(u, h + 0.18, 0.49, 0.166, 0.046, 0.01, red);
-          B(u, h + 0.18, 0.49, 0.046, 0.166, 0.01, red);
+        // Load-bearing tray, split lid and two over-centre latches.
+        B(u, h + 0.033, 0.05, 0.633, 0.061, 0.815, rubber);
+        B(u, h + 0.19, 0.05, 0.608, 0.298, 0.792, m);
+        B(u, h + 0.345, 0.05, 0.616, 0.018, 0.8, rubber);
+        B(u, h + 0.391, 0.05, 0.626, 0.078, 0.812, m);
+        for (const a of [-1, 1]) {
+          const x = u + a * 0.245;
+          B(x, h + 0.217, 0.451, 0.057, 0.427, 0.032, rubber);
+          B(x, h + 0.326, 0.477, 0.073, 0.115, 0.023, iron);
+          B(x, h + 0.338, 0.496, 0.047, 0.063, 0.018, edge);
+          F(x, h + 0.283, 0.49, 0.014, 0.012, rubber);
+          B(u + a * 0.107, h + 0.264, 0.468, 0.037, 0.063, 0.064, iron);
         }
+        B(u, h + 0.262, 0.45, 0.269, 0.095, 0.016, rubber);
+        bar(
+          P(u - 0.111, h + 0.268, 0.508),
+          P(u + 0.111, h + 0.268, 0.508),
+          0.019,
+          edge,
+        );
+        bar(
+          P(u - 0.075, h + 0.268, 0.508),
+          P(u + 0.075, h + 0.268, 0.508),
+          0.023,
+          rubber,
+        );
         if (kind === "charge" || kind === "relay") {
-          for (let b = 0; b < 4; b++)
+          B(u, h + 0.137, 0.458, 0.349, 0.113, 0.03, dark);
+          for (const a of [-1, 1]) {
+            F(u + a * 0.124, h + 0.139, 0.473, 0.018, 0.037, rubber);
+            F(u + a * 0.124, h + 0.139, 0.491, 0.004, 0.021, paint);
+          }
+          for (let b = 0; b < 5; b++)
             B(
-              u - 0.136 + b * 0.09,
-              h + 0.16,
-              0.49,
-              0.056,
-              0.078,
-              0.024,
-              b + j < 4 ? jade : oxide,
+              u - 0.06 + 0.03 * b,
+              h + 0.14,
+              0.478,
+              0.019,
+              0.033,
+              0.011,
+              b < ((j + k) % 5) + 1 ? jade : rubber,
             );
-          curve(
-            (t) =>
-              P(
-                u + 0.24 * t,
-                h + 0.28 - 0.22 * Math.sin(pi * t),
-                0.49 + 0.088 * Math.sin(t * pi),
-              ),
-            9,
-            0.019,
-          );
+        } else if (kind === "aid") {
+          B(u, h + 0.138, 0.46, 0.134, 0.04, 0.024, red);
+          B(u, h + 0.138, 0.46, 0.04, 0.134, 0.024, red);
+        } else {
+          B(u, h + 0.143, 0.463, 0.21, 0.078, 0.017, bone);
+          for (let b = 0; b < 12; b++)
+            B(
+              u - 0.086 + b * 0.012,
+              h + 0.143,
+              0.475,
+              0.003 + 0.003 * (b % 3),
+              0.05,
+              0.007,
+              dark,
+            );
         }
       }
     }
@@ -471,8 +520,30 @@ for (const {
         0.029,
         j === 1 ? oxide : rubber,
       );
-    for (let z = t + 1; z < b; z += 2.6)
-      box(a + 0.2, 4.07, z, 0.75, 1.02, 0.062, dark);
+    for (const [z, sign] of [
+      [t, 1],
+      [b, -1],
+    ]) {
+      box(a + 0.2, 4.19, z + sign * 0.218, 0.676, 0.332, 0.226, dark);
+      for (let j = 0; j < 6; j++)
+        bar(
+          [a + j * 0.079, 4.19, z + sign * 0.285],
+          [a + j * 0.079, 4.19, z + sign * 0.385],
+          0.039,
+          edge,
+        );
+    }
+    for (let q = 1; q <= 2; q++) {
+      const z = t + 0.28 + (q * (b - t - 0.56)) / 3;
+      box(a + 0.2, 4.19, z, 0.636, 0.167, 0.094, iron);
+      for (const j of [-1, 1])
+        bar(
+          [a + 0.2 + j * 0.28, 4.12, z],
+          [a + 0.2 + j * 0.28, 4.61, z],
+          0.021,
+          edge,
+        );
+    }
   }
   for (let side = 0; side < 2; side++) {
     const x = side ? r - 0.21 : l + 0.21,
@@ -486,17 +557,89 @@ for (const {
           bar([x, y, z + off], [x + 0.14 * sg, y, z + off], 0.036, edge);
       for (let j = 0; j < 6; j++)
         box(x + sg * 0.113, 2.17 + 0.127 * j, z, 0.03, 0.08, 1.15, rubber);
-      for (let j = 0; j < 3; j++)
-        curve(
-          (f) => [
-            x + sg * (0.14 + 0.035 * Math.sin(pi * f)),
-            1.86 - 0.48 * Math.sin(f * pi) - 0.09 * j,
-            z + 1.6 * f - 0.8,
-          ],
-          10,
-          0.019,
-          j === 1 ? oxide : rubber,
+      const style = Math.abs(Math.floor((z - t) / 2) + l + side) % 4;
+      const skin = (u, h, v, w, H, d, c) =>
+        box(x + sg * v, h, z + u, d, H, w, c);
+      const peg = (u, h, v, d, r, c) =>
+        bar([x + sg * v, h, z + u], [x + sg * (v + d), h, z + u], r, c);
+      skin(0, 1.42, 0.121, 1.31, 1.1, 0.029, rubber);
+      skin(0, 1.42, 0.148, 1.256, 1.047, 0.036, style === 2 ? blue : iron);
+      for (const a of [-1, 1]) {
+        for (const b of [-1, 1]) {
+          peg(a * 0.568, 1.42 + b * 0.469, 0.164, 0.012, 0.032, dark);
+          peg(a * 0.568, 1.42 + b * 0.469, 0.174, 0.013, 0.019, edge);
+        }
+        skin(-0.614, 1.42 + a * 0.276, 0.178, 0.117, 0.143, 0.043, dark);
+        bar(
+          [x + sg * 0.204, 1.31 + a * 0.276, z - 0.613],
+          [x + sg * 0.204, 1.53 + a * 0.276, z - 0.613],
+          0.023,
+          edge,
         );
+      }
+      skin(0.49, 1.42, 0.176, 0.102, 0.272, 0.031, rubber);
+      skin(0.49, 1.45, 0.206, 0.046, 0.151, 0.037, edge);
+      if (style === 0) {
+        for (const a of [-0.32, 0.123]) {
+          peg(a, 1.56, 0.164, 0.05, 0.177, dark);
+          peg(a, 1.56, 0.214, 0.032, 0.157, edge);
+          peg(a, 1.56, 0.246, 0.01, 0.132, bone);
+          for (let i = 0; i < 12; i++)
+            peg(
+              a + 0.108 * Math.cos((i * pi) / 6),
+              1.56 + 0.108 * Math.sin((i * pi) / 6),
+              0.255,
+              0.008,
+              0.008,
+              rubber,
+            );
+          bar(
+            [x + sg * 0.268, 1.56, z + a],
+            [x + sg * 0.268, 1.65, z + a + (a < 0 ? -0.05 : 0.047)],
+            0.012,
+            red,
+          );
+        }
+        skin(-0.094, 1.211, 0.177, 0.71, 0.119, 0.038, dark);
+        for (let i = 0; i < 8; i++)
+          skin(
+            -0.37 + i * 0.08,
+            1.21,
+            0.204,
+            0.046,
+            0.042,
+            0.019,
+            i < 5 ? jade : oxide,
+          );
+      } else if (style === 1) {
+        skin(-0.09, 1.42, 0.17, 0.805, 0.632, 0.04, dark);
+        for (let j = 0; j < 9; j++)
+          skin(-0.09, 1.16 + j * 0.066, 0.205, 0.753, 0.022, 0.047, edge);
+      } else if (style === 2) {
+        skin(-0.086, 1.56, 0.186, 0.772, 0.286, 0.05, rubber);
+        for (let i = 0; i < 7; i++) {
+          skin(-0.394 + i * 0.103, 1.56, 0.22, 0.078, 0.2, 0.034, dark);
+          skin(
+            -0.394 + i * 0.103,
+            i === 1 ? 1.51 : 1.61,
+            0.252,
+            0.054,
+            0.064,
+            0.039,
+            i === 1 ? red : bone,
+          );
+        }
+      } else {
+        skin(-0.16, 1.61, 0.177, 0.591, 0.165, 0.025, dark);
+        for (const a of [-1, 1])
+          peg(-0.16 + 0.206 * a, 1.6, 0.18, 0.079, 0.031, edge);
+        bar(
+          [x + sg * 0.259, 1.6, z - 0.366],
+          [x + sg * 0.259, 1.6, z + 0.046],
+          0.028,
+          rubber,
+        );
+      }
     }
   }
 }
@@ -594,6 +737,22 @@ for (const [x, z, len, vertical] of [
         0.034,
         j === 3 ? oxide : rubber,
       );
+    for (const joint of [u, end]) {
+      box(
+        ...p(joint, 4.156, 1.676),
+        vertical ? 0.563 : 0.157,
+        0.729,
+        vertical ? 0.157 : 0.563,
+        iron,
+      );
+      box(
+        ...p(joint, 3.825, 1.676),
+        vertical ? 0.599 : 0.194,
+        0.149,
+        vertical ? 0.194 : 0.599,
+        dark,
+      );
+    }
     if (end - u < 5) continue;
     const side = u % 16 ? 1 : -1;
     box(
@@ -611,6 +770,13 @@ for (const [x, z, len, vertical] of [
         vertical ? 1.12 : 0.054,
         iron,
       );
+    box(
+      ...p(u + 2, 3.524, side * 2.91),
+      vertical ? 0.36 : 0.971,
+      0.247,
+      vertical ? 0.971 : 0.36,
+      dark,
+    );
     for (let j = 0; j < 3; j++)
       bar(
         p(u + 1.71 + j * 0.24, 2.43, side * 2.91),

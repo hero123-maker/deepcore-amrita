@@ -1,3 +1,4 @@
+import { gateSound } from "./sound.js";
 import "./pressure.js";
 import { fascia } from "./outfit.js";
 import * as T from "three";
@@ -220,7 +221,8 @@ export function doors(p) {
       (0.59 +
         1.18 *
           T.MathUtils.smoothstep(
-            (turn && z === 0 ? 3.8 : 5.3) - Math.hypot(p.x - x, p.z - z),
+            ((turn && z === 0) || (!turn && x === 0) ? 3.8 : 5.3) -
+              Math.hypot(p.x - x, p.z - z),
             0,
             2.1,
           ));
@@ -228,62 +230,83 @@ export function doors(p) {
       x === 64 && z === 0 && (!p.suited || p.travel || p.trip)
         ? s * 0.59
         : offset;
+    if (s === 1 && !p.site) gateSound(leaf, (open - 0.59) / 1.18);
     leaf.position.set(x + (turn ? 0 : open), 0, z + (turn ? -open : 0));
   }
 }
 // Instruments have physical consoles, recessed glass and distinct instrument faces.
 function instrument(x, y, z, w, a = 0, plot = false) {
-  const screen = panel(x, y, z, w, w * 0.56, a, (g, W, H) => {
-    g.fillStyle = "#081e26";
-    g.fillRect(0, 0, W, H);
-    g.fillStyle = "#63c6c6";
-    g.fillRect(0, 0, W, 68);
-    g.fillStyle = "#0b2228";
-    g.font = "35px Barlow, sans-serif";
-    g.fillText(
-      plot ? "AMRITA    /    BATHYMETRY" : "AMRITA    /    ACOUSTIC ARRAY",
-      20,
-      48,
-    );
-    g.strokeStyle = "#234450";
-    g.lineWidth = 2;
-    for (let i = 0; i < 22; i++) {
-      g.beginPath();
-      g.moveTo(i * 36, 82);
-      g.lineTo(i * 36, H);
-      g.stroke();
-    }
-    for (let i = 0; i < 13; i++) {
-      g.beginPath();
-      g.moveTo(12, 90 + i * 36);
-      g.lineTo(756, 90 + i * 36);
-      g.stroke();
-    }
-    for (let j = 0; j < 19; j++) {
-      g.strokeStyle = j === 9 ? "#ffb362" : "#69dede";
-      g.lineWidth = j === 9 ? 6 : 2;
-      g.beginPath();
-      for (let i = 0; i < 420; i++) {
-        const t = (i * tau) / 419,
-          r = (j + 3) * (10 + Math.sin(t * 5 + j * 0.11) + Math.cos(t * 3) * 2);
-        const u = plot ? 385 + 1.48 * r * Math.cos(t) : 20 + i * 1.72,
-          v = plot
-            ? 318 + r * Math.sin(t)
-            : 129 +
-              j * 20 +
-              Math.sin(i * 0.06 + j * 0.2) * 13 +
-              Math.sin(i * 0.2) * 8;
-        g.lineTo(u, v);
+  const screen = panel(
+    x,
+    y,
+    z,
+    w,
+    w * 0.56,
+    a,
+    (g, W, H, time) => {
+      g.fillStyle = "#081e26";
+      g.fillRect(0, 0, W, H);
+      g.fillStyle = "#63c6c6";
+      g.fillRect(0, 0, W, 68);
+      g.fillStyle = "#0b2228";
+      g.font = "35px Barlow, sans-serif";
+      g.fillText(
+        plot ? "AMRITA    /    BATHYMETRY" : "AMRITA    /    ACOUSTIC ARRAY",
+        20,
+        48,
+      );
+      g.strokeStyle = "#234450";
+      g.lineWidth = 2;
+      for (let i = 0; i < 22; i++) {
+        g.beginPath();
+        g.moveTo(i * 36, 82);
+        g.lineTo(i * 36, H);
+        g.stroke();
       }
-      g.stroke();
-    }
-    for (let i = 0; i < 10; i++) {
-      g.fillStyle = i % 4 ? "#5fc3bf" : "#fba64b";
-      g.fillRect(785, 95 + i * 46, 165 - i * 11, 11);
-      g.fillStyle = "#466573";
-      g.fillRect(785, 112 + i * 46, 191, 7);
-    }
-  });
+      for (let i = 0; i < 13; i++) {
+        g.beginPath();
+        g.moveTo(12, 90 + i * 36);
+        g.lineTo(756, 90 + i * 36);
+        g.stroke();
+      }
+      for (let j = 0; j < 19; j++) {
+        g.strokeStyle = j === 9 ? "#ffb362" : "#69dede";
+        g.lineWidth = j === 9 ? 6 : 2;
+        g.beginPath();
+        for (let i = 0; i < 420; i++) {
+          const t = (i * tau) / 419,
+            r =
+              (j + 3) *
+              (10 + Math.sin(t * 5 + j * 0.11 + time) + Math.cos(t * 3) * 2);
+          const u = plot ? 385 + 1.48 * r * Math.cos(t) : 20 + i * 1.72,
+            v = plot
+              ? 318 + r * Math.sin(t)
+              : 129 +
+                j * 20 +
+                Math.sin(i * 0.06 + j * 0.2 - time * 3) * 13 +
+                Math.sin(i * 0.2 - time * 5) * (7 + 3 * Math.sin(time + j));
+          g.lineTo(u, v);
+        }
+        g.stroke();
+      }
+      for (let i = 0; i < 10; i++) {
+        g.fillStyle = i % 4 ? "#5fc3bf" : "#fba64b";
+        g.fillRect(
+          785,
+          95 + i * 46,
+          144 - i * 10 + 32 * Math.cos(time * 2 + i),
+          11,
+        );
+        g.fillStyle = "#466573";
+        g.fillRect(785, 112 + i * 46, 191, 7);
+      }
+      const scan = 20 + (((time % 4) + 4) % 4) * 180;
+      g.fillStyle = "#72f5ef55";
+      g.fillRect(scan, 85, 4, 443);
+    },
+    1024,
+    true,
+  );
   if (plot) screen.rotation.x = -pi / 2;
 }
 function bench(x, z, kind) {
@@ -318,6 +341,22 @@ function bench(x, z, kind) {
         bar([x + u, 1.45, z], [x + u, 1.52, z], 0.237, oxide);
       }
     } else {
+      const face = z > 0 ? -1 : 1;
+      box(x, 1.48, z - 0.066 * face, 1.612, 0.941, 0.121, rubber);
+      box(x, 1.006, z, 1.41, 0.039, 0.348, iron);
+      for (const side of [-1, 1]) {
+        for (let j = 0; j < 4; j++)
+          box(
+            x + side * 0.783,
+            1.24 + j * 0.136,
+            z - 0.002 * face,
+            0.027,
+            0.066,
+            0.018,
+            edge,
+          );
+        box(x + side * 0.62, 1.951, z, 0.256, 0.036, 0.176, dark);
+      }
       instrument(x, 1.48, z, 1.52, z > 0 ? pi : 0);
       box(x, 1.48, z + (z > 0 ? 0.04 : -0.04), 1.59, 0.96, 0.07, dark);
       for (let u of [-1, 1])
@@ -457,6 +496,20 @@ for (const {
         j === 1 ? 0.17 : 0.104,
         j === 1 ? oxide : dark,
       );
+      for (const side of [-1, 1]) {
+        const from = side === 1 ? l : r;
+        const collar = (d, D, radius, c) =>
+          bar(
+            [from + side * d, 4.12, z],
+            [from + side * D, 4.12, z],
+            radius,
+            c,
+          );
+        const rad = j === 1 ? 0.17 : 0.104;
+        collar(0.09, 0.31, rad + 0.057, dark);
+        collar(0.31, 0.376, rad + 0.045, edge);
+        collar(0.376, 0.48, rad + 0.022, rubber);
+      }
       for (let x = l + 2; x < r; x += 4)
         bar([x, 4.12, z], [x + 0.12, 4.12, z], 0.195, edge);
     }
@@ -479,12 +532,19 @@ for (const {
   }
 }
 for (let s of [-1, 1]) {
+  box(-5 + s * 1.8, 1.42, -48, 0.634, 0.495, 0.736, dark);
+  box(-5 + s * 1.8, 1.68, -48, 0.64, 0.042, 0.742, edge);
+  box(-5 + s * 1.8, 4.48, -47.84, 0.674, 0.323, 0.648, dark);
   for (let j = 0; j < 3; j++) {
     const curve = (t) => [
       -5 + s * 1.8 + Math.sin(4 * t + j) * 0.21,
       4.38 - t * 2.77,
       -48 + 0.16 * j + Math.sin(5 * t) * 0.21,
     ];
+    for (const t of [0, 1]) {
+      const [X, Y, Z] = curve(t);
+      bar([X, Y - 0.09, Z], [X, Y + 0.14, Z], 0.044, iron);
+    }
     for (let i = 0; i < 16; i++)
       bar(curve(i / 16), curve((i + 1) / 16), 0.026, rubber);
   }
@@ -520,6 +580,26 @@ function workshop(x, z, w, s) {
   beam(...at(0, 2.51, -0.23), 1.67, 1.43, s < 0);
   for (const sign of [-1, 1]) {
     const u = sign * w * 0.33;
+    for (const k of [-1, 1]) {
+      const X = u + k * w * 0.118;
+      bar(at(X, 0.003, -0.513), at(X, 0.067, -0.513), 0.093, rubber);
+      bar(at(X, 0.056, -0.513), at(X, 0.122, -0.513), 0.069, iron);
+      bar(at(X, 0.94, -0.674), at(X, 0.94, -0.656), 0.019, dark);
+    }
+    box(...at(u, 0.841, -0.612), w * 0.273, 0.046, 0.071, rubber);
+    bar(
+      at(sign * w * 0.47, 3.72, 0.36),
+      at(sign * w * 0.47, 4.58, 0.36),
+      0.074,
+      iron,
+    );
+    for (const h of [1.026, 2.49, 3.79, 4.42])
+      bar(
+        at(sign * w * 0.47, h - 0.037, 0.36),
+        at(sign * w * 0.47, h + 0.037, 0.36),
+        0.114,
+        edge,
+      );
     box(...at(u, 0.47, 0), w * 0.31, 0.91, 1.18, dark);
     for (let i = 0; i < 4; i++) {
       box(
@@ -552,22 +632,43 @@ function workshop(x, z, w, s) {
           : "DRIVE",
     Math.floor(x) % 11,
   );
+  const mid = w * 0.11 + 0.45 - 0.23;
+  box(...at(mid, 1.026, 0.02), 1.166, 0.081, 0.246, rubber);
+  box(...at(mid, 1.071, 0.02), 1.127, 0.022, 0.218, iron);
   for (let i = 0; i < 6; i++) {
     const u = w * 0.11 + i * 0.18;
     bar(at(u, 1.51, 0.36), at(u, 2.34, 0.36), 0.035, edge);
+    box(...at(u, 2.325, 0.382), 0.118, 0.122, 0.193, dark);
+    for (const h of [1.822, 2.257])
+      bar(at(u, h - 0.019, 0.36), at(u, h + 0.019, 0.36), 0.054, edge);
     box(...at(u, 1.65, 0.29), 0.113, 0.26, 0.14, i % 2 ? teal : oxide);
-    const path = (t) =>
-      at(
-        u - 0.39 * t,
-        1.52 - 0.43 * t - 0.23 * Math.sin(t * pi),
-        0.29 - 0.42 * t,
+    const lower = u - 0.23;
+    bar(at(lower, 1.08, 0.02), at(lower, 1.115, 0.02), 0.066, edge);
+    bar(at(lower, 1.115, 0.02), at(lower, 1.175, 0.02), 0.041, rubber);
+    bar(at(u, 1.47, 0.29), at(u, 1.55, 0.29), 0.047, iron);
+    const path = (t) => {
+      const bend = t * t * (3 - 2 * t);
+      return at(
+        u - 0.23 * bend,
+        1.51 - 0.36 * t,
+        0.29 - 0.27 * bend - 0.062 * Math.sin(pi * t) ** 2,
       );
+    };
     for (let j = 0; j < 10; j++)
       bar(path(j * 0.1), path((j + 1) * 0.1), 0.022, i % 3 ? rubber : paint);
   }
   for (let i = 0; i < 3; i++) {
     const u = w * 0.35 - i * 0.31;
     bar(at(u, 1, -0.35), at(u, 1.28 - i * 0.061, -0.35), 0.121, dark);
+    const top = 1.28 - i * 0.061;
+    bar(at(u, 0.987, -0.35), at(u, 1.011, -0.35), 0.144, rubber);
+    bar(at(u, top - 0.011, -0.35), at(u, top + 0.014, -0.35), 0.096, iron);
+    bar(at(u, top + 0.014, -0.35), at(u, top + 0.018, -0.35), 0.064, rubber);
+    for (let k = 0; k < 6; k++) {
+      const X = u + 0.079 * Math.sin((k * pi) / 3),
+        Z = -0.35 + 0.079 * Math.cos((k * pi) / 3);
+      bar(at(X, top + 0.012, Z), at(X, top + 0.02, Z), 0.008, edge);
+    }
     for (const h of [1.033, 1.24 - i * 0.061])
       bar(at(u, h, -0.35), at(u, h + 0.027, -0.35), 0.146, edge);
   }

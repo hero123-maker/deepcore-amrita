@@ -18,6 +18,16 @@ for(const item of scene.children){
  }
 }
 window.gaps=[];
+// Sample actual slabs, independent of walkable regions. Leave the moving carrier pit free.
+for(const v of [-.7,0,.7]){
+ for(let i=0;i<100;i++){
+ const f=(i+.5)/100;
+ for(const p of [new T.Vector3(-50+10*f,-.1,v),new T.Vector3(v,-.1,-43+10*f),new T.Vector3(64+4*f,-.1,v)])
+ if(!walls.some(b=>b.containsPoint(p)))window.gaps.push(p.toArray());
+ }
+ const pit=new T.Vector3(62,-.1,v);
+ if(walls.some(b=>b.containsPoint(pit)))window.gaps.push(pit.toArray());
+}
 for(const [x,z,turn] of portals){
  doors({x,z,suited:true});
  scene.updateMatrixWorld(true);

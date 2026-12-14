@@ -163,7 +163,29 @@ export function alloy(overview) {
  float spec=exp(-sq(footprint*vec2(1.34,4.2)))*smoothstep(.06,.55,R.y);
  float rough=smoothstep(.18,.88,m.r*.64+g.r*.36);
  float fres=pow(1.-abs(dot(v,n)),3.);
+ // Warm light from the reading recess on the residential decks.
+ float cabinX=abs(P.x+84.75);
+ if(cabinX>3. && cabinX<10. && P.z>-12. && P.z<24. && abs(P.y)>0.1){
+   vec3 bedside=vec3(cabinX-8.,height-2.48,mod(P.z+12.,6.)-.36);
+   lighting+=vec3(1.,.57,.29)*1.33*exp(-dot(bedside*vec3(.44,.72,.63),bedside*vec3(.44,.72,.63)));
+ }
  color=alloyColor*lighting;
+ // Folded edges and captive screws on flat enclosure faces, fading at distance.
+ vec3 face=step(abs(abs(coord)-.5),vec3(.00005));
+ if(dot(face,vec3(1.))==1. && all(lessThanEqual(abs(coord),vec3(.5001)))){
+   vec3 margin=e+face*100.;
+   float side=min(margin.x,min(margin.y,margin.z));
+   float farSide=margin.x+margin.y+margin.z-100.-side;
+   vec3 planeSize=dim+100.*face;
+   float span=min(planeSize.x,min(planeSize.y,planeSize.z));
+   float closeUp=1.-smoothstep(2.,7.,dist);
+   if(span>.26 && an.y<.99 && closeUp>0.){
+     float inset=abs(side-.017);
+     float head=length(vec2(side,farSide)-.043);
+     color*=1.-closeUp*(.49*(1.-smoothstep(.001,.004,inset))+.6*(1.-smoothstep(.009,.014,head)));
+     color+=steel*closeUp*(.12*(1.-smoothstep(.006,.009,head))+.045*(1.-smoothstep(.001,.004,abs(side-.022))));
+   }
+ }
  color+=steel*(.028+rough*.19)*spec*(.35+fres);
  color+=bulb*pow(max(0.,dot(R,Ld)),28.)*.074*rough;
  color+=edge*(.022+.11*m.r)*(.17+facing+.4*pool)*steel;

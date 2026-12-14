@@ -1,3 +1,4 @@
+import { soft } from "./upholstery.js";
 import { box, bar, pi, iron, dark, paint, oxide, edge } from "./kit.js";
 import { fascia } from "./outfit.js";
 import * as T from "three";
@@ -198,32 +199,30 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
     B(u, 0.739, v - 0.21, 0.49, 0.55, 0.077, teal);
   };
   const consoleAt = (u, v) => {
-    B(u, 1.33, v, 0.94, 0.54, 0.089, charcoal);
-    B(u, 1.33, v - 0.052, 0.87, 0.462, 0.02, 0x14424a);
-    for (let j = 0; j < 5; j++)
-      B(
-        u - 0.23,
-        1.44 - 0.061 * j,
-        v - 0.07,
-        0.245 + 0.095 * Math.sin(index + j),
-        0.017,
-        0.02,
-        j === 2 ? amber : led,
-      );
-    for (let j = 0; j < 8; j++)
-      B(
-        u + 0.044 + j * 0.041,
-        1.33,
-        v - 0.072,
-        0.022,
-        0.09 + 0.15 * Math.abs(Math.sin(j + index)),
-        0.02,
-        j === 3 ? amber : edge,
-      );
+    soft(P(u, 1.33, v), 0.94, 0.54, 0.089, charcoal);
+    fascia(
+      ...P(u, 1.33, v - 0.051),
+      0.852,
+      -s,
+      { lab: "ASSAY", desk: "UPLINK", med: "VITALS" }[type] || "SYSTEM",
+      index % 11,
+    );
     B(u, 1, v, 0.11, 0.33, 0.09, edge);
     B(u, 0.917, v - 0.37, 0.68, 0.043, 0.23, charcoal);
     for (let j = 0; j < 4; j++)
-      B(u, 0.94, v - 0.45 + j * 0.05, 0.62, 0.012, 0.017, edge);
+      for (let i = -6; i <= 6; i++)
+        B(
+          u + i * 0.046,
+          0.945,
+          v - 0.45 + j * 0.051,
+          0.041,
+          0.014,
+          0.043,
+          i === 6 && j === 2 ? oxide : steel,
+        );
+    B(u, 1.082, v - 0.046, 0.34, 0.008, 0.01, iron);
+    B(u + 0.398, 1.082, v - 0.046, 0.024, 0.006, 0.01, led);
+    B(u, 0.902, v, 0.38, 0.025, 0.19, dark);
   };
   // Every fixture fits its collision footprint. Cabinet doors face the aisle.
   if (type === "cart") {
@@ -250,9 +249,16 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
       for (let v of [-0.51, 0.51]) V(1.177 * u, 0, v, 2.68, 0.04, iron);
     for (let h of [0.4, 1.67]) {
       B(0, h, 0, 2.45, 0.103, 1.06, dark);
-      B(0, h + 0.145, 0, 2.32, 0.179, 1, linen);
-      B(0.84, h + 0.283, 0, 0.506, 0.128, 0.82, 0xb6c4bf);
-      B(-0.433, h + 0.284, 0, 1.43, 0.135, 1.04, h > 1 ? trim : steel);
+      soft(P(0, h + 0.145, 0), 2.32, 0.179, 1, linen);
+      soft(P(0.84, h + 0.283, 0), 0.506, 0.128, 0.82, 0xb6c4bf, true);
+      soft(
+        P(-0.433, h + 0.284, 0),
+        1.43,
+        0.135,
+        1.04,
+        h > 1 ? trim : steel,
+        true,
+      );
       B(0.99, h + 0.762, 0.45, 0.337, 0.06, 0.057, amber);
       B(0.995, h + 0.552, 0.454, 0.287, 0.23, 0.05, dark);
       B(0, h + 0.072, 0.521, 2.42, 0.054, 0.03, edge);
@@ -274,10 +280,10 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
       );
     line(-1.2, 2.027, 0.05, -1.2, 2.027, 0.5, 0.026, paint);
   } else if (type === "meal") {
-    B(0, 0.798, 0, 3.16, 0.088, 0.98, linen);
+    soft(P(0, 0.798, 0), 3.16, 0.088, 0.98, linen);
     for (let k of [-1, 1]) {
       B(k * 1.09, 0.38, 0, 0.14, 0.764, 0.86, dark);
-      B(0, 0.449, k * 0.878, 3.066, 0.092, 0.451, teal);
+      soft(P(0, 0.449, k * 0.878), 3.066, 0.092, 0.451, teal);
       for (let j of [-1, 1])
         B(j * 1.1, 0.22, k * 0.878, 0.11, 0.44, 0.37, iron);
       for (let j = -1; j <= 1; j++)
@@ -293,9 +299,9 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
     }
   } else if (type === "bed") {
     B(0, 0.362, 0, 1.53, 0.697, 0.85, iron);
-    B(0, 0.777, 0, 2.245, 0.174, 1.04, linen);
-    B(-0.42, 0.9, 0, 1.33, 0.154, 1, teal);
-    B(0.77, 0.961, 0, 0.44, 0.152, 0.857, linen);
+    soft(P(0, 0.777, 0), 2.245, 0.174, 1.04, linen);
+    soft(P(-0.42, 0.9, 0), 1.33, 0.154, 1, teal, true);
+    soft(P(0.77, 0.961, 0), 0.44, 0.152, 0.857, linen, true);
     V(1.213, 0, 0.447, 2.24, 0.036, edge);
     B(1.08, 1.927, 0.447, 0.222, 0.39, 0.111, linen);
     B(1.236, 1.44, 0, 0.14, 0.441, 0.59, steel);
@@ -339,7 +345,7 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
       );
     V(0.4, 0.5, 0, 0.166, 0.083, linen);
   } else if (type === "desk" || type === "lab" || type === "cook") {
-    B(0, 0.852, 0.391, 2.69, 0.09, 1.15, edge);
+    soft(P(0, 0.852, 0.391), 2.69, 0.09, 1.15, edge);
     for (let u of [-1, 1]) {
       B(u * 1.119, 0.41, 0.391, 0.364, 0.815, 1, dark);
       for (let j = 0; j < 3; j++)
@@ -362,11 +368,61 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
       B(0.534, 1.673, 0.607, 0.85, 0.045, 0.058, white);
     }
     if (type === "cook") {
-      for (let j = -1; j <= 1; j++) {
-        V(j * 0.83, 0.9, 0.377, 0.39, 0.322, iron);
-        V(j * 0.83, 1.29, 0.377, 0.052, 0.34, edge);
-        V(j * 0.83, 1.335, 0.377, 0.046, 0.077, dark);
+      // Enclosed range, enamel fireback and removable filter cassette.
+      B(0, 0.44, 0.39, 1.86, 0.74, 1.07, charcoal);
+      B(0, 0.469, -0.151, 1.78, 0.62, 0.035, iron);
+      B(0, 0.415, -0.175, 1.52, 0.37, 0.024, charcoal);
+      for (const h of [0.33, 0.432]) B(0, h, -0.19, 1.39, 0.011, 0.012, steel);
+      for (const sign of [-1, 1])
+        line(
+          sign * 0.69,
+          0.566,
+          -0.18,
+          sign * 0.69,
+          0.566,
+          -0.252,
+          0.023,
+          edge,
+        );
+      line(-0.7, 0.566, -0.252, 0.7, 0.566, -0.252, 0.022, edge);
+      for (let j = -2; j <= 2; j++) {
+        line(0.33 * j, 0.697, -0.158, 0.33 * j, 0.697, -0.226, 0.055, dark);
+        B(0.33 * j, 0.722, -0.229, 0.006, 0.028, 0.007, linen);
       }
+      B(0, 1.44, 0.914, 2.65, 1.09, 0.08, dark);
+      for (let i = -6; i <= 6; i++)
+        for (let j = 0; j < 5; j++)
+          B(
+            i * 0.202,
+            1.006 + j * 0.216,
+            0.864,
+            0.197,
+            0.21,
+            0.025,
+            (i + j) % 4 ? steel : iron,
+          );
+      for (let j = -1; j <= 1; j++) {
+        const u = j * 0.824;
+        V(u, 0.897, 0.345, 0.022, 0.355, charcoal);
+        for (let k = 0; k < 4; k++)
+          V(
+            u,
+            0.918 + 0.004 * k,
+            0.345,
+            0.004,
+            0.313 - k * 0.063,
+            k % 2 ? dark : iron,
+          );
+        if ((index + j) % 3 === 0) continue;
+        V(u, 0.934, 0.345, 0.283, 0.235, j ? steel : oxide);
+        V(u, 1.215, 0.345, 0.032, 0.248, edge);
+        V(u, 1.247, 0.345, 0.052, 0.056, dark);
+        for (const sign of [-1, 1])
+          B(u + sign * 0.281, 1.149, 0.345, 0.119, 0.05, 0.112, charcoal);
+      }
+      for (let i = -8; i <= 8; i++)
+        B(i * 0.135, 1.972, 0.46, 0.097, 0.032, 0.58, charcoal);
+      B(0, 2.069, -0.14, 2.56, 0.039, 0.025, paint);
       B(0, 2.17, 0.401, 2.64, 0.38, 1.063, iron);
       B(0, 1.976, -0.012, 1.98, 0.046, 0.091, amber);
       B(0, 3.136, 0.584, 0.812, 1.64, 0.724, dark);
@@ -376,6 +432,13 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
     B(0, 0.702, 0, 3, 0.094, 2, iron);
     for (let k = -1; k <= 1; k++)
       B(k * 0.898, 0.35, -0.939, 0.75, 0.48, 0.042, steel);
+    for (let i = -1; i <= 1; i++) {
+      B(i * 0.898, 0.35, -0.967, 0.68, 0.39, 0.027, dark);
+      for (let j = 0; j < 3; j++) {
+        B(i * 0.898, 0.218 + j * 0.133, -0.986, 0.658, 0.12, 0.021, iron);
+        B(i * 0.898, 0.24 + j * 0.133, -1, 0.23, 0.023, 0.017, edge);
+      }
+    }
     if (type === "rov") {
       for (let u of [-1, 1])
         for (let v of [-1, 1]) {
@@ -429,6 +492,19 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
     for (let k = -6; k <= 6; k++) {
       B(k * 0.662, 1.274, 0, 0.636, 2.53, 0.731, steel);
       if (type === "locker") {
+        for (const h of [0.38, 1.91])
+          V(k * 0.662 - 0.284, h, -0.419, 0.158, 0.023, edge);
+        B(k * 0.662 - 0.106, 1.73, -0.421, 0.225, 0.092, 0.02, charcoal);
+        B(k * 0.662 - 0.106, 1.73, -0.433, 0.182, 0.055, 0.006, linen);
+        B(
+          k * 0.662 + 0.18,
+          1.31,
+          -0.45,
+          0.043,
+          0.037,
+          0.012,
+          k % 4 ? edge : paint,
+        );
         B(k * 0.662, 1.27, -0.38, 0.581, 2.34, 0.062, k % 3 ? iron : trim);
         B(k * 0.662 + 0.18, 1.239, -0.426, 0.065, 0.29, 0.04, dark);
         for (let j = 0; j < 4; j++)
@@ -452,6 +528,20 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
     B(0, 2.68, 0, w, 0.124, d, iron);
     if (type === "pump") {
       for (let j = -1; j <= 1; j++) {
+        for (let l = 0; l < 6; l++) {
+          const r = (l * pi) / 3;
+          line(
+            -0.47,
+            1.41 + 0.139 * Math.sin(r),
+            j * 0.79 + 0.139 * Math.cos(r),
+            -0.482,
+            1.41 + 0.139 * Math.sin(r),
+            j * 0.79 + 0.139 * Math.cos(r),
+            0.016,
+            edge,
+          );
+        }
+        line(-0.469, 1.41, j * 0.79, -0.49, 1.41, j * 0.79, 0.078, dark);
         V(0, 0.21, j * 0.79, 2.29, 0.34, j ? teal : edge);
         V(0, 2.5, j * 0.79, 0.91, 0.091, oxide);
         for (let h of [0.32, 1.89, 2.31]) V(0, h, j * 0.79, 0.065, 0.361, iron);
@@ -464,6 +554,17 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
         for (let k = -1; k <= 1; k++) {
           if ((index + k + j) % 13 === 0) continue;
           const y = 0.54 + j * 0.607;
+          B(0, y + 0.157, k * 0.818, w - 0.076, 0.023, 0.751, charcoal);
+          for (const side of [-1, 1])
+            B(
+              -w / 2 + 0.021,
+              y + 0.149,
+              k * 0.818 + side * 0.243,
+              0.037,
+              0.106,
+              0.075,
+              edge,
+            );
           B(
             0,
             y,

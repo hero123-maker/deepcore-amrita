@@ -5,6 +5,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox','--enable-unsafe-swiftshader'])
  w=int(sys.argv[1])
  t=b.new_page(viewport={'width':w,'height':w*9//16})
+ t.add_init_script('window.requestAnimationFrame=f=>window.nextFrame=f')
  t.on('pageerror',lambda e:print(e))
  t.on('console',lambda m:print(m.text[:1400]) if m.type=='error' else None)
  t.set_default_timeout(120000)
