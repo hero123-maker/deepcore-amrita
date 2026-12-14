@@ -134,10 +134,19 @@ export function fade(camera) {
     s.material.opacity = overview ? 0.6 : 0.65 * Math.exp(-0.022 * d);
   }
 }
-export function panel(x, y, z, width, height, angle, paintPanel) {
+export function panel(
+  x,
+  y,
+  z,
+  width,
+  height,
+  angle,
+  paintPanel,
+  resolution = 1024,
+) {
   const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = Math.round((1024 * height) / width);
+  c.width = resolution;
+  c.height = Math.round((resolution * height) / width);
   const g = c.getContext("2d");
   paintPanel(g, c.width, c.height);
   const t = new T.CanvasTexture(c);

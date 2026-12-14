@@ -37,7 +37,11 @@ with sync_playwright() as pw:
   run(back,7.5);run(left,8)
   u,v=-2.75,-8*sign
   stop(name+" room",x+(v if turn else u),z+(-u if turn else v),sign*4.8,True)
-  run(right,8);run(out,7.5)
+  run(right,8)
+  if name=="Deltra":
+   run(back,30.93);run(left,4.3);stop("Washroom",x-33.68,z-4.3,4.8,True)
+   run(right,4.3);run(out,30.93)
+  run(out,7.5)
   flight(right,left)
   run(back,4.75);stop(name+" return",x,z)
  run("d",28);tour("Deltra","swda",-60,-28,1)

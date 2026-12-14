@@ -10,12 +10,148 @@ const blue = 0x334b5c,
 export const white = new T.Color(3.06, 3.5, 3.55),
   amber = new T.Color(3.4, 2.84, 2.21),
   led = new T.Color(2.25, 3.21, 2.89);
-export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index) {
+export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
   const P = (u, h, v) => [x + a * u, h, z + s * v];
   const B = (u, h, v, W, H, D, m = iron) => box(...P(u, h, v), W, H, D, m);
   const V = (u, h, v, H, r, c) => bar(P(u, h, v), P(u, h + H, v), r, c);
   const line = (u, y, v, U, Y, Z, r, c) => bar(P(u, y, v), P(U, Y, Z), r, c);
   const trim = [teal, oxide, steel, paint, dark][index % 5];
+  // Rear service bay. Keep everything inside the original cabinet footprint.
+  if (
+    w === 8.9 &&
+    [
+      "bunk",
+      "gear",
+      "shower",
+      "wash",
+      "shop",
+      "rov",
+      "med",
+      "meal",
+      "lab",
+    ].includes(role)
+  ) {
+    const dry = ["bunk", "gear", "shower", "wash"].includes(role),
+      oil = ["shop", "rov"].includes(role);
+    B(0, 1.13, 0.36, 8.87, 2.26, 0.11, dark);
+    for (let i = -4; i <= 4; i++)
+      B(i * 1.1, 1.13, 0.01, 0.06, 2.26, 0.79, iron);
+    B(0, 2.26, 0, 8.88, 0.09, 0.82, iron);
+    for (let j = 0; j < 8; j++) {
+      const u = (j - 3.5) * 1.1,
+        n = (j + index) % 8;
+      B(u, 2.18, -0.27, 0.72, 0.037, 0.073, j % 3 ? white : amber);
+      B(u, 0.11, 0, 1.04, 0.16, 0.79, steel);
+      if (dry && n < 5) {
+        line(u - 0.55, 1.92, 0, u + 0.55, 1.92, 0, 0.026, edge);
+        for (const l of [-1, 1]) {
+          const p = u + l * 0.232;
+          B(
+            p,
+            1.54 + n * 0.043,
+            0,
+            0.34,
+            0.79 - n * 0.08,
+            0.095,
+            [linen, blue, teal, steel, oxide][(n + (l + 1)) % 5],
+          );
+          B(p, 1.8, -0.053, 0.34, 0.043, 0.012, linen);
+          if (n === 1 && l === 1) continue;
+          V(p, 0.19, 0, 0.47, 0.106, dark);
+          B(p, 0.26, -0.1, 0.217, 0.133, 0.37, charcoal);
+          V(p, 0.64, 0, 0.13, 0.063, edge);
+          line(p, 0.77, 0, p, 0.77, 0.31, 0.064, edge);
+        }
+      } else if (oil && n < 3) {
+        B(u, 0.236, -0.35, 1, 0.145, 0.07, paint);
+        V(u, 0.19, 0, 0.92, 0.325, n ? oxide : teal);
+        for (const y of [0.21, 0.49, 0.85, 1.1])
+          V(u, y, 0, 0.036, 0.339, steel);
+        V(u, 1.136, 0, 0.49, 0.055, edge);
+        line(u, 1.62, 0, u + 0.28, 1.62, 0, 0.039, edge);
+        V(u + 0.28, 1.48, 0, 0.14, 0.038, iron);
+        B(u, 0.69, -0.322, 0.26, 0.16, 0.017, linen);
+      } else {
+        for (let r = 0; r < 4; r++) {
+          const y = 0.21 + r * 0.476;
+          B(u, y, 0, 1.04, 0.044, 0.76, edge);
+          if (oil && r < 2) {
+            B(u, y + 0.223, 0, 0.98, 0.39, 0.72, trim);
+            B(u, y + 0.254, -0.387, 0.57, 0.053, 0.048, edge);
+          } else if (oil) {
+            for (let k = 0; k < 2; k++) {
+              const p = u - 0.241 + 0.48 * k;
+              line(p, y + 0.222, 0.25, p, y + 0.222, -0.19, 0.2, iron);
+              line(p, y + 0.222, -0.19, p, y + 0.222, -0.25, 0.15, edge);
+              line(p, y + 0.222, -0.25, p, y + 0.222, -0.33, 0.079, charcoal);
+              for (let b = 0; b < 8; b++)
+                V(
+                  p + 0.117 * Math.sin((b * pi) / 4),
+                  y + 0.206 + 0.117 * Math.cos((b * pi) / 4),
+                  -0.265,
+                  0.033,
+                  0.018,
+                  dark,
+                );
+            }
+          } else if (dry) {
+            B(u, y + 0.063, 0, 0.96, 0.08, 0.49, charcoal);
+            for (let k = 0; k < 4; k++) {
+              const p = u - 0.348 + 0.232 * k;
+              B(
+                p,
+                y + 0.111,
+                -0.21,
+                0.061,
+                0.018,
+                0.023,
+                k === n % 4 ? amber : led,
+              );
+              if ((k + n + r) % 5 === 0) continue;
+              B(p, y + 0.238, 0, 0.172, 0.28, 0.32, iron);
+              B(p, y + 0.377, 0, 0.118, 0.024, 0.26, paint);
+            }
+          } else if (role === "med" && (n + r) % 2) {
+            for (let k = 0; k < 3; k++)
+              B(
+                u,
+                y + 0.097 + k * 0.122,
+                0,
+                0.85 - k * 0.035,
+                0.114,
+                0.56,
+                k === 1 ? teal : linen,
+              );
+          } else {
+            const count = role === "lab" ? 6 : 3;
+            for (let k = 0; k < count; k++) {
+              const p = u + ((k + 0.5) / count - 0.5) * 0.93,
+                h = 0.2 + ((k + n + r) % 4) * 0.049;
+              V(
+                p,
+                y + 0.022,
+                -0.111,
+                h,
+                0.39 / count,
+                [linen, teal, oxide, blue][(k + n) % 4],
+              );
+              V(p, y + 0.022 + h, -0.111, 0.045, 0.31 / count, dark);
+              B(
+                p,
+                y + 0.14,
+                -0.111 - 0.39 / count,
+                0.55 / count,
+                0.079,
+                0.014,
+                linen,
+              );
+            }
+          }
+        }
+      }
+    }
+    return;
+  }
   const tray = (u, y, v) => {
     B(u, y, v, 0.6, 0.04, 0.35, dark);
     V(u, y + 0.02, v, 0.043, 0.138, linen);

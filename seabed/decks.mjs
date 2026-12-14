@@ -1,3 +1,4 @@
+import { recipeBook, fitRoom, sanitaryFloor } from "./schedule.mjs";
 // Local +X leads from a pressure landing into the two-flight stair core.
 export const sites = [
   { id: "D", name: "DELTRA", x: -56.75, z: -28 },
@@ -42,6 +43,15 @@ const plans = {
     "Command:brief Network:data Planning:brief Records:store Office:desk Rest:rest",
   ],
 };
+const recipes = new Map(),
+  next = recipeBook();
+for (const st of sites)
+  for (const h of levels)
+    if (h)
+      plans[st.id][h + 4].split(" ").forEach((word, i) => {
+        const id = st.id + code(h) + "-" + (i + 1);
+        recipes.set(id, next(word.split(":")[1], id));
+      });
 export function plan(site, k) {
   const id = site.id + code(k);
   const rooms = [],
@@ -54,7 +64,7 @@ export function plan(site, k) {
     const x = -6 - 11 * Math.floor(i / 2),
       s = i % 2 ? 1 : -1;
     const zone = id + "-" + (i + 1);
-    rooms.push({ label, kind, x, s, zone });
+    rooms.push({ label, kind, x, s, zone, kits: recipes.get(zone) });
     doors.push({ x, z: s * 2, zone, label, turn: false });
     const put = (type, u, v, w, d, a) =>
       items.push({ type, x: x + u, z: s * (v + 2), w, d, a, zone, s });
@@ -132,6 +142,7 @@ export function plan(site, k) {
       label: "SECTOR " + (i + 1),
       zone: id + "-C" + i,
     });
+  for (const r of rooms) fitRoom(r, items);
   return { id, rooms, items, doors, cuts };
 }
 const cache = new Map();
@@ -147,7 +158,8 @@ export function landing(s, u, v, y) {
   if (Math.abs(u) < 0.48 && Math.abs(v) > 0.92) return null;
   if (u >= 0) return base;
   if (!k) return u >= -1.2 && Math.abs(v) < 1.28 ? 0 : null;
-  if (u < -33.58 || Math.abs(v) > 15.57) return null;
+  if (u < -33.58) return sanitaryFloor(u, v) ? base : null;
+  if (Math.abs(v) > 15.57) return null;
   const { rooms, items, cuts } = getPlan(s, k);
   if (Math.abs(v) < 2.38) {
     if (Math.abs(v) > 1.6 && !rooms.some((r) => Math.abs(r.x - u) < 0.92))
@@ -230,5 +242,10 @@ export function boundaries(site, k) {
       to: r.zone,
     }),
   );
+  edges.push({
+    id: landing + "-WC",
+    from: landing + "-C3",
+    to: landing + "-WCROOM",
+  });
   return edges;
 }

@@ -258,7 +258,30 @@ test("Every new room has one unique boundary and one valid corridor segment", ()
         if (site.id === "D" && item.type === "meal") seats += 6;
       }
     }
-  assert.equal(seen.size, 165);
+  assert.equal(seen.size, 183);
   assert.equal(beds, 384);
   assert.equal(seats, 144);
+});
+import { stalls } from "./schedule.mjs";
+import { coreFloor } from "./decks.mjs";
+test("All washroom entrances, open stalls, closed doors and basins", () => {
+  for (const site of sites)
+    for (const k of levels) {
+      if (k === 0) continue;
+      const [x, z] = world(site, -30, 0),
+        y = k * rise,
+        p = { site, x, z, y };
+      const to = (u, v) => route(p, world(site, u, v));
+      to(-43, 0);
+      assert.equal(coreFloor(site, -43.6, 0, y), null);
+      assert.equal(coreFloor(site, -34, 1.35, y), null);
+      for (const c of stalls) {
+        to(c.x, 0);
+        if (c.open) {
+          to(c.x, c.s * 4.33);
+          to(c.x, 0);
+        } else assert.equal(coreFloor(site, c.x, c.s * 4.33, y), null);
+      }
+      to(-30, 0);
+    }
 });

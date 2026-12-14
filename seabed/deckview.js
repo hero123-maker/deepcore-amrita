@@ -1,3 +1,6 @@
+import { divide, services } from "./services.js";
+import { belongings } from "./belongings.js";
+import { sanitation } from "./sanitary.js";
 import * as T from "three";
 import {
   sites,
@@ -160,6 +163,7 @@ function stairs(site) {
 }
 function roomShell(r, i, boundary) {
   const { x, s, zone, label } = r;
+  services(r);
   for (let a of [-1, 1]) box(x + 3.43 * a, 2.3, s * 2, 4.14, 4.6, 0.235, iron);
   gate(
     x,
@@ -189,8 +193,6 @@ function roomShell(r, i, boundary) {
   for (let j = 0; j < 5; j++) {
     const z = s * (3.23 + j * 2.79);
     box(x, 4.25, z, 10.98, 0.454, 0.324, dark);
-    box(x, 3.962, z, 2.69, 0.295, 0.622, iron);
-    box(x, 3.804, z, 2.43, 0.059, 0.289, (i + j) % 4 ? white : amber);
     for (let a of [-1, 1])
       box(x + a * 3.51, 3.608, z, 1.354, 0.06, 0.171, j % 2 ? white : amber);
   }
@@ -206,7 +208,18 @@ function deck(s, k) {
     for (let s of [-1, 1]) box(x, 2.3, s * 2, 0.51, 4.6, 0.25, iron);
   for (let x of [-34, 0])
     for (let a of [-1, 1]) box(x, 2.31, a * 9, 0.243, 4.73, 14, iron);
-  box(-34, 2.3, 0, 0.26, 4.65, 4.34, iron);
+  sanitation();
+  gate(
+    -34,
+    0,
+    0,
+    true,
+    "WASHROOM",
+    "RETURN",
+    2.08,
+    s.id + code(k),
+    boundaries(s, k).at(-1),
+  );
   for (let a of [-1, 1]) {
     box(-17, 0.016, a * 1.12, 33.95, 0.025, 0.074, paint);
     for (let j = 0; j < 3; j++)
@@ -241,7 +254,11 @@ function deck(s, k) {
       links.find((e) => e.to === r.zone),
     ),
   );
-  items.forEach(furnish);
+  items.forEach((it, i) => {
+    if (it.type === "personal") belongings(it);
+    else if (it.type === "partition") divide(it);
+    else furnish(it, i, rooms.find((r) => r.zone === it.zone)?.kind);
+  });
 }
 let main, active;
 export function initialize() {
@@ -270,6 +287,7 @@ function release() {
   if (!active) return;
   scene.remove(active.group);
   active.group.traverse((o) => {
+    if (o.userData.vanity) o.dispose();
     if (o.geometry && !o.isInstancedMesh) o.geometry.dispose();
     if (o.isInstancedMesh) o.dispose();
     else if (o.material) {
@@ -301,6 +319,8 @@ export function deckView(p, overview) {
         k,
         group: segment(site, k * rise, () => deck(site, k)),
       };
+    for (const o of active.group.children)
+      if (o.userData.vanity) o.visible = u < -31;
     animate(active.group, u, v, p.y - k * rise);
   }
 }
@@ -316,6 +336,27 @@ export function preview(p, hash) {
     const [x, z] = world(site, -1.51, 0);
     Object.assign(p, { x, z, site, y: rise });
     return pi / 2;
+  }
+  const poses = {
+    "#wash": [-36.03, 1.33, 1.47, -0.097],
+    "#stall": [-36.93, -2.68, 0, -0.34],
+    "#vanity": [-41.7, 1.42, 1.25, -0.168],
+    "#locker": [-6.07, -4.81, 1.65, -0.23],
+    "#personal": [-5.51, -5.03, -1.56, -0.122],
+    "#fan": [-6.15, -12.38, -0.04, 0.25],
+    "#dry": [-6, -12.54, 0, -0.18],
+    "#repair": [-6, 12.42, pi, -0.18, sites[1], -3],
+  };
+  if (poses[hash]) {
+    const [x, z, yaw, pitch, site = sites[0], k = 1] = poses[hash];
+    Object.assign(p, {
+      x: x + site.x,
+      z: z + site.z,
+      site,
+      y: rise * k,
+      tilt: pitch,
+    });
+    return yaw;
   }
   const match = /^#([ABD])(-?[0-9])r([1-6])$/.exec(hash);
   if (!match) return;

@@ -1,4 +1,6 @@
-import { transferGear } from "./layout.mjs";
+import { existing } from "./services.js";
+import { belongings } from "./belongings.js";
+import { transferGear, personalL1 } from "./layout.mjs";
 import { furnish } from "./furnish.js";
 import { initialize, deckView, preview } from "./deckview.js";
 import * as T from "three";
@@ -10,6 +12,8 @@ import { submerge } from "./water.js";
 import { operate, updateLift } from "./lift.mjs";
 import { walk } from "./walk.mjs";
 transferGear.forEach(furnish);
+personalL1.forEach(belongings);
+existing();
 flush();
 initialize();
 const camera = new T.PerspectiveCamera(overview ? 41 : 74, 1, 0.055, 670);
@@ -76,7 +80,7 @@ if (location.hash === "#lower") p.y = -48;
 const initial = preview(p, location.hash);
 if (initial !== undefined) {
   yaw = initial;
-  pitch = -0.12;
+  pitch = p.tilt ?? -0.12;
 }
 const keys = new Set();
 function draw() {

@@ -108,6 +108,12 @@ export const crew = [
 ];
 export function obstructed(x, z) {
   if (
+    personalL1.some(
+      (i) => Math.abs(x - i.x) < 0.581 && Math.abs(z - i.z) < 0.541,
+    )
+  )
+    return true;
+  if (
     transferGear.some(
       (g) =>
         Math.abs(g.x - x) < g.w / 2 + 0.26 &&
@@ -155,3 +161,20 @@ export const transferGear = [
   a: x < -60 || (x < 0 && x > -20) || x === 78.14 ? -1 : 1,
   s: z < 0 ? 1 : -1,
 }));
+
+export const personalL1 = fittings
+  .filter(([kind]) => kind === "bunk")
+  .map(([, x, z], pair) => {
+    const a = x === -66 ? -1 : 1;
+    return {
+      type: "personal",
+      x: x - a * 1.585,
+      z: z + 0.31,
+      a,
+      s: 1,
+      pair,
+      zone: "DL1-1",
+      w: 0.66,
+      d: 0.54,
+    };
+  });
