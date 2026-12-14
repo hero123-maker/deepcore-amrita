@@ -126,6 +126,44 @@ function gallery(x, z, len, turn = false, lock = false, pit = 0) {
         : [[0, len]];
     for (const [from, to] of spans) {
       slab((from + to) / 2, 2.15, s * width, to - from, 4.75, 0.27, iron);
+      for (const stop of [
+        from,
+        to,
+        ...stops.filter((q) => q > from + 0.7 && q < to - 0.7),
+      ]) {
+        for (const sign of [-1, 1]) {
+          if ((stop === from && sign < 0) || (stop === to && sign > 0))
+            continue;
+          const u = stop + sign * 0.49,
+            v = s * (width - 0.3);
+          for (const h of [0.38, 0.86]) {
+            const r = h > 0.5 ? 0.18 : 0.11;
+            bar(
+              pt(u - sign * 0.054, h, v),
+              pt(u + sign * 0.061, h, v),
+              r + 0.036,
+              dark,
+            );
+            bar(
+              pt(u + sign * 0.061, h, v),
+              pt(u + sign * 0.089, h, v),
+              r + 0.023,
+              edge,
+            );
+            for (let i = 0; i < 6; i++) {
+              const theta = (i * Math.PI) / 3,
+                Y = h + (r + 0.014) * Math.cos(theta),
+                Z = v + (r + 0.014) * Math.sin(theta);
+              bar(
+                pt(u + sign * 0.083, Y, Z),
+                pt(u + sign * 0.107, Y, Z),
+                0.013,
+                iron,
+              );
+            }
+          }
+        }
+      }
       for (let j of [0.38, 0.86, 3.5, 3.96])
         bar(
           pt(from, j, s * (width - 0.3)),

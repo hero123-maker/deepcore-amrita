@@ -1,3 +1,4 @@
+import { fitLeaf, engage } from "./bulkhead.js";
 import { sill } from "./sill.js";
 import { doorMode } from "./decks.mjs";
 import { soft } from "./upholstery.js";
@@ -25,7 +26,6 @@ import {
   bar,
   pi,
   stencil,
-  leafSkin,
   iron,
   edge,
   paint,
@@ -63,8 +63,8 @@ function gate(
   boundary,
   scale = 1,
 ) {
-  sill(x, y, z, turn, scale);
   const sy = scale === 1 ? 1 : 1.21;
+  sill(x, y, z, turn, scale, false, sy);
   span /= scale;
   const angle = turn ? pi / 2 : 0,
     P = (u, h, v = 0) => (turn ? [x + v, h + y, z + u] : [x + u, h + y, z + v]);
@@ -76,6 +76,7 @@ function gate(
     B(a * 1.237, 1.203, 0, 0.092, 2.406, 0.39, paint);
     B(a * 1.38, 2.06, 0, 0.136, 0.493, 0.4, led);
     for (const side of [-1, 1]) {
+      B(a * 1.82, 1.192, side * 0.379, 1.29, 2.38, 0.041, iron);
       B(a * 1.175, 1.2, side * 0.192, 0.042, 2.4, 0.078, 0x0b1013);
       B(a * 1.268, 1.208, side * 0.215, 0.154, 2.41, 0.084, dark);
       B(a * 1.298, 1.208, side * 0.26, 0.031, 2.41, 0.028, edge);
@@ -103,21 +104,7 @@ function gate(
     leaf.scale.set(scale, sy, 1);
     leaf.rotation.y = angle;
     scene.add(leaf);
-    for (let j = 0; j < 5; j++) {
-      const g = new T.Mesh(
-        new T.BoxGeometry(
-          j === 0 ? 1.188 : j === 1 ? 0.986 : 0.71,
-          [2.4, 2, 0.19, 0.054, 0.042][j],
-          [0.116, 0.14, 0.16, 0.19, 0.19][j],
-        ),
-        new T.MeshStandardMaterial({
-          map: j === 1 ? leafSkin() : null,
-          color: [0x18252c, 0x36474b, 0x0b1417, 0xc58336, 0x718289][j],
-        }),
-      );
-      g.position.y = [1.2, 1.2, 1.594, 0.706, 0.587][j];
-      leaf.add(g);
-    }
+    fitLeaf(leaf, turn ? -a : a);
     leaves.push({ leaf, x, y, z, a, turn });
   }
 }
@@ -206,7 +193,20 @@ function roomShell(r, i, boundary) {
   services(r);
   const reader = { room: r, mode: "READY" };
   const tx = x - s * 2.32;
-  const point = (y, v) => [tx, y, s * (2 - v)];
+  const point = (y, v) => [tx, y, s * (2 - v - 0.366)];
+  box(...point(1.48, 0.103), 0.715, 1.004, 0.062, dark);
+  for (const a of [-1, 1])
+    for (const h of [1.036, 1.924]) {
+      const bolt = (d) => [tx + 0.316 * a, h, s * (2 - d - 0.366)];
+      bar(bolt(0.135), bolt(0.207), 0.018, edge);
+    }
+  for (const a of [-1, 1]) {
+    const pos = (h) => [tx + a * 0.039, h, s * 1.508];
+    bar(pos(0.429), pos(1.016), 0.024, dark);
+    for (const h of [0.456, 0.882, 0.962])
+      bar(pos(h), pos(h + 0.043), 0.033, edge);
+  }
+  box(tx, 0.386, s * 1.498, 0.228, 0.113, 0.122, iron);
   soft(point(1.48, 0.193), 0.685, 0.938, 0.172, dark);
   soft(point(1.595, 0.284), 0.611, 0.581, 0.055, 0x10191e);
   box(...point(1.18, 0.29), 0.44, 0.084, 0.064, iron);
@@ -410,7 +410,7 @@ function animate(group, u, v, h, p) {
       Math.max(0, Math.abs(g.turn ? dz : dx) - g.leaf.scale.x * 1.14),
     );
     if (g.reader) g.reader.mode = doorMode(g.reader.room, p, u, v);
-    const shift =
+    const request =
       g.a *
       g.leaf.scale.x *
       (0.594 +
@@ -418,6 +418,12 @@ function animate(group, u, v, h, p) {
         Math.abs(h - g.y) < 0.22
           ? 1.22 * T.MathUtils.smoothstep(2.19 - delta, 0, 0.91)
           : 0));
+    const shift =
+      g.a *
+      g.leaf.scale.x *
+      (0.594 +
+        1.26 *
+          engage(g.leaf, (Math.abs(request) / g.leaf.scale.x - 0.594) / 1.22));
     if (g.a === 1 && group.visible)
       gateSound(g.leaf, (shift / g.leaf.scale.x - 0.594) / 1.22);
     g.leaf.position.set(
@@ -431,12 +437,12 @@ function release() {
   if (!active) return;
   scene.remove(active.group);
   active.group.traverse((o) => {
+    if (o.userData.sharedDoor) return;
     if (o.userData.vanity) o.dispose();
     if (o.geometry && !o.isInstancedMesh) o.geometry.dispose();
     if (o.isInstancedMesh) o.dispose();
     else if (o.material) {
-      if (o.material.map && o.material.map !== leafSkin())
-        o.material.map.dispose();
+      if (o.material.map) o.material.map.dispose();
       o.material.dispose();
     }
   });

@@ -1,3 +1,4 @@
+import { fitLeaf, engage } from "./bulkhead.js";
 import { sill } from "./sill.js";
 import { gateSound } from "./sound.js";
 import "./pressure.js";
@@ -22,7 +23,6 @@ import {
   scene,
   panel,
   stencil,
-  leafSkin,
   pi,
   tau,
   iron,
@@ -152,12 +152,12 @@ for (const [x, z, turn, title, back] of portals) {
   if (room) {
     const sign = room.s;
     const tx = x - sign * 1.67;
-    box(tx, 1.43, z - sign * 0.435, 0.547, 0.768, 0.155, dark);
-    box(tx, 1.176, z - sign * 0.519, 0.323, 0.039, 0.027, edge);
+    box(tx, 1.43, z - sign * 0.531, 0.547, 0.768, 0.155, dark);
+    box(tx, 1.176, z - sign * 0.615, 0.323, 0.039, 0.027, edge);
     panel(
       tx,
       1.52,
-      z - sign * 0.517,
+      z - sign * 0.613,
       0.477,
       0.466,
       sign > 0 ? pi : 0,
@@ -206,6 +206,17 @@ for (const [x, z, turn, title, back] of portals) {
   for (let s of [-1, 1]) {
     const u = turn ? 0 : s * 1.67,
       v = turn ? s * 1.67 : 0;
+    for (const v of [-1, 1])
+      box(
+        x + (turn ? v * 0.384 : s * 1.84),
+        1.205,
+        z + (turn ? s * 1.84 : v * 0.384),
+        1.28,
+        2.41,
+        0.045,
+        dark,
+        a,
+      );
     box(x + u, 1.65, z + v, 1.03, 3.3, 0.72, iron, a);
     box(x + u, 1.66, z + v, 0.083, 3.32, 0.79, iron, a);
     lamp(x + u, 2.51, z + v, 0.3, false, 2);
@@ -221,44 +232,7 @@ for (const [x, z, turn, title, back] of portals) {
     const leaf = new T.Group();
     scene.add(leaf);
     leaf.rotation.y = a;
-    leaf.scale.set(0.606, 0.78, 1);
-    moving(leaf, 0, 1.56, 0, 1.96, 3.12, 0.23, 0x293d44);
-    for (let side of [-1, 1]) {
-      moving(
-        leaf,
-        0,
-        1.45,
-        0.125 * side,
-        1.63,
-        2.49,
-        0.05,
-        0x536468,
-      ).material.map = leafSkin();
-      moving(leaf, 0, 2.01, 0.164 * side, 1.44, 0.43, 0.04, 0x081519);
-      moving(leaf, 0, 1.99, 0.19 * side, 1.16, 0.16, 0.03, 0x35616c);
-      moving(leaf, -s * 0.86, 1.53, 0.158 * side, 0.065, 2.93, 0.05, 0xe6a354);
-      for (let h of [0.34, 1.33, 2.78])
-        moving(leaf, 0, h, 0.165 * side, 1.8, 0.1, 0.06, 0x172328);
-    }
-    for (let side of [-1, 1]) {
-      for (let k of [-1, 1]) {
-        moving(leaf, k * 0.69, 1.47, side * 0.19, 0.066, 2.42, 0.05, 0x253135);
-        for (let h of [0.42, 1.46, 2.55])
-          moving(
-            leaf,
-            k * 0.69,
-            h,
-            0.224 * side,
-            0.075,
-            0.075,
-            0.043,
-            0x95a19d,
-          );
-      }
-      for (let h of [0.62, 0.75, 0.88, 1.01])
-        moving(leaf, 0, h, 0.176 * side, 1.04, 0.065, 0.05, 0x142126);
-      moving(leaf, 0, 1.46, 0.202 * side, 0.51, 0.067, 0.048, 0xcf8337);
-    }
+    fitLeaf(leaf, s);
     leaves.push({ leaf, x, z, s, turn, room });
   }
 }
@@ -275,12 +249,14 @@ export function doors(p) {
             0,
             2.1,
           ));
-    const open =
+    const request =
       (room && room.state !== "OPEN" && Math.abs(p.z - z) >= 0.53) ||
       sealedSpoke(x, z) ||
       (x === 64 && z === 0 && (!p.suited || p.travel || p.trip))
         ? s * 0.59
         : offset;
+    const open =
+      s * (0.594 + 1.26 * engage(leaf, (Math.abs(request) - 0.59) / 1.18));
     if (s === 1 && !p.site) gateSound(leaf, (open - 0.59) / 1.18);
     leaf.position.set(x + (turn ? 0 : open), 0, z + (turn ? -open : 0));
   }

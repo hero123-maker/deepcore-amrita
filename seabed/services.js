@@ -59,6 +59,13 @@ export function divide({ x, z, w, a, seed, kind }) {
     }
     box(x, 0.201, z, w, 0.097, 0.117, paint);
   }
+  for (const a of sides) {
+    const u = x + w * 0.477 * a;
+    box(u, 0.038, z, 0.182, 0.066, 0.265, dark);
+    box(u, 0.078, z, 0.151, 0.025, 0.223, edge);
+    for (const q of sides)
+      bar([u, 0.09, z + q * 0.085], [u, 0.106, z + q * 0.085], 0.017, iron);
+  }
   box(post, 1.36, z, 0.147, 0.361, 0.189, dark);
   box(post, 1.426, z, 0.16, 0.057, 0.203, kind === "med" ? led : paint);
 }
@@ -91,6 +98,10 @@ export function services(r) {
   ].includes(kind);
   const ceiling = [0, -1, 0];
   for (const [b, a] of sides.entries()) {
+    // Cove skirting meets the return wall and backs each run of machines.
+    box(x + 5.326 * a, 0.159, s * 9, 0.154, 0.318, 13.72, dark);
+    box(x + 5.252 * a, 0.302, s * 9, 0.051, 0.043, 13.71, edge);
+    box(x + 5.187 * a, 0.035, s * 9, 0.212, 0.069, 13.72, iron);
     // Fan housings feed continuous supply/return ducts, one on each side of the room.
     box(x + a * 2.28, 3.805, s * 9, 0.87, 0.57, 13.84, iron);
     box(x + a * 2.28, 3.526, s * 9, 0.723, 0.075, 13.81, ink);
@@ -98,7 +109,19 @@ export function services(r) {
       const z = s * (3.32 + j * 2.228),
         y = tall ? 3.019 : 2.351 + ((j + lane) % 3) * 0.31;
       const spec = kits[j + 6 * b];
+      box(x + 5.265 * a, y, z, 0.275, 1.096, 1.896, iron);
       box(x + 5.162 * a, y, z, 0.241, 1.01, 1.81, ink);
+      for (const h of [-0.437, 0.437])
+        for (const side of sides) {
+          const v = z + side * 0.84;
+          bar(
+            [x + a * 5.051, y + h, v],
+            [x + a * 5.017, y + h, v],
+            0.034,
+            edge,
+          );
+        }
+
       device(spec, x + 5.041 * a, y, z, [-a, 0, 0], tall ? 0.865 : 1.108);
       box(x + a * 2.28, 3.789, z, 0.93, 0.63, 0.125, dark);
       if (j % 2 === 0) box(x + 3.68 * a, 3.612, z, 2.31, 0.319, 0.439, iron);
@@ -127,7 +150,12 @@ export function services(r) {
     }
     // Each side of the pressure door has recessed panels.
     for (let j = 0; j < 2; j++) {
-      const u = x + a * (2.79 + 1.45 * j);
+      // Keep the equipment clear of the sliding cassette, which projects 45 cm.
+      if (j === 0) continue;
+      const u = x + a * 4.291;
+      for (const q of sides)
+        box(u, 1.491, s * (2 + q * 0.123), 1.52, 1.207, 0.069, iron);
+      box(u, 2.89, s * 2.121, 1.53, 1.16, 0.062, dark);
       device(kits[16 + b * 2 + j], u, 2.893, s * 2.14, [0, 0, s], 0.833);
       device(
         kits[20 + b * 2 + j],
@@ -137,20 +165,6 @@ export function services(r) {
         [0, 0, -s],
         0.839,
       );
-      if (!j) {
-        box(u, 1.527, s * 1.846, 0.493, 0.54, 0.121, ink);
-        box(u, 1.601, s * 1.766, 0.381, 0.203, 0.044, glass);
-        for (let k = 0; k < 3; k++)
-          box(
-            u - 0.13 + k * 0.129,
-            1.407,
-            s * 1.758,
-            0.082,
-            0.049,
-            0.046,
-            k ? edge : led,
-          );
-      }
     }
   }
   for (let j = 0; j < 4; j++) {

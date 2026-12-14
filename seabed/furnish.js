@@ -221,6 +221,10 @@ export function furnish(
     V(u, 0.02, v, 0.404, 0.059, dark);
     soft(P(u, 0.44, v), 0.49, 0.108, 0.46, steel);
     V(u, 0.008, v, 0.034, 0.205, dark);
+    V(u, 0.041, v, 0.019, 0.163, iron);
+    V(u, 0.061, v, 0.132, 0.078, steel);
+    V(u, 0.328, v, 0.067, 0.105, iron);
+
     for (const side of [-1, 1])
       line(
         u + side * 0.17,
@@ -243,7 +247,19 @@ export function furnish(
       label?.toUpperCase() || "SYSTEM",
       (index + (u > 0 ? 3 : 0)) % 11,
     );
-    B(u, 1, v, 0.11, 0.33, 0.09, edge);
+    B(u, 1.07, v + 0.068, 0.094, 0.348, 0.068, iron);
+    line(u, 1.221, v, u, 1.221, v + 0.11, 0.061, edge);
+    B(u, 0.965, v + 0.017, 0.134, 0.129, 0.093, dark);
+    // strain relief from monitor to the recessed cable entry
+    V(u + 0.184, 0.891, v + 0.127, 0.021, 0.052, charcoal);
+    const cable = (t) => [
+      u + 0.184 - 0.098 * t,
+      0.91 + 0.235 * t,
+      v + 0.127 + 0.068 * Math.sin(pi * t) - 0.096 * t,
+    ];
+    for (let i = 0; i < 8; i++)
+      line(...cable(i / 8), ...cable((i + 1) / 8), 0.008, rubber);
+
     B(u, 0.917, v - 0.37, 0.68, 0.043, 0.23, charcoal);
     for (let j = 0; j < 4; j++)
       for (let i = -6; i <= 6; i++)
@@ -392,9 +408,18 @@ export function furnish(
   } else if (type === "desk" || type === "lab" || type === "cook") {
     soft(P(0, 0.852, 0.391), 2.69, 0.09, 1.15, edge);
     for (let u of [-1, 1]) {
-      B(u * 1.119, 0.41, 0.391, 0.364, 0.815, 1, dark);
+      const c = u * 1.119;
+      B(c, 0.447, 0.391, 0.364, 0.728, 1, dark);
+      for (const side of [-1, 1]) {
+        V(c, 0, 0.391 + side * 0.382, 0.058, 0.102, charcoal);
+        V(c, 0.056, 0.391 + side * 0.382, 0.051, 0.071, edge);
+      }
+      B(c, 0.785, 0.391, 0.415, 0.058, 1.064, steel);
       for (let j = 0; j < 3; j++)
-        B(u * 1.119, 0.2 + j * 0.24, -0.12, 0.276, 0.046, 0.049, iron);
+        soft(P(c, 0.207 + j * 0.228, -0.118), 0.336, 0.211, 0.047, iron);
+
+      for (let j = 0; j < 3; j++)
+        B(u * 1.119, 0.223 + j * 0.228, -0.159, 0.186, 0.028, 0.051, edge);
     }
     if (type === "desk") {
       const Pad = (u) => {
@@ -736,6 +761,23 @@ export function furnish(
     }
   } else {
     B(0, 0.122, 0, w, 0.234, d, dark);
+    B(0, 0.051, 0, w + 0.018, 0.071, d + 0.018, iron);
+    for (const q of [-1, 1])
+      for (const r of [-1, 1]) {
+        const u = q * (w / 2 - 0.078),
+          v = r * (d / 2 - 0.112);
+        B(u, 0.142, v, 0.171, 0.119, 0.213, steel);
+        line(
+          q * w * 0.5,
+          0.143,
+          v,
+          q * (w * 0.5 + 0.022),
+          0.143,
+          v,
+          0.032,
+          edge,
+        );
+      }
     B(0, 2.68, 0, w, 0.124, d, iron);
     if (type === "pump") {
       for (let j = -1; j <= 1; j++) {

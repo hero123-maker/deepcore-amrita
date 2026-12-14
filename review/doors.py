@@ -4,6 +4,7 @@ import subprocess,shutil
 source="""
 import {scene,flush} from './seabed/kit.js';
 import './seabed/station.js';
+import {fitLeaf,engage} from './seabed/bulkhead.js';
 import {doors} from './seabed/habitat.js';
 import {portals,sealedSpoke} from './seabed/layout.mjs';
 import * as T from 'three';
@@ -18,6 +19,22 @@ for(const item of scene.children){
  }
 }
 window.gaps=[];
+// Sample both hands in both directions. No lateral movement while the
+// lower shoe is still below the crest of the receiver.
+for(const hand of [-1,1]){
+ const leaf=new T.Group();
+ fitLeaf(leaf,hand);
+ const [body,shoe]=leaf.children.map(o=>o.geometry.boundingBox);
+ if(body.max.z-body.min.z<.366)window.gaps.push("leaf depth");
+ for(let j=0;j<=200;j++){
+  const t=1-Math.abs(100-j)/100;
+  const travel=engage(leaf,t);
+  const low=shoe.min.y+leaf.children[1].position.y;
+  if(travel>0 && low<.115)window.gaps.push(["shoe contact",hand,t,low]);
+  if(t===0 && low>.05)window.gaps.push("unseated");
+  if(t===1 && Math.min(Math.abs(hand*1.854+body.min.x),Math.abs(hand*1.854+body.max.x))<1.15)window.gaps.push("obstructed");
+ }
+}
 // Sample actual slabs, independent of walkable regions. Leave the moving carrier pit free.
 for(const v of [-.7,0,.7]){
  for(let i=0;i<100;i++){
@@ -50,5 +67,5 @@ with sync_playwright() as pw:
     page.evaluate('()=>{'+js+'}')
     gaps=page.evaluate('gaps')
     assert not gaps,(len(gaps),gaps[:8])
-    print("All door frames checked at six heights")
+    print("Both lock strokes, open clearance and six frame heights checked")
     browser.close()

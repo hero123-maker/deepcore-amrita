@@ -65,7 +65,7 @@ export function alloy(overview) {
       survey: { value: +overview },
     },
     vertexShader: `
- varying vec3 P,N,C,coord,dim;
+ varying vec3 P,N,C,coord,dim,axisX,axisY;
  void main(){
  mat4 m=modelMatrix;
  #ifdef USE_INSTANCING
@@ -74,6 +74,7 @@ export function alloy(overview) {
  #else
  C=vec3(.23,.245,.24);
  #endif
+ axisX=normalize(m[0].xyz);axisY=normalize(m[1].xyz);
  coord=position;dim=vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz));
  P=(m*vec4(position,1.)).xyz;
  N=normalize(mat3(m)*(normal/vec3(dot(m[0].xyz,m[0].xyz),dot(m[1].xyz,m[1].xyz),dot(m[2].xyz,m[2].xyz))));
@@ -82,7 +83,7 @@ export function alloy(overview) {
     fragmentShader: `
  uniform sampler2D grain;
  uniform float survey,wet,inDeck;
- varying vec3 P,N,C,coord,dim;
+ varying vec3 P,N,C,coord,dim,axisX,axisY;
  float sq(vec2 v){return dot(v,v);}
  void main(){
  vec3 n=normalize(N),v=cameraPosition-P;
@@ -142,6 +143,13 @@ export function alloy(overview) {
  vec3 e=abs(dim*(.5-abs(coord)));
  float lip=max(min(e.x,e.y),min(e.z,max(e.x,e.y)));
  float edge=(1.-smoothstep(.0005,.009,lip))*step(max(max(abs(coord.x),abs(coord.y)),abs(coord.z)),.501);
+ // Roll the normal around the edge in object coordinates, with radius in metres.
+ if(edge>0. && dist<14.){
+   float radius=min(.012,min(dim.x,min(dim.y,dim.z))*.23);
+   vec3 blend=sign(coord)*(1.-smoothstep(vec3(0.),vec3(max(.0001,radius)),e));
+   vec3 rolled=mat3(axisX,axisY,cross(axisX,axisY))*blend;
+   n=normalize(n+rolled*edge*1.78*(1.-smoothstep(7.,14.,dist)));
+ }
  float height=mod(P.y+.12,4.8)-.12;
  vec2 grid=mod(P.xz+2.,4.)-2.;
  vec3 toLamp=vec3(-grid.x,3.58-height,-grid.y);
@@ -188,7 +196,7 @@ export function alloy(overview) {
  }
  color+=steel*(.028+rough*.19)*spec*(.35+fres);
  color+=bulb*pow(max(0.,dot(R,Ld)),28.)*.074*rough;
- color+=edge*(.022+.11*m.r)*(.17+facing+.4*pool)*steel;
+ color+=edge*(.012+.081*m.r)*(.17+facing+.4*pool)*steel;
  color*=1.-.61*exp(-abs(height)*5.)*(1.-an.y);
  // Rolled floor plates with recessed corner fasteners and worn non-slip ribs.
  if(an.y>.98 && min(dim.x,dim.z)>.54 && abs(height)<.049 && C.r<1.){
@@ -205,6 +213,10 @@ export function alloy(overview) {
    color*=1.-.22*(1.-smoothstep(.21,.37,length(tread)))*(1.-smoothstep(.004,.019,aa));
    color*=.68+.45*g.r;
  }
+ // Exposed edges polish with handling. Oxide collects near deck level.
+ float rubbed=edge*smoothstep(.43,.73,scratch.r*.52+m.r*.48);
+ color+=steel*rubbed*.137;
+ color*=1.-.24*(1.-an.y)*exp(-max(0.,height)*8.)*(.55+g.r);
  color*=.58+.41*m.r+.32*g.r;
  color=pow(max(color,vec3(0.)),vec3(1.38))*1.13;
  }
