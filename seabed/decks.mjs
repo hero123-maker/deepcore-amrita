@@ -1,3 +1,4 @@
+import { entryRooms } from "./layout.mjs";
 import { wingFloor, cabins } from "./wing.mjs";
 import { recipeBook, fitRoom, sanitaryFloor } from "./schedule.mjs";
 // Local +X leads from a pressure landing into the two-flight stair core.
@@ -100,7 +101,17 @@ export function plan(site, k) {
       }
       switch (kind) {
         case "bunk":
-          row("bunk", 3.69, 2.51, 1.14, 1.57, 8, 1.08);
+          // Four pairs open onto shared cross aisles. Privacy screens separate the backs.
+          for (let j = 0; j < 4; j++)
+            for (const side of [-1, 1])
+              put(
+                "bunk",
+                a * 3.69,
+                1.87 + j * 3.14 + side * 0.952,
+                2.51,
+                1.14,
+                a,
+              );
           break;
         case "meal":
           row("meal", 3.38, 3.27, 2.37, 3, 4, 1.72);
@@ -152,7 +163,7 @@ export function plan(site, k) {
           meal: "shelf",
           rov: "shelf",
           shop: "shelf",
-        }[kind] || "locker",
+        }[kind] || "plantEnd",
         0,
         13.32,
         8.9,
@@ -220,6 +231,45 @@ export function coreFloor(s, u, v, y) {
   const h = rise * Math.round((y - offset) / rise) + offset;
   return h >= -4 * rise && h <= 2 * rise && Math.abs(y - h) < 0.23 ? h : null;
 }
+export const interlocks = new Set();
+export function useReader(p, yaw = 0) {
+  if (!p.site) {
+    if (p.y !== 0) return false;
+    const r = entryRooms.find(
+      (r) =>
+        Math.abs(p.x - r.x) < 2.55 &&
+        r.s * (p.z - r.z) < 0 &&
+        r.s * (p.z - r.z) > -2.65,
+    );
+    if (!r) return false;
+    if (!interlocks.has(r.zone)) p.permission = r.zone;
+    return true;
+  }
+  const k = Math.round(p.y / rise),
+    [x, z] = local(p.site, p.x, p.z);
+  const room = getPlan(p.site, k).rooms.find(
+    (r) =>
+      r.s *
+        (Math.abs(z) < 0.05
+          ? p.site.turn
+            ? -Math.sin(yaw)
+            : -Math.cos(yaw)
+          : z) >
+        0 &&
+      r.s * z < 1.8 &&
+      Math.abs(x - r.x) <= 2.95,
+  );
+  if (!room) return false;
+  if (!interlocks.has(room.zone)) p.permission = room.zone;
+  return true;
+}
+export function doorMode(r, p, x, z) {
+  if (interlocks.has(r.zone)) return "SEALED";
+  return p.permission === r.zone ||
+    (r.s * z >= r.s * (r.z ?? r.s * 2) && Math.abs(x - r.x) < 2.8)
+    ? "OPEN"
+    : "READY";
+}
 export function transit(p, x, z) {
   const s =
     p.site ||
@@ -236,6 +286,29 @@ export function transit(p, x, z) {
   if (u < -0.48 && p.y === 0 && Math.abs(v) >= 1.22) {
     delete p.site;
     return false;
+  }
+  const k = Math.round(p.y / rise);
+  if (k && u < 0) {
+    const rooms = getPlan(s, k).rooms;
+    const [px, pz] = local(s, p.x, p.z);
+    const r = rooms.find(
+      (r) => Math.abs(u - r.x) < 1.8 && Math.abs(v - r.s * 2) < 0.42,
+    );
+    if (r && doorMode(r, p, px, pz) !== "OPEN") {
+      // Permit egress across the whole sill and never trap someone in it.
+      if (Math.abs(pz - r.s * 2) >= 0.42) return true;
+    }
+    if (
+      p.permission &&
+      !rooms.some(
+        (r) =>
+          r.zone === p.permission &&
+          Math.abs(u - r.x) < 3.25 &&
+          r.s * v > -0.06 &&
+          r.s * v < 3.5,
+      )
+    )
+      delete p.permission;
   }
   const h = coreFloor(s, u, v, p.y);
   if (h !== null) Object.assign(p, { x, z, y: h, site: s });

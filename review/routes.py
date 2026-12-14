@@ -35,21 +35,21 @@ with sync_playwright() as pw:
   def flight(first,second):
    run(first,1.25);run(out,6.8);run(second,2.5);run(back,6.8);run(first,1.25)
   flight(left,right)
-  run(back,7.5);run(left,8)
+  run(back,7.5);run(left,1);page.keyboard.press("e");run(left,7)
   u,v=-2.75,-8*sign
   stop(name+" room",x+(v if turn else u),z+(-u if turn else v),sign*4.8,True)
   run(right,8)
   if name=="Deltra":
    run(back,30.93);run(left,4.3);stop("Washroom",x-33.68,z-4.3,4.8,True)
    run(right,4.3);run(out,30.93)
-   run(back,22);run(right,19);run(out,6)
+   run(back,22);run(right,1);page.keyboard.press("e");run(right,18);run(out,6)
    stop("Private cabin",-78.75,-9,4.8,True)
    run(back,6);run(right,24);stop("Club",-84.75,15,4.8,True)
    run(left,43);run(out,22)
   run(out,7.5)
   if name=="Alpha":
    flight(left,right);flight(left,right)
-   run(back,29.5);run(left,26)
+   run(back,29.5);run(left,1);page.keyboard.press("e");run(left,25)
    stop("AEGIS",58,-28.25,-14.4,True)
    run(out,7);run(left,23);run(back,14);run(right,23);run(out,7)
    run(right,26);run(out,29.5)

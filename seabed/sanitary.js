@@ -41,6 +41,22 @@ const bowl = new T.LatheGeometry(
   ].map(([r, y]) => new T.Vector2(r, y)),
   48,
 );
+const faucet = new T.TubeGeometry(
+  new T.CatmullRomCurve3(
+    [
+      [0, 0],
+      [0, 0.23],
+      [0.04, 0.313],
+      [0.155, 0.348],
+      [0.245, 0.313],
+      [0.273, 0.224],
+    ].map(([x, y]) => new T.Vector3(x, y, 0)),
+  ),
+  26,
+  0.021,
+  20,
+  false,
+);
 export function sanitation() {
   box(-39.25, -0.156, 0, 10.5, 0.28, 12.8, dark);
   for (let i = 0; i < 15; i++)
@@ -164,10 +180,10 @@ export function sanitation() {
     for (const h of [0.234, 0.673, 0.776])
       upright(-43.941, h, z, 0.026, 0.069, iron);
     upright(-44.227, 0.869, z, 0.038, 0.057, iron);
-    bar([-44.22, 1.204, z], [-44.15, 1.204, z], 0.014, chrome);
-    upright(-44.227, 0.882, z, 0.301, 0.035, chrome);
-    bar([-44.23, 1.179, z], [-43.95, 1.179, z], 0.031, chrome);
-    upright(-43.954, 1.105, z, 0.083, 0.037, chrome);
+    add(faucet, [-44.227, 0.903, z], [1, 1, 1], chrome, 0);
+    upright(-44.227, 0.895, z, 0.116, 0.043, chrome);
+    upright(-43.954, 1.108, z, 0.038, 0.028, iron);
+    bar([-44.227, 0.965, z], [-44.166, 1.032, z + 0.084], 0.014, chrome);
     upright(-43.941, 0.191, z, 0.624, 0.058, edge);
     bar([-43.94, 0.191, z], [-44.37, 0.191, z], 0.057, iron);
     box(-44.26, 1.721, z - 0.392, 0.12, 1.258, 0.047, iron);

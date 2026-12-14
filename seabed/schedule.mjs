@@ -27,7 +27,7 @@ export function fitRoom(r, items) {
   const seed = hash(r.zone),
     s = r.s;
   const splits = {
-    bunk: [3.43, 6.57, 9.71],
+    bunk: [3.44, 6.58, 9.72],
     med: [2.68, 4.96, 7.24, 9.52],
     meal: [3.22, 9.22],
     desk: [3.04, 6, 8.96],
@@ -50,7 +50,7 @@ export function fitRoom(r, items) {
           type: "personal",
           zone: r.zone,
           x: it.x - a * 1.557,
-          z: it.z + s * 0.284,
+          z: it.z + s * (j % 2 ? 0.24 : -0.24),
           a,
           s,
           w: 0.655,

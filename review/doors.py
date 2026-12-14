@@ -5,7 +5,7 @@ source="""
 import {scene,flush} from './seabed/kit.js';
 import './seabed/station.js';
 import {doors} from './seabed/habitat.js';
-import {portals} from './seabed/layout.mjs';
+import {portals,sealedSpoke} from './seabed/layout.mjs';
 import * as T from 'three';
 flush();
 const walls=[], m=new T.Matrix4();
@@ -38,7 +38,7 @@ for(const [x,z,turn] of portals){
  const u=i*.05,p=new T.Vector3(x+(turn?0:u),h,z+(turn?u:0));
  if(h<2.42 && Math.abs(u)>1.05 && Math.abs(u)<1.18)continue;
  const covered=boxes.some(b=>b.containsPoint(p));
- if(covered!==(h>2.42||Math.abs(u)>1.15))window.gaps.push([x,z,h,u])
+ if(covered!==(sealedSpoke(x,z)||h>2.42||Math.abs(u)>1.15))window.gaps.push([x,z,h,u])
  }
  }
 }

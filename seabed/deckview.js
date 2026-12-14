@@ -1,3 +1,6 @@
+import { sill } from "./sill.js";
+import { doorMode } from "./decks.mjs";
+import { soft } from "./upholstery.js";
 import { gateSound } from "./sound.js";
 import { conduit } from "./conduit.js";
 import { buildWing } from "./wing.js";
@@ -60,6 +63,7 @@ function gate(
   boundary,
   scale = 1,
 ) {
+  sill(x, y, z, turn, scale);
   const sy = scale === 1 ? 1 : 1.21;
   span /= scale;
   const angle = turn ? pi / 2 : 0,
@@ -200,6 +204,62 @@ function stairs(site) {
 function roomShell(r, i, boundary) {
   const { x, s, zone, label } = r;
   services(r);
+  const reader = { room: r, mode: "READY" };
+  const tx = x - s * 2.32;
+  const point = (y, v) => [tx, y, s * (2 - v)];
+  soft(point(1.48, 0.193), 0.685, 0.938, 0.172, dark);
+  soft(point(1.595, 0.284), 0.611, 0.581, 0.055, 0x10191e);
+  box(...point(1.18, 0.29), 0.44, 0.084, 0.064, iron);
+  box(...point(1.18, 0.324), 0.355, 0.022, 0.01, edge);
+  panel(
+    ...point(1.595, 0.316),
+    0.55,
+    0.51,
+    s < 0 ? 0 : pi,
+    (g, w, h) => {
+      const sealed = reader.mode === "SEALED";
+      const c = sealed
+        ? "#ff8665"
+        : reader.mode === "OPEN"
+          ? "#a5f5cb"
+          : "#77d5da";
+      g.fillStyle = "#07151c";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = c;
+      g.fillRect(53, 62, 62, 14);
+      g.font = "bold 56px monospace";
+      g.fillText(zone, 153, 90);
+      g.fillStyle = "#ebeee9";
+      g.font = "bold 97px sans-serif";
+      g.fillText(label.toUpperCase(), 53, 270, 913);
+      g.fillStyle = c;
+      g.font = "bold 109px sans-serif";
+      g.fillText(
+        sealed
+          ? "EMERGENCY"
+          : reader.mode === "OPEN"
+            ? "UNLOCKED"
+            : "[ E ]  ACCESS",
+        53,
+        555,
+        908,
+      );
+      g.fillRect(53, 664, 909, 5);
+      g.font = "bold 59px monospace";
+      g.fillText(
+        sealed
+          ? "FLOOD LOCK"
+          : reader.mode === "OPEN"
+            ? "PASSAGE CLEAR"
+            : "ENTRY CONTROL",
+        53,
+        837,
+      );
+    },
+    384,
+    true,
+  );
+  const firstLeaf = leaves.length;
   for (let a of [-1, 1]) box(x + 3.75 * a, 2.3, s * 2, 3.5, 4.6, 0.235, iron);
   gate(
     x,
@@ -213,6 +273,7 @@ function roomShell(r, i, boundary) {
     boundary,
     1.42,
   );
+  for (const g of leaves.slice(firstLeaf)) g.reader = reader;
   box(x - 5.5, 2.31, s * 9, 0.207, 4.69, 14, iron);
   if (!r.annex) box(x, 2.31, s * 16, 11, 4.7, 0.23, dark);
   for (let a of [-1, 1]) {
@@ -327,7 +388,10 @@ function deck(s, k) {
   items.forEach((it, i) => {
     if (it.type === "personal") belongings(it);
     else if (it.type === "partition") divide(it);
-    else furnish(it, i, rooms.find((r) => r.zone === it.zone)?.kind);
+    else {
+      const r = rooms.find((r) => r.zone === it.zone);
+      furnish(it, i, r?.kind, r?.label);
+    }
   });
 }
 let main, active;
@@ -337,7 +401,7 @@ export function initialize() {
   scene.add(main);
   for (const site of sites) cores.push(segment(site, 0, () => stairs(site)));
 }
-function animate(group, u, v, h) {
+function animate(group, u, v, h, p) {
   for (const g of group.userData.gates) {
     const dx = u - g.x,
       dz = v - g.z;
@@ -345,11 +409,13 @@ function animate(group, u, v, h) {
       g.turn ? dx : dz,
       Math.max(0, Math.abs(g.turn ? dz : dx) - g.leaf.scale.x * 1.14),
     );
+    if (g.reader) g.reader.mode = doorMode(g.reader.room, p, u, v);
     const shift =
       g.a *
       g.leaf.scale.x *
       (0.594 +
-        (Math.abs(h - g.y) < 0.22
+        ((!g.reader || g.reader.mode === "OPEN" || delta < 0.42) &&
+        Math.abs(h - g.y) < 0.22
           ? 1.22 * T.MathUtils.smoothstep(2.19 - delta, 0, 0.91)
           : 0));
     if (g.a === 1 && group.visible)
@@ -400,7 +466,7 @@ export function deckView(p, overview) {
       };
     for (const o of active.group.children)
       if (o.userData.vanity) o.visible = u < -31 && Math.abs(v) < 7;
-    animate(active.group, u, v, p.y - k * rise);
+    animate(active.group, u, v, p.y - k * rise, p);
   }
 }
 export function preview(p, hash) {
@@ -435,6 +501,13 @@ export function preview(p, hash) {
         : pi + (site.turn ? pi / 2 : 0);
   }
   const poses = {
+    "#galley": [-6, -10.84, 0, -0.1, sites[0], -3],
+    "#bakery": [-17, 10.84, pi, -0.1, sites[0], -3],
+    "#escape": [-28, 6, pi + 0.59, -0.19, sites[0], -4],
+    "#reader": [-4.62, -0.32, -0.28, -0.12, sites[1], 1],
+    "#office": [-8.19, -5.56, 0.55, -0.32, sites[1], 1],
+    "#aisle": [-6, -4.28, 1.57, -0.23],
+    "#cabinpc": [-20.94, 19.89, -1.89, -0.28],
     "#wash": [-36.03, 1.33, 1.47, -0.097],
     "#stall": [-36.93, -2.68, 0, -0.34],
     "#vanity": [-41.7, 1.42, 1.25, -0.168],

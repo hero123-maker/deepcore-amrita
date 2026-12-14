@@ -58,7 +58,7 @@ function route(p, ...targets) {
     );
   }
 }
-test("Walk from the suit bay through Berta, both spokes, lab, decontamination and bunks", () => {
+test("Reach both sealed spokes from the bore and visit quarters and lab via the dry gallery", () => {
   const p = { x: 93, y: 0, z: 16 };
   route(p, [93, 0]);
   deploy(p);
@@ -66,10 +66,23 @@ test("Walk from the suit bay through Berta, both spokes, lab, decontamination an
   for (let i = 1; i <= 200; i++) {
     const a = (-i * Math.PI) / 200;
     route(p, [17.35 * Math.cos(a), 17.35 * Math.sin(a)]);
-    if (i === 100) route(p, [0, -53], [0, -70], [0, -17.35]);
+    if (i === 100) route(p, [0, -32], [0, -17.35]);
   }
-  route(p, [-60, 0], [-60, 18], [-60, 0], [-60, -53], [93, -53], [93, 16]);
-  assert.ok(indoor(p.x, p.z));
+  route(p, [-39, 0]);
+  const crew = { x: -60, y: 0, z: 0 };
+  const enter = (q, x, z) => {
+    route(q, [x, z]);
+    assert.ok(useReader(q));
+  };
+
+  route(crew, [-41, 0], [-60, 0]);
+  enter(crew, -60, 9);
+  route(crew, [-60, 18], [-60, 0], [-60, -53], [0, -53]);
+  enter(crew, 0, -62);
+  route(crew, [0, -70], [0, -34], [0, -53], [93, -53]);
+  enter(crew, 93, 9);
+  route(crew, [93, 16]);
+  assert.ok(indoor(crew.x, crew.z));
   assert.ok(!indoor(59, 0) && !indoor(-39, 0) && !indoor(0, -32));
   for (const [x, z] of [
     [82, 20],
@@ -126,10 +139,10 @@ test("Berta service door, winch and the two independent suit supports", () => {
     [81, 6],
     [81, 0],
     [93, 0],
-    [93, 16],
-    [87.45, 16],
-    [87.45, 18],
+    [93, 9],
   );
+  assert.ok(useReader(p));
+  route(p, [93, 16], [87.45, 16], [87.45, 18]);
   for (const [x, z] of [
     [68, 7.9],
     [67, 12],
@@ -151,15 +164,30 @@ test("Lower landing follows the curved service deck and stops at its rail", () =
   walk(p, -5, 0);
   assert.ok(Math.abs(Math.atan2(p.z, p.x) - 1.36) < 0.01);
 });
-import { gear, crew, portals } from "./layout.mjs";
-test("Each gate clears three walking lines both ways and keeps both jambs solid", () => {
+import { entryRooms, sealedSpoke, gear, crew, portals } from "./layout.mjs";
+test("Check automatic gates and sealed non-Berta spokes both ways", () => {
   for (const [x, z, turn] of portals) {
     const pt = (along, across) =>
       turn ? [x + along, z + across] : [x + across, z + along];
     for (const offset of [-0.8, 0, 0.8]) {
       const [a, b] = pt(-2, offset);
       const p = { x: a, y: 0, z: b, suited: x === 64 };
-      route(p, pt(2, offset), [a, b]);
+      if (sealedSpoke(x, z)) {
+        for (const direction of [-1, 1]) {
+          const [x0, z0] = pt(direction * 2, offset);
+          const q = { x: x0, z: z0, y: 0, suited: true };
+          walk(q, (x - x0) * 2, (z - z0) * 2);
+          assert.ok(direction * (turn ? q.x - x : q.z - z) > 0.5);
+        }
+      } else if (entryRooms.some((r) => r.x === x && r.z === z)) {
+        const r = entryRooms.find((r) => r.x === x && r.z === z);
+        const [X, Z] = pt(-2 * r.s, offset);
+        const player = { x: X, y: 0, z: Z };
+        walk(player, 0, 4 * r.s);
+        assert.ok((player.z - z) * r.s < -0.5);
+        assert.ok(useReader(player));
+        route(player, pt(2 * r.s, offset), [X, Z]);
+      } else route(p, pt(2, offset), [a, b]);
     }
     for (const side of [-1, 1])
       for (const d of [1.18, 1.9, 2.3])
@@ -178,7 +206,7 @@ test("Workstations have physical footprints, open aisles and a route around the 
     [66, 0],
   );
   route(
-    { x: 93, y: 0, z: 0 },
+    { x: 93, y: 0, z: 9, permission: "B1-SUIT" },
     [93, 15],
     [83, 15],
     [83, 18.4],
@@ -196,7 +224,7 @@ test("Workstations have physical footprints, open aisles and a route around the 
     [0, -53],
   );
   route(
-    { x: -60, y: 0, z: 0 },
+    { x: -60, y: 0, z: 9, permission: "D1-CREW" },
     [-60, 17.9],
     [-63.8, 17.9],
     [-63.8, 20.2],
@@ -205,6 +233,7 @@ test("Workstations have physical footprints, open aisles and a route around the 
     [-60, 0],
   );
 });
+import { useReader, interlocks } from "./decks.mjs";
 import { sites, world, levels, getPlan, rise } from "./decks.mjs";
 test("Enter from all three galleries, traverse all 108 rooms and return via both stair flights", () => {
   let count = 0;
@@ -228,7 +257,28 @@ test("Enter from all three galleries, traverse all 108 rooms and return via both
         const plan = getPlan(site, k);
         for (const r of plan.rooms) {
           to(r.x, 0);
+          to(r.x, r.s);
+          const target = world(site, r.x, r.s * 3);
+          const push = () => walk(p, target[0] - p.x, target[1] - p.z);
+          push();
+          assert.ok(Math.hypot(p.x - target[0], p.z - target[1]) > 1);
+          interlocks.add(r.zone);
+          useReader(p);
+          push();
+          assert.ok(Math.hypot(p.x - target[0], p.z - target[1]) > 1);
+          interlocks.delete(r.zone);
+          assert.ok(useReader(p));
           to(r.x, r.s * 13.94);
+          if (r.kind === "bunk") {
+            for (let i = 0; i < 4; i++) {
+              const v = r.s * (3.87 + 3.14 * i);
+              to(r.x, v);
+              for (const side of [-1, 1]) {
+                to(r.x + side * 4.65, v);
+                to(r.x, v);
+              }
+            }
+          }
           to(r.x, 0);
           count++;
         }
@@ -314,6 +364,8 @@ test("Walk to each of 48 cabins, four clubs, and round AEGIS via both service ai
       const [x, z] = world(site, -28, 0),
         p = { site, x, z, y: k * rise };
       const go = (u, v) => route(p, world(site, u - 28, v + 16));
+      go(0, -15);
+      assert.ok(useReader(p));
       go(0, 1);
       if (id === "D") {
         for (const c of cabins) {

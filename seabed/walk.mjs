@@ -1,5 +1,11 @@
-import { transit } from "./decks.mjs";
-import { obstructed, roomFloor, portals } from "./layout.mjs";
+import { doorMode, transit } from "./decks.mjs";
+import {
+  entryRooms,
+  sealedSpoke,
+  obstructed,
+  roomFloor,
+  portals,
+} from "./layout.mjs";
 import { lift, aboard } from "./lift.mjs";
 import { yard } from "./ferry.mjs";
 const tau = 2 * Math.PI;
@@ -47,6 +53,8 @@ export function floor(x, z, last) {
   for (const [a, b, turn] of portals) {
     const u = Math.abs(x - a),
       v = Math.abs(z - b);
+    if (sealedSpoke(a, b) && (turn ? u : v) < 0.53 && (turn ? v : u) < 2.73)
+      return null;
     if ((turn ? u : v) < 0.64 && (turn ? v : u) > 0.89 && (turn ? v : u) < 2.73)
       return null;
   }
@@ -83,6 +91,27 @@ export function walk(p, dx, dz) {
         if (x > 64.3 && x < 67.72 && Math.abs(z) > 1.0) continue;
       }
       if (p.y === -8 && z > -1.7 && x > 22 && p.trip !== 25) continue;
+      if (!p.site && p.y === 0) {
+        const room = entryRooms.find(
+          (r) => Math.abs(x - r.x) < 2.7 && Math.abs(z - r.z) < 0.53,
+        );
+        if (
+          room &&
+          doorMode(room, p, p.x, p.z) !== "OPEN" &&
+          Math.abs(p.z - room.z) >= 0.53
+        )
+          continue;
+        if (
+          p.permission &&
+          !entryRooms.some(
+            (r) =>
+              p.permission === r.zone &&
+              Math.abs(x - r.x) < 3 &&
+              Math.abs(z - r.z) < 3,
+          )
+        )
+          delete p.permission;
+      }
       if (transit(p, x, z)) continue;
       const y = floor(x, z, p.y);
       if (y !== null) Object.assign(p, { x, y, z });

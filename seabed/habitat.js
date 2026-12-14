@@ -1,8 +1,18 @@
+import { sill } from "./sill.js";
 import { gateSound } from "./sound.js";
 import "./pressure.js";
 import { fascia } from "./outfit.js";
 import * as T from "three";
-import { rooms, portals, fittings, gear, crew } from "./layout.mjs";
+import { doorMode } from "./decks.mjs";
+import {
+  entryRooms,
+  sealedSpoke,
+  rooms,
+  portals,
+  fittings,
+  gear,
+  crew,
+} from "./layout.mjs";
 import { lift } from "./lift.mjs";
 import {
   box,
@@ -110,7 +120,7 @@ for (const {
         iron,
       );
       for (let y of [0.26, 3.6, 4.08])
-        bar(place(a, y), place(c, y), 0.21, y === 3.6 ? oxide : dark);
+        bar(place(a, y), place(c, y), 0.21, y === 3.6 ? iron : dark);
       for (let d = a + 0.38; d < c; d += 2)
         box(
           ...place(d, 2.3),
@@ -137,6 +147,43 @@ function moving(parent, x, y, z, w, h, d, c) {
   return m;
 }
 for (const [x, z, turn, title, back] of portals) {
+  sill(x, 0, z, turn, 1, x === 64 && z === 0);
+  const room = entryRooms.find((r) => r.x === x && r.z === z);
+  if (room) {
+    const sign = room.s;
+    const tx = x - sign * 1.67;
+    box(tx, 1.43, z - sign * 0.435, 0.547, 0.768, 0.155, dark);
+    box(tx, 1.176, z - sign * 0.519, 0.323, 0.039, 0.027, edge);
+    panel(
+      tx,
+      1.52,
+      z - sign * 0.517,
+      0.477,
+      0.466,
+      sign > 0 ? pi : 0,
+      (ctx, w, h) => {
+        ctx.fillStyle = "#071820";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = room.state === "SEALED" ? "#ff896d" : "#96e9e4";
+        ctx.font = "bold 94px monospace";
+        ctx.fillText(room.zone, 61, 196);
+        ctx.fillRect(61, 286, 898, 12);
+        ctx.font = "bold 132px sans-serif";
+        ctx.fillText(
+          room.state === "OPEN"
+            ? "UNLOCKED"
+            : room.state === "SEALED"
+              ? "FLOOD LOCK"
+              : "[ E ] ACCESS",
+          61,
+          638,
+          882,
+        );
+      },
+      384,
+      true,
+    );
+  }
   const a = turn ? pi / 2 : 0;
   const span =
     z === -53 || z === -24 || z === -20 || (x === 93 && z === -10)
@@ -160,7 +207,7 @@ for (const [x, z, turn, title, back] of portals) {
     const u = turn ? 0 : s * 1.67,
       v = turn ? s * 1.67 : 0;
     box(x + u, 1.65, z + v, 1.03, 3.3, 0.72, iron, a);
-    box(x + u, 1.66, z + v, 0.083, 3.32, 0.79, paint, a);
+    box(x + u, 1.66, z + v, 0.083, 3.32, 0.79, iron, a);
     lamp(x + u, 2.51, z + v, 0.3, false, 2);
     stencil(
       x + (turn ? s * 0.352 : 0),
@@ -169,6 +216,7 @@ for (const [x, z, turn, title, back] of portals) {
       s === 1 ? title : back,
       1.73,
       a + (s === 1 ? 0 : pi),
+      sealedSpoke(x, z) ? (x === 0 ? "A1" : "D1") : undefined,
     );
     const leaf = new T.Group();
     scene.add(leaf);
@@ -211,11 +259,12 @@ for (const [x, z, turn, title, back] of portals) {
         moving(leaf, 0, h, 0.176 * side, 1.04, 0.065, 0.05, 0x142126);
       moving(leaf, 0, 1.46, 0.202 * side, 0.51, 0.067, 0.048, 0xcf8337);
     }
-    leaves.push({ leaf, x, z, s, turn });
+    leaves.push({ leaf, x, z, s, turn, room });
   }
 }
 export function doors(p) {
-  for (const { leaf, x, z, s, turn } of leaves) {
+  for (const { leaf, x, z, s, turn, room } of leaves) {
+    if (room) room.state = doorMode(room, p, p.x, p.z);
     const offset =
       s *
       (0.59 +
@@ -227,7 +276,9 @@ export function doors(p) {
             2.1,
           ));
     const open =
-      x === 64 && z === 0 && (!p.suited || p.travel || p.trip)
+      (room && room.state !== "OPEN" && Math.abs(p.z - z) >= 0.53) ||
+      sealedSpoke(x, z) ||
+      (x === 64 && z === 0 && (!p.suited || p.travel || p.trip))
         ? s * 0.59
         : offset;
     if (s === 1 && !p.site) gateSound(leaf, (open - 0.59) / 1.18);

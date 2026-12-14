@@ -131,7 +131,7 @@ function gallery(x, z, len, turn = false, lock = false, pit = 0) {
           pt(from, j, s * (width - 0.3)),
           pt(to, j, s * (width - 0.3)),
           j === 0.86 ? 0.18 : 0.11,
-          j === 0.86 ? oxide : dark,
+          j === 0.86 ? iron : dark,
         );
     }
     bar(pt(pit, -0.9, s * 1.55), pt(len, -0.9, s * 1.55), 0.66, iron);

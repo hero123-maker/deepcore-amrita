@@ -11,11 +11,30 @@ rig.rotation.y = pi;
 rig.position.set(87.45, 0, 19.65);
 scene.add(rig);
 function finish(color, metalness = 0.42, roughness = 0.36) {
-  return new T.MeshStandardMaterial({ color, metalness, roughness });
+  const m = new T.MeshStandardMaterial({ color, metalness, roughness });
+  m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <color_fragment>",
+      `
+ #include <color_fragment>
+ vec3 q=floor(vSuit*530.);
+ float grain=fract(sin(dot(q,vec3(23.1,61.7,11.5)))*1327.);
+ diffuseColor.rgb*=.94+.12*grain;
+ `,
+    );
+    shader.vertexShader =
+      "varying vec3 vSuit;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nvSuit=position;",
+      );
+    shader.fragmentShader = "varying vec3 vSuit;\n" + shader.fragmentShader;
+  };
+  return m;
 }
-const black = finish(0x191e23),
+const black = finish(0x252d33),
   rim = finish(0x67717a, 0.63),
-  shell = finish(0x343940),
+  shell = finish(0x50585e),
   rubber = finish(0x101315, 0.06, 0.67),
   brass = finish(0xb68950),
   yellow = finish(0xd28332),
@@ -370,7 +389,129 @@ function assemble() {
   rig.add(part);
   return part;
 }
+// Flexible joint shields, shaped shin guards and load straps.
+for (const s of [-1, 1]) {
+  const x = s * 0.195;
+  for (let i = 0; i < 5; i++) {
+    const y = 0.606 + i * 0.032;
+    ring(x, y, 0, 0.139 + 0.01 * Math.sin(i * 0.76), 0.011, rubber);
+  }
+  for (const [y, z, r] of [
+    [0.665, 0.175, 0.106],
+    [0.453, 0.151, 0.09],
+    [0.868, 0.161, 0.102],
+  ]) {
+    ball(x, y, z, r, y === 0.665 ? 0.091 : 0.121, 0.051, shell);
+    for (const side of [-1, 1])
+      drum(x + side * r * 0.8, y, z + 0.035, 0.009, 0.012, brass, pi / 2);
+  }
+  for (const side of [-1, 1])
+    hose(
+      black,
+      0.014,
+      [x + side * 0.077, 0.566, 0.161],
+      [x + side * 0.092, 0.456, 0.163],
+      [x + side * 0.062, 0.327, 0.155],
+    );
+  for (let i = 0; i < 4; i++)
+    block(
+      x,
+      0.211 + i * 0.018,
+      0.311 - i * 0.003,
+      0.219,
+      0.01,
+      0.012,
+      rubber,
+      0.004,
+    );
+  hose(
+    rim,
+    0.012,
+    [s * 0.435, 1.76, 0.18],
+    [s * 0.536, 1.682, 0.195],
+    [s * 0.57, 1.56, 0.122],
+  );
+  for (let j = 0; j < 2; j++)
+    hose(
+      j ? black : rim,
+      0.013,
+      [s * (0.126 + 0.039 * j), 1.784, 0.237],
+      [s * (0.219 + 0.039 * j), 1.691, 0.322],
+      [s * (0.215 + 0.039 * j), 1.505, 0.331],
+      [s * 0.145, 1.392, 0.265],
+    );
+  block(
+    s * 0.229,
+    1.516,
+    0.335,
+    0.089,
+    0.126,
+    0.025,
+    rim,
+    0.009,
+    0,
+    0,
+    -s * 0.12,
+  );
+  block(
+    s * 0.229,
+    1.516,
+    0.35,
+    0.061,
+    0.091,
+    0.018,
+    rubber,
+    0.006,
+    0,
+    0,
+    -s * 0.12,
+  );
+  for (let i = 0; i < 4; i++)
+    block(
+      s * 0.466,
+      1.045 + i * 0.035,
+      0.234 - i * 0.012,
+      0.139,
+      0.018,
+      0.012,
+      rim,
+      0.007,
+      -0.35,
+    );
+  for (let j = 0; j < 2; j++) {
+    const u = s * (0.116 + j * 0.117);
+    block(u, 1.149, 0.229, 0.108, 0.152, 0.075, black, 0.024);
+    block(u, 1.177, 0.273, 0.103, 0.073, 0.02, shell, 0.013);
+    block(u, 1.144, 0.287, 0.031, 0.044, 0.013, brass, 0.006);
+  }
+}
 const body = assemble();
+// Reprofile the continuous pressure envelope, keeping the boot soles on the tray.
+for (const mesh of body.children) {
+  const geo = mesh.geometry,
+    p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i);
+    const shin = Math.max(0, 1 - Math.abs(y - 0.43) / 0.24);
+    const flex = Math.max(0, 1 - Math.abs(y - 0.68) / 0.18);
+    const waist = Math.max(0, 1 - Math.abs(y - 1.22) / 0.28);
+    const leg = y < 1.04 && Math.abs(x) < 0.397;
+    const offset = leg ? Math.sign(x) * (0.024 * flex + 0.013 * shin) : 0;
+    p.setXYZ(
+      i,
+      x * 0.81 + offset,
+      y +
+        0.112 *
+          Math.max(0, Math.min(1, (y - 0.26) / 0.82)) *
+          Math.max(0, Math.min(1, (1.83 - y) / 0.75)),
+      z * (0.91 - 0.08 * waist) + 0.034 * flex,
+    );
+  }
+  geo.computeVertexNormals();
+}
+
 const X = 1.11;
 drum(X, 0.092, 0, 0.338, 0.135, black);
 drum(X, 0.539, 0, 0.085, 0.89, rim);
@@ -405,6 +546,12 @@ for (let s of [-1, 1]) {
   );
 }
 const helmet = assemble();
+for (const mesh of helmet.children) {
+  mesh.geometry
+    .translate(-X, -1.018, 0)
+    .scale(0.81, 0.85, 0.89)
+    .translate(X, 1.018, 0);
+}
 for (const [x, y, z, color, power] of [
   [0, 2.34, 0.36, 0xd2f8ff, 2.5],
   [1.62, 1.43, 0.6, 0xffd29b, 2],
@@ -432,7 +579,7 @@ crew.forEach(([x, z], i) => {
     new T.BoxGeometry(0.182, 0.039, 0.02),
     finish([0xcc682a, 0x428e94, 0xc6bea9][i]),
   );
-  stripe.position.set(0, 1.508, 0.317);
+  stripe.position.set(0, 1.55, 0.297);
   cradle.add(stripe);
   scene.add(cradle);
 });

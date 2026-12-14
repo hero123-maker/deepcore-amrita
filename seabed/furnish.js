@@ -1,3 +1,4 @@
+import { stationEnd, pointingDevice } from "./specialty.js";
 import { soft } from "./upholstery.js";
 import { box, bar, pi, iron, dark, paint, oxide, edge } from "./kit.js";
 import { fascia } from "./outfit.js";
@@ -11,12 +12,35 @@ const blue = 0x334b5c,
 export const white = new T.Color(3.06, 3.5, 3.55),
   amber = new T.Color(3.4, 2.84, 2.21),
   led = new T.Color(2.25, 3.21, 2.89);
-export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
+export function furnish(
+  { type, x, z, w, d, a = 1, s = 1 },
+  index,
+  role,
+  label,
+) {
   const P = (u, h, v) => [x + a * u, h, z + s * v];
   const B = (u, h, v, W, H, D, m = iron) => box(...P(u, h, v), W, H, D, m);
   const V = (u, h, v, H, r, c) => bar(P(u, h, v), P(u, h + H, v), r, c);
   const line = (u, y, v, U, Y, Z, r, c) => bar(P(u, y, v), P(U, Y, Z), r, c);
   const trim = [teal, oxide, steel, paint, dark][index % 5];
+  if (label === "Escape" && type === "aid" && a === 1) {
+    B(0, 0.12, 0, w, 0.24, d, dark);
+    soft(P(0, 1.51, 0), w - 0.033, 2.66, 2.24, oxide);
+    soft(P(-w * 0.414, 1.441, 0), 0.229, 2.317, 1.25, dark);
+    soft(P(-w * 0.445, 1.441, 0), 0.19, 2.199, 1.154, iron);
+    for (const [r, o, c] of [
+      [0.398, 0.538, edge],
+      [0.341, 0.567, charcoal],
+      [0.307, 0.59, blue],
+    ])
+      line(-w * 0.465, 1.893, 0, -w * o, 1.893, 0, r, c);
+    for (const side of [-1, 1])
+      V(-w * 0.508, 0.708, side * 0.45, 0.677, 0.037, paint);
+    B(-w * 0.507, 0.804, 0, 0.063, 0.073, 0.52, amber);
+    return;
+  }
+  if (w === 8.9 && stationEnd({ B, P, V, line, role, label, s, led, amber }))
+    return;
   // Rear service bay. Keep everything inside the original cabinet footprint.
   if (
     w === 8.9 &&
@@ -195,8 +219,20 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
   };
   const seat = (u, v) => {
     V(u, 0.02, v, 0.404, 0.059, dark);
-    B(u, 0.44, v, 0.49, 0.09, 0.46, steel);
-    B(u, 0.739, v - 0.21, 0.49, 0.55, 0.077, teal);
+    soft(P(u, 0.44, v), 0.49, 0.108, 0.46, steel);
+    V(u, 0.008, v, 0.034, 0.205, dark);
+    for (const side of [-1, 1])
+      line(
+        u + side * 0.17,
+        0.4,
+        v,
+        u + side * 0.17,
+        0.637,
+        v - 0.227,
+        0.022,
+        iron,
+      );
+    soft(P(u, 0.753, v - 0.218), 0.49, 0.472, 0.104, teal, true);
   };
   const consoleAt = (u, v) => {
     soft(P(u, 1.33, v), 0.94, 0.54, 0.089, charcoal);
@@ -204,8 +240,8 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
       ...P(u, 1.33, v - 0.051),
       0.852,
       -s,
-      { lab: "ASSAY", desk: "UPLINK", med: "VITALS" }[type] || "SYSTEM",
-      index % 11,
+      label?.toUpperCase() || "SYSTEM",
+      (index + (u > 0 ? 3 : 0)) % 11,
     );
     B(u, 1, v, 0.11, 0.33, 0.09, edge);
     B(u, 0.917, v - 0.37, 0.68, 0.043, 0.23, charcoal);
@@ -223,6 +259,15 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
     B(u, 1.082, v - 0.046, 0.34, 0.008, 0.01, iron);
     B(u + 0.398, 1.082, v - 0.046, 0.024, 0.006, 0.01, led);
     B(u, 0.902, v, 0.38, 0.025, 0.19, dark);
+    const mouseX = u - a * s * 0.46;
+    soft(P(mouseX, 0.9, v - 0.454), 0.194, 0.009, 0.201, blue);
+    pointingDevice(P(mouseX, 0.912, v - 0.454));
+    const cpu = Math.sign(u) * 0.803;
+    soft(P(cpu, 0.537, 0.169), 0.245, 0.527, 0.562, charcoal);
+    for (let i = 0; i < 8; i++)
+      B(cpu, 0.403 + i * 0.022, -0.113, 0.158, 0.011, 0.022, iron);
+    B(cpu, 0.716, -0.116, 0.033, 0.012, 0.031, led);
+    B(cpu, 0.264, 0.169, 0.246, 0.034, 0.561, iron);
   };
   // Every fixture fits its collision footprint. Cabinet doors face the aisle.
   if (type === "cart") {
@@ -352,12 +397,117 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
         B(u * 1.119, 0.2 + j * 0.24, -0.12, 0.276, 0.046, 0.049, iron);
     }
     if (type === "desk") {
-      for (let u of [-0.586, 0.586]) {
-        consoleAt(u, 0.653);
-        seat(u, -0.627);
+      const Pad = (u) => {
+        soft(P(u, 0.914, 0.196), 0.32, 0.035, 0.437, charcoal);
+        B(u, 0.934, 0.196, 0.274, 0.008, 0.386, blue);
+        for (let i = 0; i < 6; i++)
+          B(
+            u,
+            0.94,
+            0.081 + 0.041 * i,
+            i % 3 ? 0.18 : 0.12,
+            0.003,
+            0.009,
+            i ? edge : led,
+          );
+      };
+      if (["Radio", "Signals", "Sonar", "Radar"].includes(label)) {
+        consoleAt(-0.586, 0.653);
+        seat(-0.586, -0.627);
+        soft(P(0.601, 1.236, 0.539), 1.16, 0.671, 0.606, dark);
+        fascia(
+          ...P(0.601, 1.322, 0.222),
+          0.777,
+          -s,
+          label === "Radar" ? "SONAR" : label.toUpperCase(),
+          index % 10,
+        );
+        for (let j = 0; j < 8; j++) {
+          const u = 0.143 + 0.127 * j;
+          line(u, 1.009, 0.194, u, 1.009, 0.249, 0.043, j % 3 ? edge : oxide);
+          B(u, 0.956, 0.236, 0.039, 0.011, 0.018, j % 4 ? led : amber);
+        }
+      } else if (label === "Library" || label === "Records") {
+        for (let k = 0; k < 4; k++)
+          soft(
+            P(-0.69, 0.927 + 0.059 * k, 0.536),
+            0.472,
+            0.058,
+            0.362,
+            [oxide, blue, steel, teal][k],
+          );
+        Pad(-0.4);
+        seat(-0.586, -0.627);
+        consoleAt(0.586, 0.653);
+      } else {
+        if (index % 2) Pad(a * s * 1.096);
+        else {
+          B(a * s * 1.084, 0.907, 0.212, 0.211, 0.012, 0.212, 0xd8bd80);
+          for (let j = 0; j < 4; j++)
+            B(
+              a * s * 1.084,
+              0.915,
+              0.155 + j * 0.029,
+              0.144,
+              0.003,
+              0.004,
+              charcoal,
+            );
+          line(
+            a * s * 1.23,
+            0.911,
+            0.108,
+            a * s * 1.245,
+            0.911,
+            0.317,
+            0.009,
+            blue,
+          );
+        }
+
+        for (let u of [-0.586, 0.586]) {
+          consoleAt(u, 0.653);
+          seat(u, -0.627);
+        }
       }
     }
-    if (type === "lab") {
+    if (type === "lab" && ["Core", "Geology"].includes(label)) {
+      consoleAt(-0.68, 0.62);
+      B(0.561, 0.982, 0.367, 1.151, 0.17, 0.891, steel);
+      for (let j = 0; j < 4; j++) {
+        const v = 0.061 + j * 0.204;
+        line(0.063, 1.144, v, 1.083, 1.144, v, 0.091, dark);
+        for (let k = 0; k < 5; k++)
+          line(
+            0.072 + 0.2 * k,
+            1.151,
+            v,
+            0.256 + 0.2 * k,
+            1.151,
+            v,
+            0.084,
+            [oxide, paint, iron, edge, blue][(k + j + index) % 5],
+          );
+      }
+    } else if (type === "lab" && label === "Sterile") {
+      soft(P(0, 1.41, 0.571), 1.96, 1.031, 0.638, linen);
+      for (const u of [-0.49, 0.49]) {
+        line(u, 1.41, 0.25, u, 1.41, 0.14, 0.393, iron);
+        line(u, 1.41, 0.14, u, 1.41, 0.094, 0.317, blue);
+        line(u, 1.41, 0.08, u, 1.41, -0.035, 0.068, edge);
+        for (let i = 0; i < 5; i++)
+          line(
+            u,
+            1.41,
+            -0.023,
+            u + 0.212 * Math.cos(i * pi * 0.4),
+            1.41 + 0.212 * Math.sin(i * pi * 0.4),
+            -0.023,
+            0.022,
+            steel,
+          );
+      }
+    } else if (type === "lab") {
       consoleAt(-0.68, 0.62);
       B(0.509, 1.036, 0.414, 1.08, 0.284, 0.675, linen);
       for (let j = 0; j < 6; j++) {
@@ -367,7 +517,47 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
       B(0.534, 1.75, 0.721, 0.94, 0.17, 0.204, dark);
       B(0.534, 1.673, 0.607, 0.85, 0.045, 0.058, white);
     }
-    if (type === "cook") {
+    if (type === "cook" && label === "Bakery") {
+      if (a > 0) {
+        soft(P(0, 1.011, 0.439), 1.65, 0.223, 0.847, iron);
+        for (let i = -4; i <= 4; i++)
+          line(i * 0.178, 1.16, 0.073, i * 0.178, 1.16, 0.794, 0.082, edge);
+        for (const side of [-1, 1])
+          V(side * 0.651, 1.097, 0.427, 0.51, 0.049, iron);
+        line(-0.722, 1.54, 0.427, 0.722, 1.54, 0.427, 0.103, linen);
+      } else {
+        soft(P(0, 1.45, 0.749), 0.507, 1.13, 0.302, steel);
+        soft(P(0, 1.966, 0.432), 0.677, 0.287, 0.933, oxide);
+        V(0, 0.897, 0.273, 0.398, 0.372, edge);
+        V(0, 1.293, 0.273, 0.013, 0.338, dark);
+        V(0, 1.298, 0.273, 0.553, 0.051, iron);
+        for (let i = 0; i < 7; i++)
+          V(
+            0.139 * Math.cos(i * 2.7),
+            1.309 + i * 0.064,
+            0.273 + 0.139 * Math.sin(i * 2.7),
+            0.061,
+            0.04,
+            edge,
+          );
+      }
+    } else if (type === "cook" && a === 1) {
+      if (index % 2) {
+        for (const u of [-0.664, 0.664]) {
+          V(u, 0.898, 0.378, 0.654, 0.45, steel);
+          V(u, 1.542, 0.378, 0.073, 0.466, edge);
+          V(u, 1.612, 0.378, 0.074, 0.094, iron);
+          line(u, 1.094, -0.024, u, 1.094, -0.151, 0.041, iron);
+        }
+      } else {
+        for (let i = -1; i <= 1; i++) {
+          B(i * 0.81, 0.917, 0.403, 0.755, 0.041, 0.717, charcoal);
+          V(i * 0.81, 0.94, 0.4, 0.013, 0.261, iron);
+          V(i * 0.81, 0.953, 0.4, 0.009, 0.236, dark);
+          B(i * 0.81, 0.94, 0.098, 0.132, 0.009, 0.021, amber);
+        }
+      }
+    } else if (type === "cook") {
       // Enclosed range, enamel fireback and removable filter cassette.
       B(0, 0.44, 0.39, 1.86, 0.74, 1.07, charcoal);
       B(0, 0.469, -0.151, 1.78, 0.62, 0.035, iron);
@@ -439,7 +629,28 @@ export function furnish({ type, x, z, w, d, a = 1, s = 1 }, index, role) {
         B(i * 0.898, 0.24 + j * 0.133, -1, 0.23, 0.023, 0.017, edge);
       }
     }
-    if (type === "rov") {
+    if (label === "Tether" || label === "Conveyor") {
+      for (const u of [-0.862, 0.862]) {
+        line(u, 1.331, -0.49, u, 1.331, 0.49, 0.433, dark);
+        for (const side of [-1, 1])
+          line(u, 1.331, 0.49 * side, u, 1.331, 0.575 * side, 0.561, paint);
+        for (let j = -5; j <= 5; j++)
+          line(u, 1.331, j * 0.087, u, 1.331, j * 0.087 + 0.059, 0.452, steel);
+      }
+    } else if (label === "Seals" || label === "Bearings") {
+      for (let j = -2; j <= 2; j++)
+        for (let i = 0; i <= Math.abs(j) + 1; i++) {
+          V(
+            j * 0.533,
+            0.749 + i * 0.117,
+            0.111,
+            0.112,
+            0.232,
+            label === "Seals" ? charcoal : edge,
+          );
+          V(j * 0.533, 0.857 + i * 0.117, 0.111, 0.011, 0.159, dark);
+        }
+    } else if (type === "rov") {
       for (let u of [-1, 1])
         for (let v of [-1, 1]) {
           V(u * 1.184, 0.723, v * 0.775, 1.253, 0.054, paint);

@@ -86,9 +86,10 @@ export function device({ part: h, frame: f, addon: t }, x, y, z, face, k = 1) {
       });
       break;
     case 5:
-      each(2, 1.409, (u) =>
-        L(u * 0.613, -0.466, 0.107, u, 0.032, 0.107, 0.061, oxide),
-      );
+      B(0, 0, 0.035, 1.59, 0.89, 0.077, dark);
+      each(2, 1.407, (u) => {
+        for (const v of [-0.36, 0.36]) F(u, v, 0.084, 0.027, 0.031, edge);
+      });
       break;
     case 6:
       each(2, 0.745, (v) => {

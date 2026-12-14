@@ -191,7 +191,7 @@ export function alloy(overview) {
  color+=edge*(.022+.11*m.r)*(.17+facing+.4*pool)*steel;
  color*=1.-.61*exp(-abs(height)*5.)*(1.-an.y);
  // Rolled floor plates with recessed corner fasteners and worn non-slip ribs.
- if(an.y>.98 && abs(height)<.049 && C.r<1.){
+ if(an.y>.98 && min(dim.x,dim.z)>.54 && abs(height)<.049 && C.r<1.){
    vec2 p=abs(mod(P.xz,2.)-1.);
    float border=max(p.x,p.y);
    float aa=max(.001,min(.035,fwidth(border)));

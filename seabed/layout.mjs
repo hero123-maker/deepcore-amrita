@@ -30,6 +30,13 @@ export const fittings = [
   ["work", 92.5, 20.96, 4.9, 1.32],
   ["tools", 84, 12, 6, 1.9],
 ];
+export const entryRooms = [
+  { x: 93, z: 10, s: 1, zone: "B1-SUIT" },
+  { x: -60, z: 10, s: 1, zone: "D1-CREW" },
+  { x: 0, z: -63, s: -1, zone: "A1-LAB" },
+];
+export const sealedSpoke = (x, z) =>
+  (x === 0 && z === -33) || (x === -40 && z === 0);
 export const portals = [
   ...[-47, -21, 23, 42, 68, 81].map((x) => [x, -53, true, "WEST", "EAST"]),
   [-60, -39, false, "ALPHA", "DELTRA"],
@@ -44,10 +51,10 @@ export const portals = [
   [64, 0, true, "SUIT   /   E", "RETURN"],
   [93, 10, false, "BERTA", "SUIT BAY"],
   [93, -10, false, "STAIRS   ALPHA", "BERTA"],
-  [0, -33, false, "ALPHA", "CENTRAL"],
-  [0, -43, false, "ALPHA", "AIRLOCK"],
-  [-40, 0, true, "DELTRA", "CENTRAL"],
-  [-50, 0, true, "DECON", "AIRLOCK"],
+  [0, -33, false, "SEALED / BERTA ONLY", "SEALED / BERTA ONLY"],
+  [0, -43, false, "SERVICE", "ALPHA"],
+  [-40, 0, true, "SEALED / BERTA ONLY", "SEALED / BERTA ONLY"],
+  [-50, 0, true, "SERVICE", "DECON"],
   [0, -63, false, "LAB  01", "ALPHA"],
   [-60, 10, false, "DELTRA", "BUNKS"],
   [-10, -53, true, "DELTRA", "ALPHA"],

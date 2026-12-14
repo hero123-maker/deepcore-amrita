@@ -271,7 +271,8 @@ export function yardBuild(camera) {
       }
     }
   }
-  stencil(66, 2.72, -1.77, "SUIT    /    E", 1.84, 0, "B3");
+  for (const side of sides) box(66 + side * 0.47, 2.57, -1.15, 0.05, 0.17, 0.063, dark);
+  stencil(66, 2.68, -1.109, "SUIT    /    E", 1.18, 0, "B3");
   stencil(60.13, 1.78, 0, "DIVE    /    E", 1.86, pi / 2, "B3");
   stencil(66, 2.67, 1.88, "SUIT    /    E", 1.84, pi, "B3");
   stencil(25.97, -5.94, -1.59, "BERTA    /    E", 1.84, pi, "B3");

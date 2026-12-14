@@ -1,6 +1,7 @@
 import { hasDisplay, beginDisplayFrame } from "./kit.js";
 import { unlock, toggle, soundFrame } from "./sound.js";
 import { yardBuild, yardView } from "./yard.js";
+import { useReader } from "./decks.mjs";
 import { dispatch, ride, pose } from "./ferry.mjs";
 import { interior } from "./finish.js";
 import { existing } from "./services.js";
@@ -59,7 +60,11 @@ const views = {
   "#leads": [87.25, -7.95, 0, -0.49],
   "#overhead": [49, -53, -pi / 2, 0.69],
   "#acoustic": [-65, 2.36, pi, -0.14],
+  "#sill": [-51.13, 0, -pi / 2, -0.93],
+  "#isolate": [0, -36.2, pi, -0.085],
   "#don": [66.4, 0.49, 0.15, -0.12],
+  "#oblique": [67.51, 0.09, 0.74, -0.22],
+  "#profile": [89.53, 19.48, 1.66, -0.24],
   "#pod": [62, 0, pi / 2, -0.3],
   "#terminal": [35, -5.61, pi, -0.155],
   "#yard": [30, -10, 0, -0.12],
@@ -174,7 +179,7 @@ onkeydown = (e) => {
   }
   keys.add(e.code);
   if (e.code === "KeyE" && !e.repeat && !overview) {
-    if (!dispatch(p)) operate(p);
+    if (!useReader(p, yaw) && !dispatch(p)) operate(p);
     dirty = true;
   }
 };
