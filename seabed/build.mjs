@@ -3,6 +3,7 @@ import fs from "node:fs";
 const result = await build({
   entryPoints: ["seabed/main.js"],
   bundle: true,
+  loader: { ".mp3": "dataurl" },
   minify: true,
   write: false,
   banner: {

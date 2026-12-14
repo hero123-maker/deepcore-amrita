@@ -18,7 +18,7 @@ export function floor(x, z, last) {
     if (Math.abs(z) > 0.82 || x < 10.43) {
       if (
         aboard(x, z) &&
-        lift.y === lift.target &&
+        !lift.busy &&
         Math.abs(last - lift.y) < 0.4
       )
         return lift.y;

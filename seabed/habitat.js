@@ -1,3 +1,4 @@
+import { fitHoist } from "./hoist.js";
 import { portalScale } from "./layout.mjs";
 import { fitLeaf, engage } from "./bulkhead.js";
 import { sill } from "./sill.js";
@@ -482,12 +483,12 @@ for (let j = 0; j < 17; j++)
   moving(cage, 7 + j * 0.2, 0.006, 0, 0.034, 0.014, 2.9, 0x19282b);
 for (let h of [0.15, 0.58, 1.05, 2.38])
   moving(cage, 6.97, h, 0, 0.115, 0.1, 3, 0xa87536);
-const gate = moving(cage, 10.32, 2.8, 0, 0.1, 0.12, 2.83, 0xd69e4a);
+const animateHoist = fitHoist(cage);
 export function moveCage() {
   cage.position.y = lift.y;
   for (const [y, rail] of landingGates)
-    rail.position.y = y + (lift.y === y ? 2.67 : 1.04);
-  gate.position.y = lift.riding ? 1 : 2.8;
+    rail.position.y = y + (lift.y === y ? 2.67 - 1.63 * lift.gate : 1.04);
+  animateHoist();
 }
 // Deck contact shading anchored to the same footprints as the equipment.
 const shadowTexture = document.createElement("canvas");

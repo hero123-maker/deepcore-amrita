@@ -67,6 +67,8 @@ const views = {
   "#pocket": [-50.7, 0.16, -2.59, -0.48],
   "#crack": [-52.78, 0, -pi / 2, -0.2],
   "#don": [66.4, 0.49, 0.15, -0.12],
+  "#shell": [66, -0.03, 0, -0.328],
+  "#pack": [66, -0.03, 0, -0.328],
   "#oblique": [67.51, 0.09, 0.74, -0.22],
   "#profile": [89.53, 19.48, 1.66, -0.24],
   "#pod": [62, 0, pi / 2, -0.3],
@@ -102,6 +104,7 @@ const views = {
   "#lab": [-1, -50, 2.02, -0.15],
   "#mess": [-62, 1, -0.46, -0.06],
   "#lift": [15, 0, Math.PI / 2, -0.05],
+  "#cage": [9.42, 0, Math.PI / 2, -0.16],
   "#north": [0, -23, 0, 0.06],
   "#bunks": [-60, 15, Math.PI / 2, 0],
 };
@@ -223,7 +226,7 @@ function frame(now) {
     dirty = true;
     nextScreen = now + 100;
   }
-  soundFrame(p, distance);
+  soundFrame(p, distance, dt);
   if (dirty) {
     draw();
     dirty = false;

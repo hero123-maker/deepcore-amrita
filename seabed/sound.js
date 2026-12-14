@@ -1,7 +1,10 @@
+import { warmPA, announce } from "./announcer.js";
 // Local synthesis. No samples, network fetches or timers on inactive decks.
 import { indoor } from "./layout.mjs";
 import { lift } from "./lift.mjs";
 let ctx,
+  drivePitch,
+  lug = -1,
   master,
   noise,
   vent,
@@ -34,6 +37,7 @@ function voice(hz, level, delay = 0, life = 0, end = hz, noisy = false) {
   amp.gain.setValueAtTime(0.00001, t);
   amp.gain.linearRampToValueAtTime(level, t + 0.012);
   source.start(t);
+  if (hz === 83 && !life) drivePitch = source.frequency;
   if (life) {
     amp.gain.exponentialRampToValueAtTime(0.00001, t + life);
     source.stop(t + life + 0.02);
@@ -52,6 +56,7 @@ export function unlock() {
   if (!window.AudioContext) return;
   if (!ctx) {
     ctx = new AudioContext();
+    warmPA(ctx);
     master = ctx.createGain();
     master.gain.value = 0;
     master.connect(ctx.destination);
@@ -82,19 +87,30 @@ export function gateSound(leaf, amount) {
   voice(113, 0.27, 0.21, 0.18, 48);
   voice(820, 0.08, 0.21, 0.125, 237, true);
 }
-export function soundFrame(p, travelled) {
+export function soundFrame(p, travelled, dt) {
+  announce(p, ctx, master, dt);
   if (!ctx || muted || document.hidden) return;
+  drivePitch.setTargetAtTime(
+    lift.busy ? 44 + lift.speed * 14 : 83,
+    ctx.currentTime,
+    0.07,
+  );
+  const rack = lift.busy ? Math.floor(-lift.y / 4) : -1;
+  if (rack !== lug) {
+    voice(128, 0.16, 0, 0.18, 47);
+    voice(638, 0.12, 0.048, 0.14, 192, true);
+    lug = rack;
+  }
   const underwater = !p.site && (p.y < -2.6 || !indoor(p.x, p.z));
-  const state =
-    lift.target !== lift.y
-      ? "lift"
-      : p.travel || p.call
-        ? p.trip < 10
-          ? "hoist"
-          : p.trip < 13
-            ? "seal"
-            : "rail"
-        : "";
+  const state = lift.busy
+    ? "lift"
+    : p.travel || p.call
+      ? p.trip < 10
+        ? "hoist"
+        : p.trip < 13
+          ? "seal"
+          : "rail"
+      : "";
   if (phase !== state) {
     motor.setTargetAtTime(
       state === "rail" ? 0.088 : state ? 0.051 : 0,

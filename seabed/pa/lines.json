@@ -1,0 +1,18 @@
+{
+"warning":"Warning. Stand clear of the gates.",
+"down":"Lift in motion. Descending to the drilling deck.",
+"up":"Lift in motion. Ascending to the upper platform.",
+"brake":"Slowing down. Please stand by.",
+"bottom":"Drilling deck. Gates open.",
+"top":"Upper platform. Gates open.",
+"seal":"Warning. Airlock sealing.",
+"dive":"Carrier in motion. Descending.",
+"equal":"Equalizing pressure.",
+"rail":"In transit to central mining.",
+"mine":"Central mining. Exit to the side.",
+"return":"Warning. Returning to Berta.",
+"rise":"Carrier ascending.",
+"home":"Berta airlock. Transit complete.",
+"call":"Lift requested. Stand clear.",
+"ready":"Lift ready."
+}

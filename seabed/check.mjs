@@ -103,26 +103,28 @@ test("Ride, call from the opposite landing, reject open shaft and escape during 
   operate(p);
   updateLift(p, 0.5);
   walk(p, 20, 0);
-  assert.equal(p.y, -2);
+  assert.equal(p.y, 0);
+  updateLift(p, 3);
+  assert.ok(lift.gate === 1 && lift.speed > 0 && lift.speed < 4.8);
   assert.equal(p.x, 9);
   operate(p);
   assert.equal(lift.target, -48);
-  for (let i = 0; i < 120; i++) updateLift(p, 0.1);
+  for (let i = 0; i < 130; i++) updateLift(p, 0.1);
   assert.equal(p.y, -48);
   route(p, [13.6, 0]);
   assert.equal(floor(9, 0, 0), null);
   const top = { x: 12.5, y: 0, z: 0 };
   operate(top);
-  updateLift(top, 12);
+  updateLift(top, 16);
   assert.equal(top.y, 0);
   assert.equal(lift.y, 0);
   walk(p, -6, 0);
   assert.ok(p.x >= 10.43);
   operate(p);
-  updateLift(p, 12);
+  updateLift(p, 16);
   route(p, [9, 0]);
   operate(p);
-  updateLift(p, 12);
+  updateLift(p, 16);
   route(p, [23, 0]);
   assert.equal(p.y, 0);
 });
@@ -471,4 +473,26 @@ test("Expanded lanes allow side-by-side traffic but retain the jambs and reader 
     }
   assert.equal(floor(76, 1, 0), 0);
   assert.equal(floor(76, 1.2, 0), null);
+});
+
+test("Both directions interlock before smooth acceleration and only open at rest", () => {
+  const p = { x: 9, y: 0, z: 0 };
+  for (const direction of [-1, 1]) {
+    operate(p);
+    let speed = 0;
+    for (let frame = 1; frame <= 320; frame++) {
+      const last = p.y;
+      updateLift(p, 0.05);
+      assert.ok(direction * (p.y - last) >= -1e-10);
+      assert.ok(Math.abs(lift.speed - speed) <= 0.181);
+      assert.equal(p.y, lift.y);
+      if (lift.speed > 0) assert.equal(lift.gate, 1);
+      if (frame < 60 || frame > 300) assert.equal(lift.speed, 0);
+      if (frame < 320) assert.ok(lift.riding);
+      speed = lift.speed;
+    }
+    assert.equal(p.y, direction < 0 ? -48 : 0);
+    assert.equal(lift.gate, 0);
+    assert.equal(lift.riding, false);
+  }
 });

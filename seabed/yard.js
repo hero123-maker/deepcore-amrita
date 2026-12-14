@@ -1,3 +1,5 @@
+import { fitCarrier } from "./hoist.js";
+let animateCarrier;
 import * as T from "three";
 import {
   box,
@@ -271,7 +273,8 @@ export function yardBuild(camera) {
       }
     }
   }
-  for (const side of sides) box(66 + side * 0.47, 2.57, -1.15, 0.05, 0.17, 0.063, dark);
+  for (const side of sides)
+    box(66 + side * 0.47, 2.57, -1.15, 0.05, 0.17, 0.063, dark);
   stencil(66, 2.68, -1.109, "SUIT    /    E", 1.18, 0, "B3");
   stencil(60.13, 1.78, 0, "DIVE    /    E", 1.86, pi / 2, "B3");
   stencil(66, 2.67, 1.88, "SUIT    /    E", 1.84, pi, "B3");
@@ -375,9 +378,13 @@ export function yardBuild(camera) {
         bar([-1.73, y, 1.42], [1.73, y, 1.42], 0.051, paint);
   }
   box(-1.53, 1.03, 0, 0.26, 0.42, 1.31, ink);
-  stencil(-1.387, 1.03, 0, "TRANSIT   /   E", 1.21, pi / 2, "B3");
+  for (let i = -4; i <= 4; i++) {
+    box(-1.386, 1.009, i * 0.122, 0.052, 0.192, 0.089, iron);
+    box(-1.354, 1.036, i * 0.122, 0.028, 0.056, 0.049, i === -4 ? amber : edge);
+  }
   flush();
   car.add(...scene.children.slice(first));
+  animateCarrier = fitCarrier(car);
   for (let i = 0; i < 12; i++) {
     const m = new T.Mesh(
       new T.BoxGeometry(0.042, 0.059, 0.054),
@@ -415,6 +422,7 @@ export function yardBuild(camera) {
 export function yardView(p, t) {
   const q = pose(p.trip || 0);
   car.position.set(q.x, q.y, 0);
+  animateCarrier(p);
   gauge.position.y = 0.01;
   fieldSuit.visible = !p.suited;
   visor.visible = !!p.suited;

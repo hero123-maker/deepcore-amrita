@@ -74,7 +74,7 @@ with sync_playwright() as pw:
  run("w",8);stop("Derrick",18,0,draw=True)
  run("w",9);stop("Lift",9,0)
  page.keyboard.press("e")
- page.evaluate("for(let i=0;i<121;i++)tick(now+=100)")
+ page.evaluate("for(let i=0;i<161;i++)tick(now+=100)")
  stop("Docked",9,0,-48)
  run("s",4.6);run("a",4);run("w",1.6);run("a",4);run("w",3);run("a",3);run("w",2)
  stop("Work deck",7,11,-48,True)
